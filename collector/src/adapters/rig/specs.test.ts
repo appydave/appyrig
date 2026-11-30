@@ -115,14 +115,15 @@ describe('scanSpecs', () => {
     expect(found.get('beta')!.summary).toBeNull();
   });
 
-  it('the default spec folders list brains/appyrig first and keep brains/north-star', () => {
-    const folders: readonly string[] = DEFAULT_SPEC_FOLDERS;
-
-    expect(folders[0]).toBe('/Users/davidcruwys/dev/ad/brains/appyrig');
-    expect(folders).toContain('/Users/davidcruwys/dev/ad/brains/north-star');
+  it('the default spec folders no longer include brains/appyrig, and keep the other three', () => {
+    expect(DEFAULT_SPEC_FOLDERS).toEqual([
+      '/Users/davidcruwys/dev/ad/brains/north-star',
+      '/Users/davidcruwys/dev/ad/brains/openrig/rigs',
+      '/Users/davidcruwys/dev/appyrigs/rigs',
+    ]);
   });
 
-  it('finds a rig.yaml under a moved brains/appyrig-style folder', async () => {
+  it('finds a rig.yaml in a <home>/team/ folder', async () => {
     const root = tmp();
 
     write(join(root, 'appyrig-v1.5', 'team', 'rig.yaml'), 'name: moved\nsummary: new home\n');
