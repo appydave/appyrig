@@ -27,7 +27,8 @@ import { applyRigLabels, defaultConfigPath, watchConfig } from './appConfig.js';
 import { browserAuth, browserSocketRefusal } from './ingress/browserAuth.js';
 import { attachCollectorIngest } from './ingress/collectorIngest.js';
 import { FleetStore, type LivenessChange } from './stores/fleetStore.js';
-import { listenOnHosts, type Listening } from './ingress/listen.js';
+import { binder } from './ingress/binder.js';
+import type { BindRetry, Listening } from './ingress/listen.js';
 import { v1ArchiveRouter } from './ingress/v1ArchiveRouter.js';
 
 /**
@@ -70,7 +71,11 @@ export interface Hub {
   sweep: () => FleetMachine[];
   /** Start the liveness timer. */
   start: () => void;
-  listen: (port: number, hosts: string[]) => Promise<Listening>;
+  /**
+   * Bind every host. With `retry`, an address not on this machine yet is retried (see
+   * listen.ts); close() during that wait stops it.
+   */
+  listen: (port: number, hosts: string[], retry?: BindRetry) => Promise<Listening>;
   close: () => Promise<void>;
 }
 
@@ -235,7 +240,7 @@ export function createHub(opts: HubOptions): Hub {
   };
 
   let timer: NodeJS.Timeout | undefined;
-  let listening: Listening | undefined;
+  const bind = binder(httpServer);
 
   return {
     app,
@@ -261,18 +266,14 @@ export function createHub(opts: HubOptions): Hub {
       timer = setInterval(sweep, opts.livenessIntervalMs ?? 1_000);
       timer.unref();
     },
-    listen: async (port, hosts) => {
-      listening = await listenOnHosts(httpServer, port, hosts);
-
-      return listening;
-    },
+    listen: bind.listen,
     close: async () => {
       if (timer) {
         clearInterval(timer);
       }
 
       timer = undefined;
-      await Promise.all([listening?.close(), closeSockets(io)]);
+      await Promise.all([bind.close(), closeSockets(io)]);
       await store.flush();
     },
   };

@@ -48,6 +48,9 @@ io.on('connection', (socket) => {
   });
 });
 
+/** Three times the longest wait for Tailscale seen at login (38 s, 5 Dec 2026). */
+const BIND_WAIT_MS = 120_000;
+
 // Start server — skip in test environment to prevent EADDRINUSE when multiple
 // test files import this module. Tests use supertest with app directly.
 if (!env.isTest) {
@@ -61,7 +64,15 @@ if (!env.isTest) {
     );
 
     const hosts = parseHosts(env.HUB_BIND_HOSTS);
-    const bound = await hub.listen(env.PORT, hosts);
+    // At login the hub starts in the same second as Tailscale, so its address may not exist yet.
+    const bound = await hub.listen(env.PORT, hosts, {
+      totalMs: BIND_WAIT_MS,
+      onRetry: ({ host, attempt, delayMs, elapsedMs }) =>
+        logger.warn(
+          `${host}:${env.PORT} not on this machine yet (attempt ${attempt}, waited ` +
+            `${elapsedMs / 1000}s), retrying in ${delayMs / 1000}s`
+        ),
+    });
 
     hub.start();
     logger.info(`Hub listening on ${bound.hosts.map((h) => `${h}:${bound.port}`).join(', ')}`);
@@ -69,12 +80,16 @@ if (!env.isTest) {
   };
 
   start().catch((err: NodeJS.ErrnoException) => {
+    if (err.name === 'AbortError') {
+      return; // SIGTERM/SIGINT during the bind wait: shutdown() owns the exit
+    }
+
     logger.fatal(
       { err },
       `Cannot start the hub on ${env.HUB_BIND_HOSTS} port ${env.PORT}` +
         (err.code === 'EADDRINUSE' ? ' (port in use — check .env PORT)' : '') +
         (err.code === 'EADDRNOTAVAIL'
-          ? ' (address not on this machine — check HUB_BIND_HOSTS)'
+          ? ` (address still not on this machine after ${BIND_WAIT_MS / 1000}s — check HUB_BIND_HOSTS / Tailscale)`
           : '')
     );
     process.exit(1);
