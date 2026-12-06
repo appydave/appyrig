@@ -259,7 +259,7 @@ describe('an unreadable transcript never publishes part of a history', () => {
     expect(pushed!.history.truncated).toBe(true);
     // C68: the work is fixed by what this pins: V8 refuses a spread of 125,000+ (Node 24), so 200,000
     // lines must be parsed, ~1.3 s alone and over 10 s with the suites run 3 at once. CPU only, no
-    // real-time wait, so it gets the time that work needs. Findings: .appynet/findings.md item 4.
+    // real-time wait, so it gets the time that work needs. See PR #181 / backlog C68.
   }, 60_000);
 });
 
