@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { pid } from 'node:process';
 import { HistoryReader } from './adapters/history.js';
+import { runningSpecs } from './adapters/rig/specs.js';
 import {
   createSources,
   HandoffReader,
@@ -130,11 +131,7 @@ function main() {
     rigCommands: () => rigCommands.next(),
     dbRows: () => dbRows.next(),
     loadouts: async () =>
-      loadouts.next(
-        openrigSeats,
-        sources.specs ? await sources.specs() : new Map(),
-        sources.agentDirs?.() ?? new Map()
-      ),
+      loadouts.next(openrigSeats, await runningSpecs(sources), sources.agentDirs?.() ?? new Map()),
     histories: () => history.changed(knownSeats),
     handoffs: async () =>
       sources.queueBodies ? handoffs.next(queueOrder, await sources.queueBodies()) : null,

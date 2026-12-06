@@ -1,4 +1,4 @@
-import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -94,6 +94,7 @@ describe('createSources.daemon: what a partly failed read says in warnings', () 
     expect(read.warnings).toEqual([
       'nodes unreadable for alpha: GET /api/rigs/r1/nodes -> HTTP 500',
       'graph unreadable for alpha: GET /api/rigs/r1/graph -> HTTP 500 (no planned lines)',
+      'launch records unreadable: GET /api/bootstrap -> HTTP 500 (matching specs by name)',
       'queue unreadable: rig queue list exited 2: bad',
     ]);
   });
@@ -116,5 +117,186 @@ describe('Feature: the daemon is only ever read on this machine', () => {
     expect(() => createSources({ daemonUrl: 'http://100.89.32.35:7433' })).toThrow(
       /must be loopback/
     );
+  });
+});
+
+/** A fake `rig` that prints the version held in a file and counts each `--version` call. */
+const versionRig = (first: string | null) => {
+  const dir = mkdtempSync(join(tmpdir(), 'appyrig-version-'));
+  const file = join(dir, 'rig.sh');
+  const versionFile = join(dir, 'version');
+  const countFile = join(dir, 'count');
+
+  dirs.push(dir);
+  writeFileSync(countFile, '');
+  writeFileSync(
+    file,
+    `#!/bin/sh\nif [ "$1" = "--version" ]; then\n  echo x >> "${countFile}"\n  [ -s "${versionFile}" ] || exit 3\n  cat "${versionFile}"\nelse\n  echo '[]'\nfi\n`
+  );
+  chmodSync(file, 0o755);
+
+  const set = (v: string | null) => writeFileSync(versionFile, v === null ? '' : `${v}\n`);
+
+  set(first);
+
+  return {
+    file,
+    set,
+    calls: () => readFileSync(countFile, 'utf8').split('\n').filter(Boolean).length,
+  };
+};
+
+describe('C77: createSources.daemon refreshes the OpenRig version', () => {
+  const emptyDaemon = () => vi.stubGlobal('fetch', async () => Response.json([]));
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('shows the new version after an upgrade, once the TTL has passed', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    emptyDaemon();
+
+    const rig = versionRig('0.7.7');
+    const sources = createSources({ rigBin: rig.file });
+
+    expect((await sources.daemon()).version).toBe('0.7.7');
+
+    rig.set('0.7.8');
+
+    expect((await sources.daemon()).version).toBe('0.7.7');
+    expect(rig.calls()).toBe(1);
+
+    vi.setSystemTime(Date.now() + 61_000);
+
+    expect((await sources.daemon()).version).toBe('0.7.8');
+    expect(rig.calls()).toBe(2);
+  });
+
+  it('retries a failed first read soon, not at the full TTL', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    emptyDaemon();
+
+    const rig = versionRig(null);
+    const sources = createSources({ rigBin: rig.file });
+
+    expect((await sources.daemon()).version).toBeNull();
+
+    rig.set('0.7.8');
+
+    expect((await sources.daemon()).version).toBeNull();
+    expect(rig.calls()).toBe(1);
+
+    vi.setSystemTime(Date.now() + 11_000);
+
+    expect((await sources.daemon()).version).toBe('0.7.8');
+  });
+
+  it('keeps the last good version when a refresh fails', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    emptyDaemon();
+
+    const rig = versionRig('0.7.7');
+    const sources = createSources({ rigBin: rig.file });
+
+    expect((await sources.daemon()).version).toBe('0.7.7');
+
+    rig.set(null);
+    vi.setSystemTime(Date.now() + 61_000);
+
+    expect((await sources.daemon()).version).toBe('0.7.7');
+  });
+});
+
+describe('C75: createSources.daemon reads which spec file each rig was launched from', () => {
+  const RUNS = [
+    {
+      id: 'b2',
+      sourceKind: 'rig_spec',
+      sourceRef: '/specs/workshop/rig.yaml',
+      status: 'completed',
+      rigId: 'r1',
+    },
+    {
+      id: 'b1',
+      sourceKind: 'rig_spec',
+      sourceRef: '/specs/old/rig.yaml',
+      status: 'completed',
+      rigId: 'r1',
+    },
+    { id: 'b0', sourceKind: 'bundle', sourceRef: '/x.bundle', status: 'completed', rigId: 'r1' },
+    {
+      id: 'bx',
+      sourceKind: 'rig_spec',
+      sourceRef: '/specs/failed/rig.yaml',
+      status: 'failed',
+      rigId: null,
+    },
+  ];
+  const daemon = (bootstrap: () => Response, hits: string[]) =>
+    vi.stubGlobal('fetch', async (url: URL) => {
+      hits.push(url.pathname);
+
+      if (url.pathname === '/api/ps') {
+        return Response.json(PS);
+      }
+
+      if (url.pathname === '/api/bootstrap') {
+        return bootstrap();
+      }
+
+      return Response.json([]);
+    });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('gives each rig the newest spec_file launch path, keyed by running name', async () => {
+    const hits: string[] = [];
+
+    daemon(() => Response.json(RUNS), hits);
+
+    const sources = createSources({ rigBin: failingRig() });
+    const read = await sources.daemon();
+
+    expect(sources.launchPaths?.()).toEqual(new Map([['alpha', '/specs/workshop/rig.yaml']]));
+    expect(read.rigs[0]).not.toHaveProperty('launchSpecPath');
+  });
+
+  it('does not read the records again for a rig it already knows', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+
+    const hits: string[] = [];
+
+    daemon(() => Response.json(RUNS), hits);
+
+    const sources = createSources({ rigBin: failingRig() });
+
+    await sources.daemon();
+    await sources.daemon();
+    vi.setSystemTime(Date.now() + 120_000);
+    await sources.daemon();
+
+    expect(hits.filter((h) => h === '/api/bootstrap')).toHaveLength(1);
+  });
+
+  it('treats a 404 (older OpenRig) as no records, with no warning', async () => {
+    daemon(() => new Response('no', { status: 404 }), []);
+
+    const sources = createSources({ rigBin: failingRig() });
+    const read = await sources.daemon();
+
+    expect(sources.launchPaths?.().size).toBe(0);
+    expect(read.warnings?.some((w) => w.includes('launch records'))).toBe(false);
+  });
+
+  it('reports another failure in warnings and still returns the rig', async () => {
+    daemon(() => new Response('no', { status: 500 }), []);
+
+    const read = await createSources({ rigBin: failingRig() }).daemon();
+
+    expect(read.rigs).toHaveLength(1);
+    expect(read.warnings?.some((w) => w.includes('launch records unreadable'))).toBe(true);
   });
 });

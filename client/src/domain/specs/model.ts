@@ -1,6 +1,5 @@
 import {
   OpenRig,
-  commandNamesRig,
   type FleetMachine,
   type RigCommandsOutput,
   type RigSpecsOutput,
@@ -57,6 +56,11 @@ export interface ShownSpec {
    * else another one (a spec in a synced folder may be launched elsewhere). null for a draft.
    */
   liveMachine: string | null;
+  /**
+   * C75: the running rig's name on `liveMachine`. Differs from `name` when the rig was launched with
+   * `rig up --name`. null for a draft; absent where the row is the live rig's own record (then `name`).
+   */
+  liveRig?: string | null;
   pods: ShownPod[] | null;
   /** Cross-pod edges, `pod.member` → `pod.member`. */
   edges: ShownEdge[] | null;
@@ -76,18 +80,22 @@ function liveOf(s: RigSpecsOutput['specs'][number]): {
   state: SpecState;
   rigStatus: string | null;
   liveMachine: string | null;
+  liveRig: string | null;
 } {
-  if (s.launched) {
-    return { state: stateOf(true, s.rigStatus), rigStatus: s.rigStatus, liveMachine: s.machine };
-  }
-
-  // `launchedOn` is absent from an older hub's answer: then it is the spec's own machine or nothing.
+  // `launchedOn` and `rigName` are absent from an older hub's answer: then it is the spec's own machine,
+  // under the spec's own name, or nothing.
   const on = s.launchedOn ?? [];
-  const at = on.find((x) => x.status === 'running') ?? on[0];
+  const own = { machine: s.machine, status: s.rigStatus, rig: s.rigName };
+  const at = s.launched ? own : (on.find((x) => x.status === 'running') ?? on[0]);
 
   return at
-    ? { state: stateOf(true, at.status), rigStatus: at.status, liveMachine: at.machine }
-    : { state: 'draft', rigStatus: null, liveMachine: null };
+    ? {
+        state: stateOf(true, at.status),
+        rigStatus: at.status,
+        liveMachine: at.machine,
+        liveRig: at.rig ?? s.name,
+      }
+    : { state: 'draft', rigStatus: null, liveMachine: null, liveRig: null };
 }
 
 /** Every rig spec to list: the spec scan where a machine sends it, else its launched rigs' records. */
@@ -236,19 +244,6 @@ export const AGENT_STATUS_WORD: Record<SpecAgent['status'], string> = {
 };
 
 export type RigCommandRow = RigCommandsOutput['commands'][number];
-
-/** The commands the panel shows: the selected rig's, or every rig's. Newest first, as the verb sends them. */
-export function shownCommands(
-  commands: RigCommandRow[],
-  rig: string | null,
-  allRigs: boolean
-): RigCommandRow[] {
-  if (allRigs || !rig) {
-    return commands;
-  }
-
-  return commands.filter((c) => commandNamesRig(c, rig));
-}
 
 /** `ran · exit 0`, `failed · exit 1`, `attempted`, `denied`. */
 export function outcomeOf(c: RigCommandRow): string {

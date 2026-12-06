@@ -1,4 +1,5 @@
 import type { PageKey, PageProps } from '@client/app/types.js';
+import { liveRigOf } from '@client/domain/specs/focus.js';
 import { STATE_WORD, type ShownSpec, type SpecState } from '@client/domain/specs/model.js';
 import { STATE_HELP } from '@client/domain/specs/stateHelp.js';
 
@@ -42,7 +43,7 @@ export function LiveLinks({
   ctx: PageProps['ctx'];
   label: (id: string) => string;
 }) {
-  const liveKey = spec.liveMachine ? `${spec.liveMachine}:${spec.name}` : spec.key;
+  const liveKey = spec.liveMachine ? `${spec.liveMachine}:${liveRigOf(spec)}` : spec.key;
   const open = (page: PageKey) => {
     ctx.chooseRig(liveKey);
     ctx.goTo(page);
@@ -66,7 +67,7 @@ export function LiveLinks({
       <button
         type="button"
         className="pill-btn"
-        onClick={() => ctx.onOpenFiles(spec.liveMachine ?? spec.machine, spec.name)}
+        onClick={() => ctx.onOpenFiles(spec.liveMachine ?? spec.machine, liveRigOf(spec))}
       >
         Files
       </button>

@@ -156,10 +156,22 @@ export const RigSpecsOutputSchema = z.strictObject({
       /** That rig's status as OpenRig reports it (`running`, `stopped`…); null for a draft. */
       rigStatus: z.string().nullable(),
       /**
+       * C75: that rig's running name, which differs from the spec's name when it was launched with
+       * `rig up --name`. Optional: an older hub does not say; null for a draft.
+       */
+      rigName: z.string().nullable().optional(),
+      /**
        * Every machine whose OpenRig knows a rig of this name, with its status: a spec found on one
        * machine (a synced folder) may be launched on another. Empty = launched nowhere.
        */
-      launchedOn: z.array(z.strictObject({ machine: MachineId, status: z.string() })),
+      launchedOn: z.array(
+        z.strictObject({
+          machine: MachineId,
+          /** C75: the running rig's name (optional: an older hub does not say; then it is the spec's name). */
+          rig: z.string().optional(),
+          status: z.string(),
+        })
+      ),
     })
   ),
 });

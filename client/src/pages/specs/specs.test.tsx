@@ -7,7 +7,8 @@ import { navGroups, pageFor } from '@client/app/registry.js';
 import { LEGEND_TITLE, PAGE_PURPOSE } from '@client/kit/index.js';
 import { answeringSocket, pageCtx } from '@client/pages/page-test-kit.js';
 import { COMMANDS_POLL_MS, SPECS_POLL_MS, page as specsPage } from './index.js';
-import { shownCommands, shownSpecs } from '@client/domain/specs/model.js';
+import { shownSpecs } from '@client/domain/specs/model.js';
+import { shownCommands } from '@client/domain/specs/focus.js';
 import { STATE_HELP } from '@client/domain/specs/stateHelp.js';
 
 const NOW = Date.parse('2026-10-20T12:00:00.000Z');

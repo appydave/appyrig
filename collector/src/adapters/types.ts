@@ -60,6 +60,8 @@ export interface Sources {
   exec?(bin: string, args: string[]): Promise<{ stdout: string; stderr: string; code: number }>;
   /** v1.5 · L1: seat id → its agent spec folder, from the latest daemon read. Optional: fixtures omit it. */
   agentDirs?(): Map<string, string>;
+  /** C75: running rig name → the spec file it was launched from, from the latest daemon read. */
+  launchPaths?(): Map<string, string>;
   /** D09 W3: seat → raw OpenRig agentRef (`path:…` or `local:…`), for the seat card's role. */
   agentRefs?(): Map<string, string>;
   /**

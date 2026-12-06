@@ -3,6 +3,8 @@ import { readAccount } from './account.js';
 import { causeOf, errnoCode, errorMessage } from './narrow/errors.js';
 import { createSpecIndex } from './rig/specs.js';
 import { createHealthSampler } from './health.js';
+import { createLaunchReader } from './narrow/launchRecords.js';
+import { createVersionReader } from './narrow/versionReader.js';
 import {
   parseGraphEdges,
   parseNodesWithRefs,
@@ -12,7 +14,7 @@ import {
 } from './daemon.js';
 import { capturePaneArgs, isNoServer, LIST_PANES_ARGS, parsePanes } from './tmux.js';
 import { AGENT_LIST_ARGS, parseAgentList } from './viewer.js';
-import type { RigEdge } from '@appydave/shared';
+import type { RigEdge, RigSummary } from '@appydave/shared';
 import type { DaemonRead, Sources, TmuxPane, ViewerAgent } from './types.js';
 
 /**
@@ -31,6 +33,8 @@ export interface SourceOptions {
   timeoutMs?: number;
   /** How long a queue read is reused (the queue is large; panes and nodes are read every push). */
   queueTtlMs?: number;
+  /** How long the `rig --version` answer is reused (C77). */
+  versionTtlMs?: number;
   /** Folders searched for rig.yaml (v1.4). Absent = the collector does not look for specs. */
   specFolders?: string[];
 }
@@ -43,6 +47,15 @@ interface ExecResult {
 
 const MAX_BUFFER = 32 * 1024 * 1024;
 const GRAPH_TTL_MS = 60_000;
+
+/** Drops what a cache holds for rigs no longer listed. */
+function forgetGoneRigs(cache: Map<string, unknown>, rigs: RigSummary[]): void {
+  for (const id of cache.keys()) {
+    if (!rigs.some((r) => r.id === id)) {
+      cache.delete(id);
+    }
+  }
+}
 
 export function assertLoopback(url: string): void {
   const host = new URL(url).hostname;
@@ -174,22 +187,11 @@ export function createSources(opts: SourceOptions = {}): Sources {
   /** D09 W3: seat → raw agentRef, from the latest daemon read. */
   let agentRefs = new Map<string, string>();
 
-  let versionCache: string | null | undefined;
-  const readVersion = async (): Promise<string | null> => {
-    if (versionCache !== undefined) {
-      return versionCache;
-    }
-
-    try {
-      const r = await run(rigBin, ['--version']);
-
-      versionCache = r.stdout.trim().split(/\s+/)[0] || null;
-    } catch {
-      versionCache = null;
-    }
-
-    return versionCache;
-  };
+  const readVersion = createVersionReader(
+    async () => (await run(rigBin, ['--version'])).stdout,
+    opts.versionTtlMs
+  );
+  const launch = createLaunchReader(getJson);
 
   return {
     async daemon(): Promise<DaemonRead> {
@@ -224,17 +226,14 @@ export function createSources(opts: SourceOptions = {}): Sources {
         }
       }
 
-      for (const id of graphCache.keys()) {
-        if (!rigs.some((r) => r.id === id)) {
-          graphCache.delete(id);
-        }
-      }
+      forgetGoneRigs(graphCache, rigs);
 
       // Partial success: a rig or the queue that cannot be read is reported in `warnings` (the
       // builder turns them into sources.daemon.ok=false) while everything readable still shows.
       const warnings = [
         ...failures.map((f) => `nodes unreadable for ${f}`),
         ...graphFailures.map((f) => `graph unreadable for ${f} (no planned lines)`),
+        ...(await launch.read(rigs)),
       ];
       let queue: DaemonRead['queue'] = [];
 
@@ -280,6 +279,7 @@ export function createSources(opts: SourceOptions = {}): Sources {
     health: createHealthSampler(run),
     exec: run,
     agentDirs: () => agentDirs,
+    launchPaths: launch.paths,
     agentRefs: () => agentRefs,
     /** Bodies from the latest queue read (reads it if it is stale). */
     async queueBodies() {
