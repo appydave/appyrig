@@ -24,44 +24,48 @@ export interface CapsAnnouncer {
 /**
  * The wait for the hub's announcement, once per connection. The snapshot push and every side
  * channel wait on it at once, so they share one promise: the announcement (or capsWaitMs) releases
- * them all. One release slot per waiter would let a later waiter overwrite an earlier one's.
+ * them all. A reconnect inside a pending wait gets its own full wait (new timer; pending waiters
+ * carry over), so the old timer cannot release the new connection early. One release slot per waiter would let
+ * a later waiter overwrite an earlier one's.
  */
 function firstWait(capsWaitMs: number) {
   let seen = false;
-  let release: (() => void) | undefined;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let finish: (() => void) | undefined;
   let shared: Promise<void> | undefined;
+
+  const arm = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => finish?.(), capsWaitMs);
+  };
 
   const waitOnce = () =>
     new Promise<void>((resolve) => {
-      const t = setTimeout(resolve, capsWaitMs);
-
-      release = () => {
-        clearTimeout(t);
+      finish = () => {
+        clearTimeout(timer);
         resolve();
       };
+
+      arm();
     }).then(() => {
       seen = true; // waited once for this connection
-      release = undefined;
+      finish = undefined;
       shared = undefined;
     });
 
   return {
     announced() {
       seen = true;
-      release?.();
+      finish?.();
     },
     forget() {
       seen = false;
-    },
-    wait: (): Promise<void> => {
-      if (seen || capsWaitMs <= 0) {
-        return Promise.resolve();
+      if (finish) {
+        arm();
       }
-
-      shared ??= waitOnce();
-
-      return shared;
     },
+    wait: (): Promise<void> =>
+      seen || capsWaitMs <= 0 ? Promise.resolve() : (shared ??= waitOnce()),
   };
 }
 

@@ -71,4 +71,24 @@ describe('trackHubCaps: the first wait of a connection', () => {
     await vi.advanceTimersByTimeAsync(0);
     expect(released).toBe(true);
   });
+
+  it('C99: a reconnect inside the old wait window does not release the new connection early with no caps', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+
+    const caps = trackHubCaps(fakeSocket(), 1_000);
+    let first = false;
+    let second = false;
+
+    caps.reset();
+    void caps.waitForFirst().then(() => (first = true));
+    await vi.advanceTimersByTimeAsync(700);
+    caps.reset(); // fast reconnect, 300 ms before the old timer fires
+    void caps.waitForFirst().then(() => (second = true));
+    await vi.advanceTimersByTimeAsync(300); // the OLD timer's moment
+    expect(second).toBe(false);
+    expect(first).toBe(false); // pending waiters carry over to the new wait
+    await vi.advanceTimersByTimeAsync(700); // a full capsWaitMs after the second reset
+    expect(second).toBe(true);
+    expect(first).toBe(true);
+  });
 });

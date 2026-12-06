@@ -722,6 +722,7 @@ describe('pusher', () => {
       token: TOKEN,
       machineId: 'roamy',
       build,
+      capsWaitMs: 5_000, // the announcement releases it; no wall-clock margin to lose under load
       intervalMs: 30,
       loadoutIntervalMs: 30,
       rigFilesIntervalMs: 30,
