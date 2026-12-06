@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { enrichRigs } from '@collector/builder.js';
+import { buildSnapshot, enrichRigs } from '@collector/builder.js';
+import { fixtureSources, recordedDaemon } from '@collector/adapters/fixtureSources.js';
+import { ROAMY, NOW } from '@collector/snapshotCases.js';
 import { createLaunchReader } from '@collector/adapters/narrow/launchRecords.js';
 import { withRunningNames, type SpecInfo } from './specs.js';
 
@@ -80,5 +82,50 @@ describe('createLaunchReader', () => {
 
     await reader.read([rig('a')]);
     expect(reader.paths()).toEqual(new Map());
+  });
+});
+
+describe('buildSnapshot uses the launch paths (C75 wiring)', () => {
+  it('a rig running under another name than its spec still gets the spec', async () => {
+    const base = fixtureSources({ machine: 'roamy' });
+    const daemon = recordedDaemon('roamy');
+    const snap = await buildSnapshot(
+      {
+        ...base,
+        daemon: async () => ({
+          ...daemon,
+          rigs: [rig('workshop-flistudio')],
+          seats: [],
+          queue: [],
+        }),
+        specs: async () => scan(),
+        launchPaths: () => new Map([['workshop-flistudio', P]]),
+      },
+      ROAMY,
+      NOW
+    );
+
+    expect(snap.rigs[0]).toMatchObject({
+      name: 'workshop-flistudio',
+      specStatus: 'found',
+      specPath: P,
+    });
+  });
+});
+
+describe('createLaunchReader warnings', () => {
+  it('repeats the unreadable warning on every read until a refresh succeeds, with one fetch', async () => {
+    let calls = 0;
+    const reader = createLaunchReader(async () => {
+      calls += 1;
+      throw new Error('HTTP 500');
+    });
+    const first = await reader.read([rig('a')]);
+    const second = await reader.read([rig('a')]);
+
+    expect(first).toHaveLength(1);
+    expect(first[0]).toMatch(/launch records unreadable/);
+    expect(second).toEqual(first);
+    expect(calls).toBe(1);
   });
 });

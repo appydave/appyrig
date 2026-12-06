@@ -41,6 +41,8 @@ export function createLaunchReader(getJson: (path: string) => Promise<unknown>) 
   let byRigId = new Map<string, string>();
   let paths = new Map<string, string>();
   let at = 0;
+  // The last refresh's warnings, repeated on every read until a refresh succeeds (no flicker in between).
+  let lastWarnings: string[] = [];
 
   const refresh = async (): Promise<string[]> => {
     at = Date.now();
@@ -48,19 +50,23 @@ export function createLaunchReader(getJson: (path: string) => Promise<unknown>) 
     try {
       byRigId = parseLaunchRuns(await getJson('/api/bootstrap'));
     } catch (e) {
-      return /HTTP 404/.test(errorMessage(e))
+      lastWarnings = /HTTP 404/.test(errorMessage(e))
         ? []
         : [`launch records unreadable: ${errorMessage(e)} (matching specs by name)`];
+
+      return lastWarnings;
     }
 
-    return [];
+    lastWarnings = [];
+
+    return lastWarnings;
   };
 
   return {
     /** Reads the records if a listed rig is new; returns any warnings. Updates `paths()`. */
     async read(rigs: RigSummary[]): Promise<string[]> {
       const stale = rigs.some((r) => !byRigId.has(r.id)) && Date.now() - at >= REFRESH_MS;
-      const warnings = stale ? await refresh() : [];
+      const warnings = stale ? await refresh() : lastWarnings;
       const known = rigs.map((r) => [r.name, byRigId.get(r.id)] as const);
 
       paths = new Map(known.filter((k): k is [string, string] => k[1] !== undefined));
