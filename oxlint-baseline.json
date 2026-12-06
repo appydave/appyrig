@@ -269,7 +269,7 @@
     "collector/src/pusher.ts": {
       "no-unknown-parameters": 1
     },
-    "collector/src/pusher/hubCaps.ts": {
+    "collector/src/pusher/caps/hubCaps.ts": {
       "no-unknown-parameters": 1
     },
     "collector/src/redact.ts": {

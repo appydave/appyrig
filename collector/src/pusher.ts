@@ -9,7 +9,7 @@ import {
 import type { PendingHistory } from './adapters/history.js';
 import type { PendingHandoffs } from './adapters/handoffs.js';
 import { emitAcked } from '@collector/pusher/emitAcked.js';
-import { startChannel, type ChannelDeps } from '@collector/pusher/channel.js';
+import type { ChannelDeps } from '@collector/pusher/channel.js';
 import {
   loop,
   pushHandoffs,
@@ -19,8 +19,8 @@ import {
   type LoopDeps,
 } from '@collector/pusher/ticks.js';
 import { quietLog } from '@collector/pusher/quietLog.js';
-import { trackHubCaps } from '@collector/pusher/hubCaps.js';
-import { CHANNELS, type ChannelOptions } from '@collector/pusher/channelTable.js';
+import { trackHubCaps } from '@collector/pusher/caps/hubCaps.js';
+import { startChannels, type ChannelOptions } from '@collector/pusher/channelTable.js';
 import { CHANNEL_PAYLOAD_MAX } from '@collector/pusher/size/payloadSize.js';
 
 /**
@@ -158,6 +158,7 @@ export function startPusher(opts: PusherOptions): Pusher {
     isStopped: () => stopped,
     connected: () => socket.connected,
     hubCaps: caps.current,
+    waitForCaps: caps.waitForFirst,
     maxPayloadBytes: CHANNEL_PAYLOAD_MAX,
     note,
     warnSometimes,
@@ -165,13 +166,7 @@ export function startPusher(opts: PusherOptions): Pusher {
     timers,
   };
 
-  for (const row of CHANNELS) {
-    const take = row.read(opts);
-
-    if (take) {
-      startChannel({ ...row, every: row.every(opts), take }, deps);
-    }
-  }
+  startChannels(opts, deps);
 
   return {
     socket,

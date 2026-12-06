@@ -1,4 +1,3 @@
-import type { Socket } from 'socket.io-client';
 import { FLEET_EVENTS } from '@appydave/shared';
 
 export interface HubCaps {
@@ -16,33 +15,53 @@ export interface HubCaps {
   waitForFirst(): Promise<void>;
 }
 
-/** The first push waits for the hub's announcement; this is that wait, once per connection. */
+/** All trackHubCaps needs of the socket: to hear the hub's caps announcement. */
+export interface CapsAnnouncer {
+  /** A hub announces a list of cap names; the listener still checks what actually arrived. */
+  on(event: typeof FLEET_EVENTS.CAPS, listener: (announced: string[]) => void): unknown;
+}
+
+/**
+ * The wait for the hub's announcement, once per connection. The snapshot push and every side
+ * channel wait on it at once, so they share one promise: the announcement (or capsWaitMs) releases
+ * them all. One release slot per waiter would let a later waiter overwrite an earlier one's.
+ */
 function firstWait(capsWaitMs: number) {
   let seen = false;
-  let waiter: (() => void) | undefined;
+  let release: (() => void) | undefined;
+  let shared: Promise<void> | undefined;
+
+  const waitOnce = () =>
+    new Promise<void>((resolve) => {
+      const t = setTimeout(resolve, capsWaitMs);
+
+      release = () => {
+        clearTimeout(t);
+        resolve();
+      };
+    }).then(() => {
+      seen = true; // waited once for this connection
+      release = undefined;
+      shared = undefined;
+    });
 
   return {
     announced() {
       seen = true;
-      waiter?.();
+      release?.();
     },
     forget() {
       seen = false;
     },
-    wait: () =>
-      seen || capsWaitMs <= 0
-        ? Promise.resolve()
-        : new Promise<void>((resolve) => {
-            const t = setTimeout(resolve, capsWaitMs);
+    wait: (): Promise<void> => {
+      if (seen || capsWaitMs <= 0) {
+        return Promise.resolve();
+      }
 
-            waiter = () => {
-              clearTimeout(t);
-              resolve();
-            };
-          }).then(() => {
-            seen = true; // waited once for this connection
-            waiter = undefined;
-          }),
+      shared ??= waitOnce();
+
+      return shared;
+    },
   };
 }
 
@@ -53,7 +72,7 @@ function firstWait(capsWaitMs: number) {
  * briefly for it so v2 fields do not vanish for one push after every reconnect. An older hub never
  * says, so the wait ends after capsWaitMs and its first snapshot goes out as v1.5.
  */
-export function trackHubCaps(socket: Pick<Socket, 'on'>, capsWaitMs: number): HubCaps {
+export function trackHubCaps(socket: CapsAnnouncer, capsWaitMs: number): HubCaps {
   let caps = new Set<string>();
   // Belt and braces: a hub that refused a snapshot naming a v2 key is treated as v1.5 until reconnect.
   let forceV15 = false;

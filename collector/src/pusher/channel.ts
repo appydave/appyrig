@@ -17,6 +17,8 @@ export interface ChannelDeps {
   isStopped(): boolean;
   connected(): boolean;
   hubCaps(): ReadonlySet<string>;
+  /** The connection's wait for the hub's caps announcement (bounded by capsWaitMs), shared with the snapshot push. */
+  waitForCaps(): Promise<void>;
   /** Largest serialized payload sent; anything over it is skipped and logged. */
   maxPayloadBytes: number;
   note(line: string): void;
@@ -68,9 +70,20 @@ export function startChannel(spec: ChannelSpec, deps: ChannelDeps): void {
   later(tick, Math.min(spec.every, FIRST_TICK_MAX_MS), deps.timers);
 }
 
-/** Step 1: take what is waiting, but only while connected and the hub has the cap this channel needs. */
+/**
+ * Step 1: take what is waiting, but only while connected and the hub has the cap this channel needs.
+ * Caps are forgotten on every (re)connect and announced again just after it, so a tick in between
+ * would read an empty set: a loadout would go out stripped of its seat-spec keys and be marked sent.
+ * So, like the snapshot push, it waits for the announcement first.
+ */
 async function takeAndSend(spec: ChannelSpec, deps: ChannelDeps): Promise<void> {
-  if (!deps.connected() || (spec.needs && !deps.hubCaps().has(spec.needs))) {
+  if (!deps.connected()) {
+    return;
+  }
+
+  await deps.waitForCaps();
+
+  if (!stillWanted(spec, deps)) {
     return;
   }
 
@@ -79,6 +92,15 @@ async function takeAndSend(spec: ChannelSpec, deps: ChannelDeps): Promise<void> 
   if (pending && (await sendEach(pending, spec, deps))) {
     pending.markSent();
   }
+}
+
+/** After the caps wait: still running, still connected, and the hub has the cap this channel needs. */
+function stillWanted(spec: ChannelSpec, deps: ChannelDeps): boolean {
+  if (deps.isStopped() || !deps.connected()) {
+    return false;
+  }
+
+  return !spec.needs || deps.hubCaps().has(spec.needs);
 }
 
 /**

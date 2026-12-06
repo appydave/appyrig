@@ -10,7 +10,7 @@ import type { PendingHistory } from '@collector/adapters/history.js';
 import type { PendingHandoffs } from '@collector/adapters/handoffs.js';
 import { errorMessage } from '@collector/adapters/narrow/errors.js';
 import type { AckResult } from '@collector/pusher/emitAcked.js';
-import type { HubCaps } from '@collector/pusher/hubCaps.js';
+import type { HubCaps } from '@collector/pusher/caps/hubCaps.js';
 import type { QuietLog } from '@collector/pusher/quietLog.js';
 import { isOversize, oversizeLine } from '@collector/pusher/size/payloadSize.js';
 
