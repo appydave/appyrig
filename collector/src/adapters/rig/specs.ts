@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { parse } from 'yaml';
 import { OpenRig, RIG_SUMMARY_MAX } from '@appydave/shared';
 import { redactString } from '@collector/redact.js';
+import type { Sources } from '@collector/adapters/types.js';
 
 /**
  * Finds each rig's `rig.yaml` on this machine. OpenRig does not keep the spec path (its `rigs`
@@ -109,6 +110,41 @@ export async function scanSpecs(folders: string[]): Promise<Map<string, SpecInfo
   }
 
   return found;
+}
+
+/**
+ * C75: the scan, also keyed by each rig's RUNNING name. OpenRig records the file a rig was launched
+ * from, so a rig launched with `rig up --name` (running name != the spec's `name:`) finds its spec by
+ * that path; a rig with no recorded path, or one whose file is not in the scan, keeps matching on name.
+ */
+export function withRunningNames(
+  specs: Map<string, SpecInfo> | null,
+  launchPaths: Map<string, string> | undefined
+): Map<string, SpecInfo> | null {
+  if (!specs) {
+    return null;
+  }
+
+  const byPath = new Map([...specs.values()].map((spec) => [spec.path, spec]));
+  const out = new Map(specs);
+
+  for (const [rig, path] of launchPaths ?? []) {
+    const spec = byPath.get(path);
+
+    if (spec) {
+      out.set(rig, spec);
+    }
+  }
+
+  return out;
+}
+
+/** What the spec scan finds on this machine, also keyed by running names (empty without a spec source). */
+export async function runningSpecs(sources: Sources): Promise<Map<string, SpecInfo>> {
+  return (
+    withRunningNames(sources.specs ? await sources.specs() : null, sources.launchPaths?.()) ??
+    new Map()
+  );
 }
 
 /** A scan reused for `ttlMs`, so a push every few seconds does not walk the disk each time. */

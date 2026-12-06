@@ -13,12 +13,19 @@ import {
   profileSummary,
   seatModel,
   shortOutput,
-  shownCommands,
   shownSpecs,
   type RigCommandRow,
   type ShownEdge,
   type ShownSpec,
 } from '@client/domain/specs/model.js';
+import {
+  liveId,
+  liveNames,
+  liveRigOf,
+  rowForRig,
+  runsWhere,
+  shownCommands,
+} from '@client/domain/specs/focus.js';
 import { SpecFiles } from './SpecFiles.js';
 import { DetailHead, LiveLinks, SpecsNotices, StateBadge, SummaryToggle } from './SpecParts.js';
 import './specs.css';
@@ -96,7 +103,7 @@ function SpecDetail({
   label: (id: string) => string;
 }) {
   const fm = ctx.allMachines.find((m) => m.machine.id === (spec.liveMachine ?? spec.machine));
-  const liveSeat = (session: string) => fm?.snapshot.seats.find((s) => s.id === session);
+  const liveSeat = (id: string) => fm?.snapshot.seats.find((s) => s.id === liveId(spec, id));
   const [noFiles, setNoFiles] = useState(spec.liveMachine === null);
   const [summaryUser, setSummaryUser] = useState<boolean | null>(null);
   const summaryOpen = summaryUser ?? noFiles;
@@ -115,7 +122,7 @@ function SpecDetail({
         getSocket={ctx.getSocket}
         machine={spec.liveMachine}
         machineLabel={label(spec.liveMachine ?? spec.machine)}
-        rig={spec.name}
+        rig={liveRigOf(spec)}
         specPath={spec.specPath}
         onNone={setNoFiles}
       />
@@ -284,7 +291,7 @@ function Commands({
   label,
 }: {
   rows: RigCommandRow[];
-  selected: string | null;
+  selected: string[] | null;
   allRigs: boolean;
   setAllRigs: (v: boolean) => void;
   status: string | null;
@@ -298,7 +305,7 @@ function Commands({
       <header className="rs-commands-head">
         <h3>Commands</h3>
         <span className="quiet">
-          {allRigs || !selected ? 'every rig' : selected} · newest first · live
+          {allRigs || !selected ? 'every rig' : selected.join(' / ')} · newest first · live
         </span>
         <label className="rs-toggle">
           <input
@@ -319,7 +326,7 @@ function Commands({
         <p className="quiet" data-testid="rs-commands-empty">
           {rows.length === 0
             ? 'No rig commands logged yet.'
-            : `No rig command names ${selected ?? 'this rig'} yet. Tick "All rigs" to see the rest.`}
+            : `No rig command names ${selected?.join(' / ') ?? 'this rig'} yet. Tick "All rigs" to see the rest.`}
         </p>
       ) : (
         <ol className="rs-cmd-list">
@@ -384,12 +391,14 @@ function useSelectedSpec(ctx: PageProps['ctx'], specs: ShownSpec[], loaded: bool
   useEffect(() => {
     const stamp = `${focusKey}#${ctx.focusNonce}`;
 
-    if (!focusKey || applied.current === stamp || !specs.some((s) => s.key === focusKey)) {
+    const row = focusKey ? rowForRig(specs, focusKey) : null;
+
+    if (!focusKey || applied.current === stamp || !row) {
       return;
     }
 
     applied.current = stamp;
-    setPicked(focusKey);
+    setPicked(row);
   }, [focusKey, ctx.focusNonce, specs]);
 
   // A state change moves the row (the list is sorted by state); keep the selected row in view, in place.
@@ -462,9 +471,7 @@ function RigSpecs({ ctx }: PageProps) {
               <StateBadge state={s.state} />
               <span className="quiet rs-item-where">
                 {label(s.machine)}
-                {s.liveMachine && s.liveMachine !== s.machine
-                  ? ` · runs on ${label(s.liveMachine)}`
-                  : ''}
+                {runsWhere(s, label)}
               </span>
             </button>
           ))}
@@ -477,7 +484,7 @@ function RigSpecs({ ctx }: PageProps) {
           )}
           <Commands
             rows={cmds?.commands ?? []}
-            selected={selected?.name ?? null}
+            selected={selected && liveNames(selected)}
             allRigs={allRigs}
             setAllRigs={setAllRigs}
             status={cmdStatus}

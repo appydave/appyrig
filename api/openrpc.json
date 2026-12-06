@@ -12583,6 +12583,12 @@
                         "null"
                       ]
                     },
+                    "rigName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "launchedOn": {
                       "type": "array",
                       "items": {
@@ -12591,6 +12597,9 @@
                           "machine": {
                             "type": "string",
                             "pattern": "^[a-z0-9][a-z0-9-]*$"
+                          },
+                          "rig": {
+                            "type": "string"
                           },
                           "status": {
                             "type": "string"

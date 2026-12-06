@@ -1,4 +1,11 @@
-import type { RigEntry, SeatHistory, SeatHistoryEvent } from '@appydave/shared';
+import type {
+  FleetMachine,
+  RigEntry,
+  RigSpecsOutput,
+  RigSpecsPush,
+  SeatHistory,
+  SeatHistoryEvent,
+} from '@appydave/shared';
 
 /**
  * v1.4 · S4: where did a rig's work come in? The first seat of the rig to act (reply or tool call),
@@ -116,4 +123,78 @@ export function rigEntryOf(
     },
     seatsWithoutHistory: without,
   };
+}
+
+/**
+ * C75: which spec a running rig belongs to, and the `rig.specs` entries built on it. A rig launched
+ * under another name (`rig up --name`) keeps its spec's path in its snapshot, so the spec on the SAME
+ * machine with that path wins; else the rig's own name (a spec and the rig launched from it normally
+ * share one). Pure reading of the FleetStore; the verb handlers call in.
+ */
+
+/** What the readings need from the hub's FleetStore (which satisfies it): a machine's pushed specs. */
+export interface SpecSource {
+  get(machineId: string): RigSpecsPush | undefined;
+}
+
+type RunningRig = { name: string; specPath?: string | null };
+
+export function specNameOf(specs: SpecSource, machineId: string, rig: RunningRig): string {
+  const found = specs.get(machineId)?.specs.find((s) => s.specPath === rig.specPath);
+
+  return (rig.specPath && found?.name) || rig.name;
+}
+
+/** Every rig, fleet-wide, launched from the spec called `name`. */
+function launchedOn(specs: SpecSource, fleet: FleetMachine[], name: string) {
+  return fleet.flatMap((fm) =>
+    fm.snapshot.rigs
+      .filter((r) => specNameOf(specs, fm.machine.id, r) === name)
+      .map((r) => ({ machine: fm.machine.id, rig: r.name, status: r.status }))
+  );
+}
+
+/** The running rig of spec `name` on one machine: the one launched under the spec's own name, else any launched from its file. */
+function rigOf(specs: SpecSource, m: FleetMachine, name: string) {
+  const mine = m.snapshot.rigs.filter((r) => specNameOf(specs, m.machine.id, r) === name);
+
+  return mine.find((r) => r.name === name) ?? mine[0];
+}
+
+/** `rig.specs` entries (without the per-machine status rows) for the given machines. */
+export function specEntries(
+  specs: SpecSource,
+  fleet: FleetMachine[],
+  machines: FleetMachine[]
+): RigSpecsOutput['specs'] {
+  return machines.flatMap((m) =>
+    (specs.get(m.machine.id)?.specs ?? []).map((spec) => {
+      const rig = rigOf(specs, m, spec.name);
+
+      return {
+        ...spec,
+        machine: m.machine.id,
+        launched: rig !== undefined,
+        rigStatus: rig?.status ?? null,
+        rigName: rig?.name ?? null,
+        launchedOn: launchedOn(specs, fleet, spec.name),
+      };
+    })
+  );
+}
+
+/** One machine's row in `rig.specs`' `machines[]`: 'pending' (nothing received) is not the same as no specs. */
+export function specsStatus(
+  machine: string,
+  pushed: RigSpecsPush | undefined
+): RigSpecsOutput['machines'][number] {
+  return pushed
+    ? { machine, status: 'ok', reason: null, collectedAt: pushed.collectedAt }
+    : {
+        machine,
+        status: 'pending',
+        reason:
+          "no rig specs from this machine's collector yet: it predates rig specs, or has not sent them",
+        collectedAt: null,
+      };
 }

@@ -167,7 +167,9 @@ describe('N10: rig specs over the hub', () => {
     expect(s).toMatchObject({
       machine: 'roamy',
       launched: (loadSnapshot('roamy').rigs ?? []).some((r) => r.name === name),
-      launchedOn: expect.arrayContaining([{ machine: 'm2', status: m2snap.rigs[0]!.status }]),
+      launchedOn: expect.arrayContaining([
+        { machine: 'm2', rig: name, status: m2snap.rigs[0]!.status },
+      ]),
     });
   });
 
@@ -189,6 +191,102 @@ describe('N10: rig specs over the hub', () => {
       failureMode: 'invalid_snapshot',
     });
     expect(call<RigSpecsOutput>(h, 'rig.specs', {}).value!.machines[0]!.status).toBe('pending');
+  });
+});
+
+describe('C75: a rig launched under another name belongs to its spec', () => {
+  const rigRow = (name: string, over: object = {}) => ({
+    id: `id-${name}`,
+    name,
+    status: 'running',
+    lifecycleState: null,
+    nodeCount: 0,
+    runningCount: 0,
+    attentionCount: 0,
+    ...over,
+  });
+  const P = '/Users/x/brains/rigs/workshop/rig.yaml';
+  const fileOf = (id: string) => ({
+    id,
+    name: id.split(':')[1]!,
+    scope: 'spec' as const,
+    bytes: 3,
+    modifiedAt: '2026-10-11T12:00:00.000Z',
+    truncated: false,
+    content: 'x: 1',
+  });
+
+  const setup = async () => {
+    const h = await start();
+    const m2 = h.collector({ token: TOKEN, machineId: 'm2' });
+    const m4 = h.collector({ token: TOKEN, machineId: 'm4' });
+    const base = loadSnapshot('m2');
+
+    // M2 runs the workshop spec under the name workshop-flistudio; M4 has its own stopped `workshop`.
+    await push(m2, {
+      ...base,
+      rigs: [rigRow('workshop-flistudio', { specStatus: 'found', specPath: P })],
+    });
+    await push(m4, {
+      ...loadSnapshot('m2'),
+      machine: { ...base.machine, id: 'm4' },
+      rigs: [rigRow('workshop', { status: 'stopped' })],
+    });
+    await emit(m2, 'collector:rigspecs', {
+      machineId: 'm2',
+      collectedAt: '2026-10-20T00:00:00.000Z',
+      specs: [{ ...specEntry('workshop'), specPath: P }],
+    });
+
+    return { h, m2 };
+  };
+
+  it('rig.specs: the M2 spec is launched, as workshop-flistudio, and both machines are listed', async () => {
+    const { h } = await setup();
+    const s = call<RigSpecsOutput>(h, 'rig.specs', {}).value!.specs.find(
+      (x) => x.name === 'workshop'
+    )!;
+
+    expect(s).toMatchObject({
+      machine: 'm2',
+      launched: true,
+      rigStatus: 'running',
+      rigName: 'workshop-flistudio',
+    });
+    expect(s.launchedOn).toEqual(
+      expect.arrayContaining([
+        { machine: 'm2', rig: 'workshop-flistudio', status: 'running' },
+        { machine: 'm4', rig: 'workshop', status: 'stopped' },
+      ])
+    );
+  });
+
+  it('rig.files for the running name finds the files stored under the spec name', async () => {
+    const { h, m2 } = await setup();
+
+    expect(
+      await emit(m2, 'collector:rigfiles', {
+        machineId: 'm2',
+        collectedAt: '2026-10-11T12:00:00.000Z',
+        rig: 'workshop',
+        replace: true,
+        files: [fileOf('spec:rig.yaml')],
+      })
+    ).toMatchObject({ ok: true });
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const list = call<any>(h, 'rig.files', { machine: 'm2', rig: 'workshop-flistudio' }).value;
+
+    expect(list).toMatchObject({ rig: 'workshop-flistudio', status: 'ok' });
+    expect(list.files.map((f: { id: string }) => f.id)).toEqual(['spec:rig.yaml']);
+    expect(
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      call<any>(h, 'rig.file', {
+        machine: 'm2',
+        rig: 'workshop-flistudio',
+        fileId: 'spec:rig.yaml',
+      }).value.file.content
+    ).toBe('x: 1');
   });
 });
 

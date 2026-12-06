@@ -111,7 +111,7 @@ import {
   defineFailureCodes,
 } from './vendor/failure-codes.js';
 import type { FleetStore } from '@server/hub/stores/fleetStore.js';
-import { rigEntryOf } from './rigEntry.js';
+import { rigEntryOf, specEntries, specNameOf, specsStatus } from './rigEntry.js';
 import { rigOutputs, rigWaiting } from './reads/rigReadings.js';
 import type { AppIdentity } from './identity.js';
 
@@ -995,16 +995,18 @@ const VERB_SET = {
     RIG_NOT_FOUND,
     (input, ctx): RigFilesOutput => {
       const { rig } = requireRig(ctx, input);
+      // C75: the file store is keyed by spec name, which differs from the running name for a renamed rig.
+      const specName = specNameOf(ctx.store.rigSpecs, input.machine, rig);
 
       const out = (status: RigFilesOutput['status'], reason: string | null): RigFilesOutput => {
-        const specFiles = ctx.store.rigFiles.listSpecNamed(input.machine, input.rig);
+        const specFiles = ctx.store.rigFiles.listSpecNamed(input.machine, specName);
 
         return {
           machine: input.machine,
           rig: input.rig,
           status,
           reason,
-          files: ctx.store.rigFiles.list(input.machine, input.rig),
+          files: ctx.store.rigFiles.list(input.machine, specName),
           ...(specFiles.length > 0 ? { specFiles } : {}),
         };
       };
@@ -1020,7 +1022,7 @@ const VERB_SET = {
         return out('no-spec', 'no rig.yaml for this rig was found in the configured spec folders');
       }
 
-      return ctx.store.rigFiles.has(input.machine, input.rig)
+      return ctx.store.rigFiles.has(input.machine, specName)
         ? out('ok', null)
         : out(
             'pending',
@@ -1035,9 +1037,10 @@ const VERB_SET = {
     RigFileOutputSchema,
     FILE_NOT_FOUND,
     (input, ctx) => {
-      requireRig(ctx, input);
+      const { rig } = requireRig(ctx, input);
+      const specName = specNameOf(ctx.store.rigSpecs, input.machine, rig);
 
-      const file = ctx.store.rigFiles.get(input.machine, input.rig, input.fileId);
+      const file = ctx.store.rigFiles.get(input.machine, specName, input.fileId);
 
       if (!file) {
         throw new CapabilityRefusal(
@@ -1046,7 +1049,7 @@ const VERB_SET = {
           {
             machine: input.machine,
             rig: input.rig,
-            known: ctx.store.rigFiles.list(input.machine, input.rig).map((f) => f.id),
+            known: ctx.store.rigFiles.list(input.machine, specName).map((f) => f.id),
           }
         );
       }
@@ -1061,45 +1064,17 @@ const VERB_SET = {
     RigSpecsOutputSchema,
     NOT_FOUND,
     (input, ctx): RigSpecsOutput => {
-      const out: RigSpecsOutput = { machines: [], specs: [] };
-      const fleet = ctx.store.list();
-      const launchedOn = (name: string) =>
-        fleet.flatMap((fm) =>
-          fm.snapshot.rigs
-            .filter((r) => r.name === name)
-            .map((r) => ({ machine: fm.machine.id, status: r.status }))
-        );
+      const machines = machinesOf(ctx, input.machine);
+      const specs = specEntries(ctx.store.rigSpecs, ctx.store.list(), machines);
 
-      for (const m of machinesOf(ctx, input.machine)) {
-        const p = ctx.store.rigSpecs.get(m.machine.id);
-
-        out.machines.push(
-          p
-            ? { machine: m.machine.id, status: 'ok', reason: null, collectedAt: p.collectedAt }
-            : {
-                machine: m.machine.id,
-                status: 'pending',
-                reason:
-                  "no rig specs from this machine's collector yet: it predates rig specs, or has not sent them",
-                collectedAt: null,
-              }
-        );
-        for (const spec of p?.specs ?? []) {
-          const rig = m.snapshot.rigs.find((r) => r.name === spec.name);
-
-          out.specs.push({
-            ...spec,
-            machine: m.machine.id,
-            launched: rig !== undefined,
-            rigStatus: rig?.status ?? null,
-            launchedOn: launchedOn(spec.name),
-          });
-        }
-      }
-
-      out.specs.sort((a, b) => a.name.localeCompare(b.name) || a.machine.localeCompare(b.machine));
-
-      return out;
+      return {
+        machines: machines.map((m) =>
+          specsStatus(m.machine.id, ctx.store.rigSpecs.get(m.machine.id))
+        ),
+        specs: specs.sort(
+          (a, b) => a.name.localeCompare(b.name) || a.machine.localeCompare(b.machine)
+        ),
+      };
     }
   ),
 

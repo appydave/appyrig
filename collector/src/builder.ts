@@ -23,6 +23,7 @@ import type {
 } from './adapters/index.js';
 import { redactDeep, redactString, redactWrapped } from './redact.js';
 import { podOf, rigSpecOf } from './adapters/rig/specView.js';
+import { withRunningNames } from './adapters/rig/specs.js';
 import { keepGoodRows } from './snapshotRows/keepGoodRows.js';
 
 export interface BuilderConfig {
@@ -368,7 +369,7 @@ export async function buildSnapshot(
           daemon?.rigs ?? [],
           seats,
           daemon?.queue ?? [],
-          'value' in specsR ? specsR.value : undefined
+          'value' in specsR ? withRunningNames(specsR.value, sources.launchPaths?.()) : undefined
         )
       : (daemon?.rigs ?? []),
     seats,
