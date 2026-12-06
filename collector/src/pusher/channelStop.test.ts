@@ -151,6 +151,7 @@ describe('a running channel keeps one timer handle, not one per tick (AFTER audi
         return false;
       },
       hubCaps: () => new Set<string>(),
+      waitForCaps: async () => {},
       maxPayloadBytes: 1024,
       note: () => {},
       warnSometimes: () => {},
@@ -198,6 +199,7 @@ describe('Feature: a batch with one payload the hub will not take', () => {
         isStopped: () => stopped,
         connected: () => true,
         hubCaps: () => new Set(),
+        waitForCaps: async () => {},
         maxPayloadBytes: CHANNEL_PAYLOAD_MAX,
         note: (l) => notes.push(l),
         warnSometimes: (_k, l) => notes.push(l),

@@ -647,10 +647,11 @@ describe('pusher', () => {
     expect(seen.every(Boolean)).toBe(true);
   });
 
-  it('seat spec: a loadout loses its member / AgentSpec / topology keys for a hub without seat-spec, keeps them for one with it', async () => {
-    const snap = await build();
-    const seat = snap.seats.find((x) => x.runtime === 'claude-code')!;
-    const loadout = {
+  /** A claude-code seat's loadout carrying the seat-spec keys (topology, member, AgentSpec). */
+  async function seatSpecLoadout() {
+    const seat = (await build()).seats.find((x) => x.runtime === 'claude-code')!;
+
+    return {
       machineId: 'roamy',
       seat: seat.id,
       collectedAt: new Date().toISOString(),
@@ -667,6 +668,10 @@ describe('pusher', () => {
       member: null,
       agentSpec: null,
     };
+  }
+
+  it('seat spec: a loadout loses its member / AgentSpec / topology keys for a hub without seat-spec, keeps them for one with it', async () => {
+    const loadout = await seatSpecLoadout();
 
     for (const [caps, want] of [
       [[HUB_CAPS.V2_FIELDS], false],
@@ -698,6 +703,47 @@ describe('pusher', () => {
       pusher = undefined;
       hub = undefined;
     }
+  });
+
+  it('C68: a hub that announces its caps late still gets the full loadout and rig files, not a stripped first take', async () => {
+    // The channels tick every 30 ms; the caps arrive 200 ms after the connection. Before the fix the
+    // first take read an empty caps set: the loadout went out stripped and was marked sent.
+    hub = await startHub(0, true, {
+      caps: [HUB_CAPS.V2_FIELDS, HUB_CAPS.SEAT_SPEC, HUB_CAPS.SPEC_FILES],
+      announceAfterMs: 200,
+    });
+
+    const loadout = await seatSpecLoadout();
+    const rigFilesSaw: boolean[] = [];
+    let sent = false;
+
+    pusher = startPusher({
+      hubUrl: hub.url,
+      token: TOKEN,
+      machineId: 'roamy',
+      build,
+      intervalMs: 30,
+      loadoutIntervalMs: 30,
+      rigFilesIntervalMs: 30,
+      log: () => {},
+      loadouts: async () =>
+        sent ? null : { loadouts: [loadout], markSent: () => void (sent = true) },
+      rigFiles: async (caps) => {
+        rigFilesSaw.push(caps.has(HUB_CAPS.SPEC_FILES));
+
+        return null;
+      },
+    });
+    await until(
+      () => hub!.extra.some((e) => e.event === 'collector:loadout') && rigFilesSaw.length > 0
+    );
+
+    const loadouts = hub.extra.filter((e) => e.event === 'collector:loadout');
+
+    expect(loadouts).toHaveLength(1);
+    expect(loadouts[0]!.payload).toHaveProperty('member');
+    expect(loadouts[0]!.payload).toHaveProperty('topologyRoot');
+    expect(rigFilesSaw[0]).toBe(true);
   });
 
   it('the daemon-data channel is not even read until the hub advertised it', async () => {

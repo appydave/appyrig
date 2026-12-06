@@ -7,7 +7,7 @@ import type { PendingDaemonData } from '@collector/adapters/daemondata/reader.js
 import type { PendingMissionFiles } from '@collector/adapters/missionfiles.js';
 import type { PendingRigSpecs } from '@collector/adapters/rig/rigspecs.js';
 import type { PendingRigCommands } from '@collector/adapters/rig/rigcommands.js';
-import type { ChannelSpec } from '@collector/pusher/channel.js';
+import { startChannel, type ChannelDeps, type ChannelSpec } from '@collector/pusher/channel.js';
 
 /** The side channels a pusher can be given, each with the interval it runs at. */
 export interface ChannelOptions {
@@ -50,7 +50,7 @@ interface ChannelRow extends Omit<ChannelSpec, 'every' | 'take'> {
 }
 
 /** Registered in this order: it is the order of their first ticks. */
-export const CHANNELS: ChannelRow[] = [
+const CHANNELS: ChannelRow[] = [
   {
     key: 'rig files',
     event: FLEET_EVENTS.RIGFILES,
@@ -171,3 +171,14 @@ export const CHANNELS: ChannelRow[] = [
       }),
   },
 ];
+
+/** Starts every channel the options switch on, in table order. */
+export function startChannels(opts: ChannelOptions, deps: ChannelDeps): void {
+  for (const row of CHANNELS) {
+    const take = row.read(opts);
+
+    if (take) {
+      startChannel({ ...row, every: row.every(opts), take }, deps);
+    }
+  }
+}
