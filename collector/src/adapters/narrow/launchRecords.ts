@@ -32,6 +32,20 @@ function parseLaunchRuns(raw: unknown): Map<string, string> {
   return out;
 }
 
+/** A 404 (an older OpenRig) is "no records", quietly; anything else is a warning. */
+function warningFor(e: unknown): string[] {
+  return /HTTP 404/.test(errorMessage(e))
+    ? []
+    : [`launch records unreadable: ${errorMessage(e)} (matching specs by name)`];
+}
+
+/** Running rig name → spec path, for the listed rigs that have a record. */
+function pathsOf(rigs: RigSummary[], byRigId: Map<string, string>): Map<string, string> {
+  const known = rigs.map((r) => [r.name, byRigId.get(r.id)] as const);
+
+  return new Map(known.filter((k): k is [string, string] => k[1] !== undefined));
+}
+
 /**
  * A rig id never changes its source (a relaunch gets a new id), so the records are re-read only when
  * `/api/ps` lists an id not known yet, at most once a minute. A 404 (an older OpenRig) is "no records",
@@ -41,23 +55,18 @@ export function createLaunchReader(getJson: (path: string) => Promise<unknown>) 
   let byRigId = new Map<string, string>();
   let paths = new Map<string, string>();
   let at = 0;
-  // The last refresh's warnings, repeated on every read until a refresh succeeds (no flicker in between).
+  // The last refresh's warnings, repeated on every read while a listed rig is still unknown, until a refresh succeeds.
   let lastWarnings: string[] = [];
 
   const refresh = async (): Promise<string[]> => {
     at = Date.now();
+    lastWarnings = [];
 
     try {
       byRigId = parseLaunchRuns(await getJson('/api/bootstrap'));
     } catch (e) {
-      lastWarnings = /HTTP 404/.test(errorMessage(e))
-        ? []
-        : [`launch records unreadable: ${errorMessage(e)} (matching specs by name)`];
-
-      return lastWarnings;
+      lastWarnings = warningFor(e);
     }
-
-    lastWarnings = [];
 
     return lastWarnings;
   };
@@ -65,11 +74,15 @@ export function createLaunchReader(getJson: (path: string) => Promise<unknown>) 
   return {
     /** Reads the records if a listed rig is new; returns any warnings. Updates `paths()`. */
     async read(rigs: RigSummary[]): Promise<string[]> {
-      const stale = rigs.some((r) => !byRigId.has(r.id)) && Date.now() - at >= REFRESH_MS;
-      const warnings = stale ? await refresh() : lastWarnings;
-      const known = rigs.map((r) => [r.name, byRigId.get(r.id)] as const);
+      const unknown = rigs.some((r) => !byRigId.has(r.id));
+      // The warning only means something while a listed rig has no record: once it is gone, nothing can clear it.
+      const warnings = !unknown
+        ? []
+        : Date.now() - at >= REFRESH_MS
+          ? await refresh()
+          : lastWarnings;
 
-      paths = new Map(known.filter((k): k is [string, string] => k[1] !== undefined));
+      paths = pathsOf(rigs, byRigId);
 
       return warnings;
     },

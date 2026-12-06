@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildSnapshot, enrichRigs } from '@collector/builder.js';
 import { fixtureSources, recordedDaemon } from '@collector/adapters/fixtureSources.js';
 import { ROAMY, NOW } from '@collector/snapshotCases.js';
@@ -127,5 +127,44 @@ describe('createLaunchReader warnings', () => {
     expect(first[0]).toMatch(/launch records unreadable/);
     expect(second).toEqual(first);
     expect(calls).toBe(1);
+  });
+
+  describe('with fake timers', () => {
+    afterEach(() => vi.useRealTimers());
+
+    it('drops the warning once no listed rig is unknown, and does not refetch', async () => {
+      vi.useFakeTimers();
+
+      let calls = 0;
+      const reader = createLaunchReader(async () => {
+        calls += 1;
+        throw new Error('HTTP 500');
+      });
+
+      expect(await reader.read([rig('a')])).toHaveLength(1);
+      vi.advanceTimersByTime(3_600_000);
+      expect(await reader.read([])).toEqual([]);
+      expect(calls).toBe(1);
+    });
+
+    it('clears the warning after a successful refresh and keeps it gone', async () => {
+      vi.useFakeTimers();
+
+      let fail = true;
+      const reader = createLaunchReader(async () => {
+        if (fail) {
+          throw new Error('HTTP 500');
+        }
+
+        return [{ sourceKind: 'rig_spec', sourceRef: P, rigId: 'id-a' }];
+      });
+
+      expect(await reader.read([rig('a')])).toHaveLength(1);
+      fail = false;
+      vi.advanceTimersByTime(61_000);
+      expect(await reader.read([rig('a')])).toEqual([]);
+      expect(await reader.read([rig('a')])).toEqual([]);
+      expect(await reader.read([rig('b')])).toEqual([]);
+    });
   });
 });
