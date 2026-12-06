@@ -1,6 +1,7 @@
 import { createServer as createNetServer, type Server as NetServer } from 'node:net';
 import type { Server as HttpServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { setTimeout as delay } from 'node:timers/promises';
 
 /**
  * Bind one HTTP server (and so its Socket.IO) to several addresses on one port, e.g. localhost
@@ -9,6 +10,11 @@ import type { AddressInfo } from 'node:net';
  *
  * Any address that cannot be bound fails the whole call: a hub that silently skipped its
  * Tailscale address would look fine here and be unreachable from every other machine.
+ *
+ * With `retry`, an address that is not on this machine YET (EADDRNOTAVAIL: at login the hub
+ * starts in the same second as Tailscale) is tried again with backoff until the budget is
+ * spent. Every other error (EADDRINUSE, EACCES, …) still fails at once. Without `retry` the
+ * first error fails the call, as before.
  */
 
 export interface Listening {
@@ -16,6 +22,29 @@ export interface Listening {
   hosts: string[];
   close: () => Promise<void>;
 }
+
+interface RetryInfo {
+  host: string;
+  attempt: number;
+  delayMs: number;
+  elapsedMs: number;
+}
+
+export interface BindRetry {
+  /** Most time spent waiting between attempts, per address, before giving up. */
+  totalMs: number;
+  firstDelayMs?: number;
+  maxDelayMs?: number;
+  /** Called once per failed attempt that will be retried. */
+  onRetry?: (info: RetryInfo) => void;
+  /** Injected in tests so nothing really waits. */
+  sleep?: (ms: number) => Promise<void>;
+  /** Aborted by hub.close(): stop waiting and fail the call, closing what was bound. */
+  signal?: AbortSignal;
+}
+
+const FIRST_DELAY_MS = 500;
+const MAX_DELAY_MS = 5_000;
 
 function listenOnce(server: NetServer | HttpServer, port: number, host: string): Promise<void> {
   return new Promise((resolve, reject) => {
@@ -42,10 +71,79 @@ export function parseHosts(value: string): string[] {
   return [...new Set(hosts)];
 }
 
+/**
+ * The delays between attempts: first, doubling, capped at max, and the last one cut so the sum
+ * is exactly the budget. The budget counts time slept, not wall clock, so tests need no clock.
+ */
+function backoffDelays(retry: BindRetry): number[] {
+  const max = retry.maxDelayMs ?? MAX_DELAY_MS;
+  const delays: number[] = [];
+  let next = retry.firstDelayMs ?? FIRST_DELAY_MS;
+  let left = retry.totalMs;
+
+  while (left > 0 && next > 0) {
+    const d = Math.min(next, max, left);
+
+    delays.push(d);
+    left -= d;
+    next *= 2;
+  }
+
+  return delays;
+}
+
+const sleeper = (retry?: BindRetry) =>
+  retry?.sleep ?? ((ms: number) => delay(ms, undefined, { signal: retry?.signal }));
+
+/**
+ * Run `attempt` until it succeeds, retrying only EADDRNOTAVAIL, waiting `backoffDelays` between
+ * tries. Budget spent → the last try's error is thrown as is.
+ */
+async function retryUnavailable<T>(
+  attempt: () => Promise<T>,
+  host: string,
+  retry?: BindRetry
+): Promise<T> {
+  const delays = retry ? backoffDelays(retry) : [];
+  const sleep = sleeper(retry);
+  let elapsedMs = 0;
+
+  for (const [i, delayMs] of delays.entries()) {
+    try {
+      return await attempt();
+    } catch (err) {
+      if (!(err instanceof Error && 'code' in err && err.code === 'EADDRNOTAVAIL')) {
+        throw err;
+      }
+
+      retry?.onRetry?.({ host, attempt: i + 1, delayMs, elapsedMs });
+      await sleep(delayMs);
+      retry?.signal?.throwIfAborted();
+      elapsedMs += delayMs;
+    }
+  }
+
+  return attempt();
+}
+
+async function closeAll(http: HttpServer, extras: NetServer[]) {
+  await Promise.all(extras.map((s) => new Promise((r) => s.close(r))));
+
+  if (http.listening) {
+    await new Promise((r) => http.close(r));
+  }
+}
+
+/** Where to listen: one port on every host. Port 0 asks the OS for a free one. */
+interface BindTarget {
+  port: number;
+  hosts: string[];
+}
+
 export async function listenOnHosts(
   http: HttpServer,
-  port: number,
-  hosts: string[]
+  { port, hosts }: BindTarget,
+  retry?: BindRetry
 ): Promise<Listening> {
   const [first, ...rest] = hosts;
 
@@ -53,21 +151,18 @@ export async function listenOnHosts(
     throw new Error('listenOnHosts needs at least one host');
   }
 
-  await listenOnce(http, port, first);
+  // Node allows listen() again on a server whose previous listen() failed.
+  await retryUnavailable(() => listenOnce(http, port, first), first, retry);
 
   const actualPort = (http.address() as AddressInfo).port; // port 0 → the one the OS picked
   const extras: NetServer[] = [];
 
   try {
     for (const host of rest) {
-      const extra = createNetServer((socket) => http.emit('connection', socket));
-
-      await listenOnce(extra, actualPort, host);
-      extras.push(extra);
+      extras.push(await listenExtra(http, { port: actualPort, host }, retry));
     }
   } catch (err) {
-    await Promise.all(extras.map((s) => new Promise((r) => s.close(r))));
-    await new Promise((r) => http.close(r));
+    await closeAll(http, extras);
     throw err;
   }
 
@@ -78,4 +173,21 @@ export async function listenOnHosts(
       await Promise.all(extras.map((s) => new Promise((r) => s.close(r))));
     },
   };
+}
+
+/** A fresh TCP listener per attempt, so a failed one is never reused. */
+function listenExtra(
+  http: HttpServer,
+  { port, host }: { port: number; host: string },
+  retry?: BindRetry
+): Promise<NetServer> {
+  const attempt = async () => {
+    const extra = createNetServer((socket) => http.emit('connection', socket));
+
+    await listenOnce(extra, port, host);
+
+    return extra;
+  };
+
+  return retryUnavailable(attempt, host, retry);
 }

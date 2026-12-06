@@ -112,3 +112,30 @@ Check `server/package.json` — the `build` script should include both steps. `t
 **Note**: Vite HMR only applies to the client. Server-side changes require a server restart (handled automatically by nodemon when `.ts` files change). The browser client reconnects automatically via Socket.io's reconnection logic once the server is back up.
 
 If the browser still shows stale data after the server restarted, do a hard refresh (`Cmd+Shift+R`) to clear Vite's module cache.
+
+---
+
+## Hub: `EADDRNOTAVAIL` / "not on this machine yet" at login
+
+**Symptom**: right after a login or reboot the hub log shows lines like
+
+```
+100.126.70.25:7191 not on this machine yet (attempt 3, waited 1.5s), retrying in 2s
+```
+
+**Cause**: the hub's launchd job starts in the same second as Tailscale, so the Tailscale address in `HUB_BIND_HOSTS` does not exist yet. The hub keeps the addresses it has already bound (localhost serves during the wait) and retries the missing one with backoff (0.5 s doubling to 5 s) for up to 120 s. This is normal; the longest wait seen was 38 s.
+
+If it gives up, it logs `Cannot start the hub … (address still not on this machine after 120s — check HUB_BIND_HOSTS / Tailscale)` and exits; launchd restarts it. Check `tailscale ip -4` matches `HUB_BIND_HOSTS`. Any other bind error (`EADDRINUSE`, `EACCES`) still fails at once, with no wait.
+
+---
+
+## Hub and collector logs
+
+| Log                                    | Written by                                                            |
+| -------------------------------------- | --------------------------------------------------------------------- |
+| `~/Library/Logs/appyrig-hub.log`       | launchd job `com.appydave.appyrig.hub` (stdout and stderr, same file) |
+| `~/Library/Logs/appyrig-collector.log` | the collector's launchd job (stdout and stderr, same file)            |
+
+AppyRig does not rotate these itself. The fleet job `com.appydave.log-rotate` (daily 04:00, `appystack/scripts/rotate-launchd-logs.sh`) rotates every log named in a `~/Library/LaunchAgents` plist once it passes **25 MB**: it copies the file to `<log>.1` and truncates it in place, keeping one old copy (about 50 MB at most per log). Growth is about 55 KB/day per log, so rotation is rare.
+
+**Never rotate these by rename** (`mv log log.1`): launchd holds the file open with `O_APPEND` and keeps writing to the renamed file. Copy-then-truncate is safe. Do not add a second rotator for the same file: two copy-and-truncate passes can overwrite `.1` with a near-empty copy.
