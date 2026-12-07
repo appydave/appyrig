@@ -15,7 +15,8 @@ export default defineConfig({
   resolve: { alias: { '@collector': path.resolve(__dirname, 'src') } },
   test: {
     // Rebuild shared/dist first, so a stale build cannot give a false pass (scripts/vitest/build-shared.mjs).
-    globalSetup: ['../scripts/vitest/build-shared.mjs'],
+    // Then give the run a temp folder of its own and fail if any test leaves a dir in it (audit #34).
+    globalSetup: ['../scripts/vitest/build-shared.mjs', '../scripts/vitest/tmp-guard.mjs'],
     globals: true,
     environment: 'node',
     testTimeout: 10000,

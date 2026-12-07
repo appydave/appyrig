@@ -16,7 +16,7 @@ export default defineConfig({
   test: {
     // Rebuild shared/dist first, so a stale build cannot give a false pass (scripts/vitest/build-shared.mjs).
     // Then give the run a temp folder of its own and fail if any test leaves a dir in it (C107).
-    globalSetup: [`${repo}scripts/vitest/build-shared.mjs`, `${repo}test/root/support/tmpGuard.ts`],
+    globalSetup: [`${repo}scripts/vitest/build-shared.mjs`, `${repo}scripts/vitest/tmp-guard.mjs`],
     environment: 'node',
     testTimeout: 30000,
     include: ['test/root/**/*.test.ts'],
