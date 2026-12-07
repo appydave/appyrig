@@ -42,11 +42,16 @@ jobs:
       - name: Install pnpm (the anti-slop plugin builds itself with it on install)
         run: command -v pnpm || npm install -g pnpm
 
+      # The M2 runs at most 3 heavy jobs machine-wide (installs, full suites, this scan) through its `heavy`
+      # queue (bruce-boss, 7 Dec 2026). Where `heavy` is missing, run the command directly. if/else, not
+      # `a && b || c`, so a failing command is not run a second time outside the queue.
       - name: Install dependencies
-        run: npm ci
+        run: |
+          if [ -x /Users/davidcruwys/bin/heavy ]; then /Users/davidcruwys/bin/heavy npm ci; else npm ci; fi
 
       - name: No new semantic clones (baselined)
-        run: npm run lint:duplicates:semantic
+        run: |
+          if [ -x /Users/davidcruwys/bin/heavy ]; then /Users/davidcruwys/bin/heavy npm run lint:duplicates:semantic; else npm run lint:duplicates:semantic; fi
 
       - name: Keep the semantic report
         if: always()
