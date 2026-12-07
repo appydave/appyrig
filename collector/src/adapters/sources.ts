@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process';
 import { readAccount } from './account.js';
 import { causeOf, errnoCode, errorMessage } from './narrow/errors.js';
-import { createSpecIndex } from './rig/specs.js';
+import { createLaunchSpecs, createSpecIndex } from './rig/specs.js';
 import { createHealthSampler } from './health.js';
 import { createLaunchReader } from './narrow/launchRecords.js';
 import { createVersionReader } from './narrow/versionReader.js';
@@ -47,6 +47,24 @@ interface ExecResult {
 
 const MAX_BUFFER = 32 * 1024 * 1024;
 const GRAPH_TTL_MS = 60_000;
+
+/**
+ * The spec scan of `folders` (cached), plus (C105) each running rig's launch-recorded file that the scan
+ * missed, read directly. No `specs` source at all without spec folders.
+ */
+function specSource(
+  folders: string[] | undefined,
+  launchPaths: () => Map<string, string>
+): Pick<Sources, 'specs'> {
+  if (!folders) {
+    return {};
+  }
+
+  const index = createSpecIndex(folders);
+  const launchSpecs = createLaunchSpecs();
+
+  return { specs: async () => launchSpecs(await index(), launchPaths()) };
+}
 
 /** Drops what a cache holds for rigs no longer listed. */
 function forgetGoneRigs(cache: Map<string, unknown>, rigs: RigSummary[]): void {
@@ -287,7 +305,7 @@ export function createSources(opts: SourceOptions = {}): Sources {
 
       return queueCache?.bodies ?? new Map<string, string>();
     },
-    ...(opts.specFolders ? { specs: createSpecIndex(opts.specFolders) } : {}),
+    ...specSource(opts.specFolders, launch.paths),
     async viewerAgents(): Promise<ViewerAgent[]> {
       const r = await run(viewerBin, AGENT_LIST_ARGS);
 

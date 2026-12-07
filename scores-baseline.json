@@ -579,7 +579,7 @@
     "collector/src/adapters/rig/specs.ts::walk": 7,
     "collector/src/adapters/seatcard.ts::keySkillsOf": 7,
     "collector/src/adapters/seatcard.ts::withSeatCards>callback": 7,
-    "collector/src/adapters/sources.ts::createSources": 11,
+    "collector/src/adapters/sources.ts::createSources": 10,
     "collector/src/adapters/tmux.ts::parsePanes": 17,
     "collector/src/builder.ts::buildSnapshot": 34,
     "collector/src/builder.ts::enrichRigs>callback": 16,

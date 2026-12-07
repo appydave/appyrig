@@ -68,6 +68,48 @@ describe('C75: the Rig specs page follows a rig launched under another name', ()
     expect(ctx.chooseRig).toHaveBeenCalledWith('m2:workshop-flistudio');
   });
 
+  it('C105: two rigs from one spec on one Mac can each be focused', async () => {
+    const m2 = fleetMachine(snapshot('m2'));
+    const launches = [
+      { machine: 'm2', rig: 'workshop-a', status: 'running' },
+      { machine: 'm2', rig: 'workshop-b', status: 'running' },
+    ];
+    const answer: RigSpecsOutput = {
+      machines: [
+        { machine: 'm2', status: 'ok', reason: null, collectedAt: '2026-10-20T11:59:00.000Z' },
+      ],
+      specs: [
+        bareDraft('m2'),
+        {
+          ...bareDraft('m2'),
+          name: 'workshop',
+          specPath: '/x/workshop/rig.yaml',
+          launched: true,
+          rigStatus: 'running',
+          rigName: 'workshop-a',
+          launchedOn: launches,
+        },
+      ],
+    };
+
+    for (const rig of ['workshop-a', 'workshop-b']) {
+      const { socket } = answeringSocket({
+        'rig.specs': answer,
+        'rig.commands': () => ({ machines: [], commands: [] }),
+      });
+      const base = pageCtx([m2], socket, NOW);
+      const ctx = { ...base, pickedRig: { ...base.rigs[0]!, key: `m2:${rig}`, name: rig } };
+      const { unmount } = render(<specsPage.component ctx={ctx} />);
+      const pressed = () =>
+        screen.getAllByTestId('rs-item').filter((i) => i.getAttribute('aria-pressed') === 'true');
+
+      await waitFor(() => expect(screen.getAllByTestId('rs-item')).toHaveLength(2));
+      await waitFor(() => expect(pressed()[0]).toHaveTextContent('workshop'));
+      expect(pressed()).toHaveLength(1);
+      unmount();
+    }
+  });
+
   it('the command log of a renamed rig is found by its running name or its spec name', () => {
     const row = (rig: string): RigCommandRow => ({
       machine: 'm2',
