@@ -6,34 +6,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createSources } from '@collector/adapters/sources.js';
 import { createVersionReader } from './versionReader.js';
 
-/**
- * C105: every `rig --version` read the reader starts, so a test can wait for one to FINISH (the reader
- * has stored its result), not merely start. The wrapper passes everything through unchanged.
- */
-const versionReads = vi.hoisted(() => ({ last: null as Promise<unknown> | null }));
-
-vi.mock('./versionReader.js', async (importOriginal) => {
-  const real = await importOriginal<typeof import('./versionReader.js')>();
-
-  return {
-    createVersionReader: (readOutput: () => Promise<string>, ttlMs?: number) =>
-      real.createVersionReader(() => {
-        const read = readOutput();
-
-        versionReads.last = read;
-
-        return read;
-      }, ttlMs),
-  };
-});
-
-/** Resolves once the last started version read has finished and the reader has stored its result. */
-const versionReadSettled = async () => {
-  await versionReads.last?.catch(() => undefined);
-  // The reader stores the result a few microtasks later; one macrotask turn drains them all.
-  await new Promise((resolve) => setImmediate(resolve));
-};
-
 const dirs: string[] = [];
 
 afterEach(() => {
@@ -207,28 +179,6 @@ describe('C77: createSources.daemon refreshes the OpenRig version', () => {
     expect(rig.calls()).toBe(2);
   });
 
-  it('retries a failed first read soon, not at the full TTL', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] });
-    emptyDaemon();
-
-    const rig = versionRig(null);
-    const sources = createSources({ rigBin: rig.file });
-
-    expect((await sources.daemon()).version).toBeNull();
-    // The failed read must have finished before the clock moves, or its 10 s hold starts after the jump.
-    await versionReadSettled();
-    expect(rig.calls()).toBe(1);
-
-    rig.set('0.7.8');
-
-    expect((await sources.daemon()).version).toBeNull();
-    expect(rig.calls()).toBe(1);
-
-    vi.setSystemTime(Date.now() + 11_000);
-
-    await settlesTo(sources, '0.7.8');
-  });
-
   it('keeps the last good version when a refresh fails', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     emptyDaemon();
@@ -399,6 +349,29 @@ describe('C105: createVersionReader never makes the caller wait', () => {
     m.resolve('0.7.8');
     await flush();
 
+    await expect(version()).resolves.toBe('0.7.8');
+  });
+
+  // C105: moved here from the createSources C77 tests, which could not tell when the failed read had
+  // FINISHED (only when the fake `rig` started), so on a slow runner its 10 s hold began after the clock jump.
+  it('retries a failed first read soon, not at the full TTL', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+
+    const read = vi.fn().mockRejectedValueOnce(new Error('exit 3')).mockResolvedValueOnce('0.7.8');
+    const version = createVersionReader(read, 60_000);
+
+    await expect(version()).resolves.toBeNull();
+    await flush();
+
+    // The failure is stored and held: no second read straight away.
+    await expect(version()).resolves.toBeNull();
+    expect(read).toHaveBeenCalledTimes(1);
+
+    vi.setSystemTime(Date.now() + 11_000);
+    await version();
+    await flush();
+
+    expect(read).toHaveBeenCalledTimes(2);
     await expect(version()).resolves.toBe('0.7.8');
   });
 
