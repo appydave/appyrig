@@ -12,7 +12,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { SeatHistoryEvent } from '@appydave/shared';
+import { HISTORY_MAX_EVENTS, type SeatHistoryEvent } from '@appydave/shared';
 import { HistoryReader, parseTranscript } from '@collector/adapters/history.js';
 import { type FileEvents, TranscriptTails } from './transcriptTail.js';
 
@@ -174,6 +174,64 @@ describe('C102: HistoryReader sends the same history as a fresh reader (a full r
       expect(got!.truncated).toBe(true);
       expect(got).toEqual(await history(new HistoryReader('m2', dir, now)));
     }
+  });
+
+  it('a transcript over 3,000 events (so its kept events are pruned) pushes what a full read gives', async () => {
+    const dir = tempDir();
+    const one = join(dir, 'proj', 'one.jsonl');
+    const seats = new Set([SEAT]);
+    const now = () => new Date('2026-10-10T00:00:00.000Z');
+    const cap = HISTORY_MAX_EVENTS;
+
+    mkdirSync(join(dir, 'proj'));
+    // Over 2 × the cap, so the first read already prunes this file's kept events to the cap.
+    writeFileSync(one, `${[title, ...rows(0, 2 * cap + 500)].join('\n')}\n`);
+
+    const reader = new HistoryReader('m2', dir, now);
+    const history = async () => (await reader.changed(seats))[0]?.history;
+    const check = async () => {
+      const got = await history();
+
+      expect(got!.events.length).toBe(cap);
+      expect({ events: got!.events, truncated: got!.truncated }).toEqual(viaFullRead(one, cap));
+    };
+
+    await check();
+    for (let r = 0; r < 3; r++) {
+      appendFileSync(one, `${rows(10_000 + r * 700, 700).join('\n')}\n`);
+      await check();
+    }
+  });
+
+  it('a transcript no longer listed is forgotten: listed again, it is read whole', async () => {
+    const dir = tempDir();
+    const one = join(dir, 'proj', 'one.jsonl');
+    const two = join(dir, 'proj', 'two.jsonl');
+    const seats = new Set([SEAT]);
+    const now = () => new Date('2026-10-10T00:00:00.000Z');
+
+    mkdirSync(join(dir, 'proj'));
+    writeFileSync(one, `${[title, ...rows(0, 40)].join('\n')}\n`);
+    writeFileSync(two, `${[title, ...rows(100, 10)].join('\n')}\n`);
+
+    const reader = new HistoryReader('m2', dir, now);
+    // Its count of whole-file reads is the only outside sign of what the reader remembers.
+    const { tails } = reader;
+    const history = async () => (await reader.changed(seats))[0]?.history;
+
+    await history();
+    expect(tails.fullReads).toBe(2);
+
+    // Not a .jsonl any more, so not listed: its state must go. Same inode and bytes once renamed back,
+    // so only a forgotten file is read whole again.
+    renameSync(one, `${one}.off`);
+    await history();
+    expect(tails.fullReads).toBe(2);
+    renameSync(`${one}.off`, one);
+    expect(await history()).toEqual(
+      (await new HistoryReader('m2', dir, now).changed(seats))[0]?.history
+    );
+    expect(tails.fullReads).toBe(3);
   });
 });
 

@@ -434,7 +434,8 @@ function newestEventBySeat(bySeat: Map<string, TranscriptFile[]>): Map<string, n
  */
 export class HistoryReader {
   private readonly index: TranscriptIndex;
-  private readonly tails = new TranscriptTails(parseTranscript, HISTORY_MAX_EVENTS);
+  /** C102: parsed state per transcript. Read-only from outside: tests count its full reads. */
+  readonly tails = new TranscriptTails(parseTranscript, HISTORY_MAX_EVENTS);
   private readonly sent = new Map<string, string>();
   private latest: Map<string, number> | null = null;
 
