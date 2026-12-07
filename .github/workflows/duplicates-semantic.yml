@@ -44,17 +44,28 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # Key on the source, fall back to the newest cache for this model: most embeddings are reused.
-      - name: Cache the semantic model and its embeddings
-        uses: actions/cache@v4
+      # Restore before the scan; save after it even when the scan is red, cancelled or timed out, so a
+      # failing run still warms the cache. Key on the jscpd version and the source, fall back to the newest
+      # cache for this model: most embeddings are reused. Only main saves (PR runs restore main's cache,
+      # never write their own), so pull requests do not churn the 10 GB repo cache.
+      - name: Restore the semantic model and its embeddings
+        id: semantic-cache
+        uses: actions/cache/restore@v4
         with:
           path: .quality-results/jscpd-cache
-          key: jscpd-semantic-CodeRankEmbed-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/*.ts', '**/*.tsx', '!**/node_modules/**') }}
+          key: jscpd-5.4.1-CodeRankEmbed-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/*.ts', '**/*.tsx', '!**/node_modules/**') }}
           restore-keys: |
-            jscpd-semantic-CodeRankEmbed-${{ runner.os }}-${{ runner.arch }}-
+            jscpd-5.4.1-CodeRankEmbed-${{ runner.os }}-${{ runner.arch }}-
 
       - name: No new semantic clones (baselined)
         run: npm run lint:duplicates:semantic
+
+      - name: Save the semantic model and its embeddings
+        if: always() && github.ref == 'refs/heads/main' && steps.semantic-cache.outputs.cache-hit != 'true' && hashFiles('.quality-results/jscpd-cache/**') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .quality-results/jscpd-cache
+          key: ${{ steps.semantic-cache.outputs.cache-primary-key }}
 
       - name: Keep the semantic report
         if: always()

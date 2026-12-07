@@ -62,14 +62,21 @@ to main, weekly (Monday 03:00 Bangkok, cron `0 20 * * 0`) and on demand (`workfl
 the minutes are free. A hosted runner is a throwaway VM: a fork's pull request runs there with a read-only token and no
 secrets, and nothing reaches a Mac, so pull requests are safe to run. The job is `continue-on-error` with a 90-minute
 timeout and is not a required check: a red semantic step shows on the pull request but does not block the merge.
-"Clean" for the two weeks that must pass first means the semantic _step_ exits 0 on main; then one judged PR makes it
-blocking. A pull-request run tests the merge with main, so it can go red from a clone another merged gate added. One
+"Clean" for the two weeks that must pass first means the semantic _step_ exits 0 on main. A pull-request run tests the merge with main, so it can go red from a clone another merged gate added. One
 run per branch (`concurrency`); a newer push to the same pull request cancels the older run.
 
 A cold run (548 MB model download plus every embedding) took more than 42 minutes on `ubuntu-latest`, so the model and
-embeddings live in the Actions cache at `JSCPD_CACHE_DIR=.quality-results/jscpd-cache`, keyed on the source with a
-fallback to the newest cache for the model, so most embeddings are reused. GitHub evicts caches unused for 7 days or
-past 10 GB per repo; a miss only means one slow run. Clear it from the repo's Actions → Caches page.
+embeddings live in the Actions cache at `JSCPD_CACHE_DIR=.quality-results/jscpd-cache`, keyed on the jscpd version and
+the source with a fallback to the newest cache for the model, so most embeddings are reused. Only runs on main save it,
+and they save even when the scan is red, cancelled or timed out, so a failing run still warms it; pull-request runs
+restore main's cache and never write their own (no churn against the 10 GB limit). Until the first run on main
+finishes, every run is cold. GitHub evicts caches unused for 7 days or past 10 GB per repo; a miss only means one slow
+run. Clear it from the repo's Actions → Caches page.
+
+**The M2 runner is still registered on this public repo** (`mac-mini-m2`, labels `self-hosted, m2, semantic`) until it
+is removed. Until then, a fork's pull request could add a workflow that targets it, and GitHub's fork approval setting
+(`all_external_contributors`) is the boundary: **never approve a fork's workflow run that touches `.github/workflows`.**
+Delete this paragraph when the runner is deregistered.
 
 The profile downloads a checksum-verified CodeRankEmbed model on first use (about 548 MB, CPU only, no hosted
 API; jscpd 5.4.1 pins the revision) and embeds every function. Measured:
@@ -77,11 +84,12 @@ API; jscpd 5.4.1 pins the revision) and embeds every function. Measured:
 | Where                  | Cold run                                                     | Cached run                                                   |
 | ---------------------- | ------------------------------------------------------------ | ------------------------------------------------------------ |
 | M4 Mini                | about 4.5 minutes (3,759 functions)                          | about 1 s                                                    |
-| GitHub `ubuntu-latest` | **more than 42 minutes** (run 39707247570, cancelled at 42+) | unknown                                                      |
+| GitHub `ubuntu-latest` | **more than 42 minutes** (run 39707247570, cancelled at 42+) | not yet measured (first cached run after 7 Dec 2026)         |
 | M2 self-hosted runner  | **4 min 35 s** (step; job 5 min 24 s; run 39720873908)       | **2 s** (25 of 3,762 functions re-embedded; run 39721482990) |
 
-An earlier combined run (39704974333) on `ubuntu-latest` hit its 20-minute timeout. M2 and M4 are both macOS
-ARM64, so embedding scores should match the local baseline; review borderline pairs if the job disagrees.
+An earlier combined run (39704974333) on `ubuntu-latest` hit its 20-minute timeout. The baseline was made on macOS
+ARM64 (M2, M4); CI now runs on Linux x64, and score parity with that baseline is not yet verified (four pairs sit within
+0.005 of the cutoff). Review borderline pairs if the job disagrees with a local run.
 
 Whether semantic ever becomes blocking is decided after the two clean weeks.
 
