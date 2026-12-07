@@ -1,4 +1,5 @@
 import { describe, expect, it, onTestFinished } from 'vitest';
+import { SeatHistorySchema } from '@appydave/shared';
 import {
   appendFileSync,
   chmodSync,
@@ -195,6 +196,8 @@ describe('seat history adapter', () => {
 
     expect(first.map((p) => p.history.seat)).toEqual(['dev-hub@appyrig-build']);
     expect(first[0]!.history.events).toHaveLength(3);
+    // audit #14: what the hub's strict ingest schema takes (collectorIngest.ts, FLEET_EVENTS.HISTORY).
+    expect(SeatHistorySchema.safeParse(first[0]!.history).error).toBeUndefined();
     first[0]!.markSent();
     expect(await reader.changed(new Set(['dev-hub@appyrig-build']))).toEqual([]);
 

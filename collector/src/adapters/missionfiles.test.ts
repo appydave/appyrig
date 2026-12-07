@@ -2,7 +2,11 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { MISSION_IMAGE_MAX_BYTES, MISSION_TEXT_MAX_BYTES } from '@appydave/shared';
+import {
+  MISSION_IMAGE_MAX_BYTES,
+  MISSION_TEXT_MAX_BYTES,
+  MissionFilesPushSchema,
+} from '@appydave/shared';
 import {
   allowlistFor,
   checkPath,
@@ -268,6 +272,7 @@ describe('the manifest and the reading', () => {
     expect(bigText).toHaveLength(1);
     expect(bigText[0]).toMatchObject({ status: 'too_large', bytes: MISSION_TEXT_MAX_BYTES + 1 });
     expect(bigText[0]!.text).toBeUndefined();
+    expect(MissionFilesPushSchema.safeParse(bigText[0]).error).toBeUndefined(); // audit #14
 
     const bigImg = await read(join(mission, 'shots', 'big.png'));
 
@@ -337,6 +342,11 @@ describe('MissionFilesReader', () => {
 
     expect(first!.pushes[0]).toMatchObject({ kind: 'manifest', rig: 'demo' });
     expect(first!.pushes.filter((p) => p.kind === 'file')).toHaveLength(6);
+    // audit #14: each push is what the hub's strict ingest schema takes (FLEET_EVENTS.MISSIONFILES).
+    for (const p of first!.pushes) {
+      expect(MissionFilesPushSchema.safeParse(p).error).toBeUndefined();
+    }
+
     // not marked sent yet: asked again, it offers the same
     t = 100;
     expect(await r.next(specs)).not.toBeNull();
