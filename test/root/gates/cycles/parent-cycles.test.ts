@@ -1,12 +1,13 @@
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error plain .mjs gate with no type declarations
-import { cycleMessage, parentCycles, scanRepo } from '@root/lint/gates/parent-cycles.mjs';
+import { cycleMessage, parentCycles } from '@root/lint/gates/parent-cycles.mjs';
 // @ts-expect-error plain .mjs gate with no type declarations
 import { compare } from '@root/lint/gates/ratchet-gate.mjs';
 
-/** The real-repo scan's timeout: about twice its worst run seen under load (43 s, C108). */
-const REAL_REPO_TIMEOUT_MS = 90_000;
+const ROOT = fileURLToPath(new URL('../../../../', import.meta.url));
 
 type Dependency = { resolved: string; dynamic?: boolean };
 
@@ -73,18 +74,16 @@ describe('parent/child folder cycles', () => {
     ).toEqual({});
   });
 
-  // In-process (C108): the gate's own scan and the ratchet's compare, without node -> npx -> node. The CLI end of
-  // the gate (exit codes, messages) runs as `npm run arch:parent-cycles` in CI.
-  // What is left is depcruise's own parse, ~3 s of one core (TypeScript transpiling 335 files): 1.5 s alone, but
-  // it took 43 s once under load 115 on the M2. Hence its own timeout, about twice that worst run.
-  it(
-    'passes on the real repo: today it finds exactly the baselined cycles',
-    async () => {
-      const { cycles } = await scanRepo();
+  // The real-repo scan is not in the unit suite (C108): it is ~3 s of single-core TypeScript parsing that took
+  // 43 s once under load. `npm run arch:parent-cycles` runs it in CI and in the pre-push hook instead.
+  it('exits 2, "nothing was checked", when the scan fails (run from outside the repo root)', () => {
+    const run = spawnSync('node', ['../lint/gates/parent-cycles.mjs'], {
+      cwd: `${ROOT}server`,
+      encoding: 'utf8',
+    });
 
-      expect(Object.keys(cycles)).toHaveLength(5);
-      expect(compare(cycles, baseline)).toEqual({ grown: [], shrunk: [] });
-    },
-    REAL_REPO_TIMEOUT_MS
-  );
+    expect(run.status).toBe(2);
+    expect(run.stderr).toContain('parent-cycles: the run failed, so nothing was checked.');
+    expect(run.stderr).toContain('must run from the repo root');
+  });
 });

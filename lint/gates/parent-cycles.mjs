@@ -52,7 +52,7 @@ export function parentCycles(modules) {
  * depcruise resolves imports against the cwd, so it must be the repo root: from anywhere else it finds the files
  * but none of their imports, which would read as "no cycles". Both cases throw instead.
  */
-export async function scanRepo() {
+async function scanRepo() {
   if (resolve(process.cwd()) !== resolve(ROOT)) {
     throw new Error(`parent-cycles must run from the repo root (${ROOT}), not ${process.cwd()}`);
   }
