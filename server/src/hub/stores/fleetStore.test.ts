@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'n
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ASLEEP_AFTER_MS } from '@appydave/shared';
-import { FleetStore, PERSIST_EVERY_MS, type LivenessChange } from './fleetStore.js';
+import { FleetStore, type LivenessChange } from './fleetStore.js';
 import { loadSnapshot, manualClock } from '@server/test/hubHarness.js';
 
 const dirs: string[] = [];
@@ -62,6 +62,7 @@ describe('FleetStore writes', () => {
 
 describe("audit #12: a machine's snapshot file is written at most every 20 s, not on every push", () => {
   const PUSH_MS = 3_000; // a collector's push interval
+  const PERSIST_EVERY_MS = 20_000; // the store's default (fleetStore.ts), not passed in: it is what is tested
 
   afterEach(() => vi.useRealTimers());
 

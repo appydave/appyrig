@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { pid } from 'node:process';
 import { createSources } from './adapters/index.js';
+import { buildSnapshot } from './builder.js';
 import { loadSettings } from './config.js';
 import { startPusher } from './pusher.js';
 import { collectorOptions } from './entry/wiring.js';
@@ -21,7 +22,9 @@ function main() {
   const sources = createSources(settings.sources);
   const config = { machine: settings.machine, version: VERSION, pid, note: quietLog(stamped).note };
   // The readers and their wiring live in entry/wiring.ts, where a test calls them (audit #5).
-  const pusher = startPusher(collectorOptions({ settings, sources, config, log: stamped }));
+  const pusher = startPusher(
+    collectorOptions({ settings, sources, config, buildSnapshot, log: stamped })
+  );
 
   console.log(
     `${new Date().toISOString()} appyrig collector ${VERSION} for ${settings.machine.id} -> ${settings.hubUrl}`

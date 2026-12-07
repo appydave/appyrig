@@ -74,7 +74,7 @@ export interface FleetStoreOptions {
  * the last fleet: at most one write per machine per 20 s, the newest entry, and every pending entry
  * on a graceful shutdown (flush()). A crash loses at most the last 20 s of a machine's state.
  */
-export const PERSIST_EVERY_MS = 20_000;
+const PERSIST_EVERY_MS = 20_000;
 
 export interface LivenessChange {
   machine: string;

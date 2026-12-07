@@ -7,6 +7,7 @@ import { LoadoutReader } from '@collector/adapters/loadout.js';
 import type { SpecInfo } from '@collector/adapters/rig/specs.js';
 import type { Sources } from '@collector/adapters/types.js';
 import { ROAMY } from '@collector/snapshotCases.js';
+import { buildSnapshot } from '@collector/builder.js';
 import { collectorOptions } from './wiring.js';
 
 /**
@@ -50,6 +51,7 @@ function wire(over: Partial<Sources> = {}) {
       ...over,
     },
     config: ROAMY,
+    buildSnapshot,
     log: () => {},
     env: { APPYRIG_CONFIG: join(home, 'absent.json') },
     projectsDir: tmp(),

@@ -19,7 +19,7 @@ import {
   type SeatTarget,
 } from '@collector/adapters/index.js';
 import { HUB_CAPS, type MachineSnapshot } from '@appydave/shared';
-import { buildSnapshot, type BuilderConfig } from '@collector/builder.js';
+import type { BuilderConfig, buildSnapshot } from '@collector/builder.js';
 import type { CollectorSettings } from '@collector/config.js';
 import type { PusherOptions } from '@collector/pusher.js';
 
@@ -33,6 +33,8 @@ export interface WiringInput {
   settings: CollectorSettings;
   sources: Sources;
   config: BuilderConfig;
+  /** builder.ts's buildSnapshot, passed in so this folder never imports its parent at runtime. */
+  buildSnapshot: typeof buildSnapshot;
   /** Timestamped log line (daemon data's warnings). */
   log: (line: string) => void;
   env?: NodeJS.ProcessEnv;
@@ -110,7 +112,7 @@ function buildWith(input: WiringInput, seen: Seen, r: Readers): PusherOptions['b
   const { sources, config } = input;
 
   return async () => {
-    const snap = await buildSnapshot(
+    const snap = await input.buildSnapshot(
       { ...sources, agentActivity: () => r.history.agentActivity() },
       config
     );
