@@ -1,10 +1,12 @@
-import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error plain .mjs gate with no type declarations
-import { cycleMessage, parentCycles } from '@root/lint/gates/parent-cycles.mjs';
+import { cycleMessage, parentCycles, scanRepo } from '@root/lint/gates/parent-cycles.mjs';
 // @ts-expect-error plain .mjs gate with no type declarations
 import { compare } from '@root/lint/gates/ratchet-gate.mjs';
+
+/** The real-repo scan's timeout: about twice its worst run seen under load (43 s, C108). */
+const REAL_REPO_TIMEOUT_MS = 90_000;
 
 type Dependency = { resolved: string; dynamic?: boolean };
 
@@ -71,11 +73,18 @@ describe('parent/child folder cycles', () => {
     ).toEqual({});
   });
 
-  it('passes on the real repo: today it finds exactly the baselined cycles', () => {
-    const run = spawnSync('node', ['lint/gates/parent-cycles.mjs'], { encoding: 'utf8' });
+  // In-process (C108): the gate's own scan and the ratchet's compare, without node -> npx -> node. The CLI end of
+  // the gate (exit codes, messages) runs as `npm run arch:parent-cycles` in CI.
+  // What is left is depcruise's own parse, ~3 s of one core (TypeScript transpiling 335 files): 1.5 s alone, but
+  // it took 43 s once under load 115 on the M2. Hence its own timeout, about twice that worst run.
+  it(
+    'passes on the real repo: today it finds exactly the baselined cycles',
+    async () => {
+      const { cycles } = await scanRepo();
 
-    expect(run.stderr).toBe('');
-    expect(run.stdout).toContain('parent-cycles: ok (5 cycles at their baseline)');
-    expect(run.status).toBe(0);
-  });
+      expect(Object.keys(cycles)).toHaveLength(5);
+      expect(compare(cycles, baseline)).toEqual({ grown: [], shrunk: [] });
+    },
+    REAL_REPO_TIMEOUT_MS
+  );
 });
