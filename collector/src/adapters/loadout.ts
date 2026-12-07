@@ -983,6 +983,8 @@ export class LoadoutReader {
   private readonly ttlMs: number;
   private readonly topologyRoot: string | null;
   private lastScan = 0;
+  /** The shape the last `shape()` call named; what `sent` holds was sent in it. */
+  private full = true;
   /** seat → skillCount from the latest scan (null: Codex, or no listing). Kept for the snapshot's pill. */
   private counts = new Map<string, number | null>();
   /** D09 W3: seat → the names it has listed, from the latest scan (for the card's key skills). */
@@ -1014,6 +1016,22 @@ export class LoadoutReader {
   reset(): void {
     this.sent.clear();
     this.lastScan = 0;
+  }
+
+  /**
+   * The shape the hub takes: full = it advertised seat-spec; otherwise the seat-spec keys are
+   * stripped before sending. What was sent in one shape is not what the hub needs in the other, so
+   * a change forgets it and the next scan hands every seat over again (C100: a hub that announced
+   * its caps after capsWaitMs kept the stripped loadout for good). A hub that never announces stays
+   * stripped: no change, nothing resent.
+   */
+  shape(full: boolean): this {
+    if (full !== this.full) {
+      this.full = full;
+      this.reset();
+    }
+
+    return this;
   }
 
   async next(
