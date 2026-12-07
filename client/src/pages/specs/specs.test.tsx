@@ -5,7 +5,7 @@ import { fleetMachine, snapshot } from '@client/test/fleetFixtures.js';
 import { specsAnswer as bareAnswer, withDraft } from '@client/test/specsFixtures.js';
 import { navGroups, pageFor } from '@client/app/registry.js';
 import { LEGEND_TITLE, PAGE_PURPOSE } from '@client/kit/index.js';
-import { answeringSocket, pageCtx } from '@client/pages/page-test-kit.js';
+import { answeringSocket, pageCtx, withPickedRig } from '@client/pages/page-test-kit.js';
 import { COMMANDS_POLL_MS, SPECS_POLL_MS, page as specsPage } from './index.js';
 import { shownSpecs } from '@client/domain/specs/model.js';
 import { shownCommands } from '@client/domain/specs/focus.js';
@@ -239,8 +239,7 @@ describe('N10: the Rig specs page', () => {
       'rig.specs': specsAnswer('m2', launched.name, launched.status),
       'rig.commands': () => ({ machines: [], commands: [] }),
     });
-    const base = pageCtx([m2], socket, NOW);
-    const ctx = { ...base, pickedRig: base.rigs.find((r) => r.name === launched.name) ?? null };
+    const ctx = withPickedRig(pageCtx([m2], socket, NOW), launched.name);
 
     render(<specsPage.component ctx={ctx} />);
     await waitFor(() => expect(screen.getAllByTestId('rs-item')).toHaveLength(2));

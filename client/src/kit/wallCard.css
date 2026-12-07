@@ -109,12 +109,15 @@
   align-items: center;
   gap: 6px;
   min-width: 0;
-  padding-right: 20px; /* room for the corner control */
+  /* room for the corner control: the ⋯ reaches 33 px in from the card's edge, 24 px past the main
+     padding, so the head's content box ends a few px left of it (C69) */
+  padding-right: 28px;
 }
+/* A long name shrinks and is cut with an ellipsis (the title has it all); the harness icon and the model
+   chip keep their size. A name that never shrank pushed them under the ⋯ (C69). */
 .wcard-name {
-  flex: 1 0 auto;
+  flex: 0 1 auto;
   min-width: 2ch;
-  max-width: 100%;
   font-family: var(--ar-font-label);
   font-weight: 500;
   font-size: 13px;
@@ -125,14 +128,13 @@
   text-overflow: ellipsis;
 }
 .wcard-head .harness-mark {
-  /* the name wins: the runtime word ("Claude"/"Codex") is dropped, its icon stays (title has the word) */
+  /* the runtime word ("Claude"/"Codex") is dropped, its icon stays (title has the word) */
   flex: none;
   font-size: 0;
   gap: 0;
 }
 .wcard-head .chip {
-  flex: 0 1 auto;
-  min-width: 0;
+  flex: none;
   max-width: 64px;
   overflow: hidden;
   text-overflow: ellipsis;

@@ -492,6 +492,28 @@ describe('Graph page', () => {
     expect(rigKeys()).toContain('m2:kernel');
   });
 
+  it('Stuck never counts a stopped rig the board hides (C74)', () => {
+    localStorage.removeItem(SHOW_STOPPED_KEY);
+
+    // every m2 rig is stopped; one has work waiting on a seat for 3 h (over the 2 h line)
+    const m2 = withQueue(fleetMachine(snapshot('m2')), [
+      q({
+        id: 'old',
+        source: 'orch-boss@control',
+        destination: 'dev-build@factory-claude',
+        state: 'pending',
+        createdAt: '2026-10-10T05:00:00.000Z',
+      }),
+    ]);
+    const stuck = () => screen.getByTestId('g2-filter-stuck').querySelector('.mono')!.textContent;
+
+    render(<Graph ctx={ctxFor([m2])} />);
+    expect(stuck(), 'hidden stopped rig not counted').toBe('0');
+    fireEvent.click(screen.getByTestId('g2-show-stopped'));
+    expect(stuck(), 'counted once it is on the board').toBe('1');
+    localStorage.removeItem(SHOW_STOPPED_KEY);
+  });
+
   it('the chip hints say they count rigs and state the rule', () => {
     render(<Graph ctx={ctxFor([fleetMachine(snapshot('m2'))])} />);
     for (const k of ['needsMe', 'stuck', 'failing']) {

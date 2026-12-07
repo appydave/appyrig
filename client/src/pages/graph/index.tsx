@@ -238,6 +238,19 @@ function Head({ tip, state }: { tip: Tip; state: string }) {
   );
 }
 
+/**
+ * Rigs per flag chip, by the board's own rule: a stopped rig the board hides is not counted, or a chip
+ * would say "Stuck 1" and its filter then show nothing (C74).
+ */
+function flagCounts(groups: GraphRig[], hidden: (g: GraphRig) => boolean) {
+  return Object.fromEntries(
+    FLAG_FILTERS.map((f) => [
+      f.key,
+      groups.filter((g) => !hidden(g) && rigMatches(g, f.key)).length,
+    ])
+  ) as Record<FlagFilter, number>;
+}
+
 function GraphPage({ ctx, focusChosen = false }: PageProps & { focusChosen?: boolean }) {
   // The fleet arrives about once a second; the overview is rebuilt at most every REBUILD_MS.
   const bucket = Math.floor(ctx.now / 30_000);
@@ -498,9 +511,7 @@ function GraphPage({ ctx, focusChosen = false }: PageProps & { focusChosen?: boo
       ),
     [openKeys, ctx.allMachines, minute]
   );
-  const counts = Object.fromEntries(
-    FLAG_FILTERS.map((f) => [f.key, groups.filter((g) => rigMatches(g, f.key)).length])
-  ) as Record<FlagFilter, number>;
+  const counts = flagCounts(groups, hiddenStopped);
   const linesTotal = pairs.reduce((n, p) => n + p.total, 0);
   const unplacedHint = unplacedText(graph.unplaced);
 
