@@ -4,6 +4,7 @@ import { MS_PER_MINUTE, STALE_MS, ms } from '@client/domain/fleet/views/core/tim
 import { OUTSIDE } from '@client/domain/fleet/views/flow/stages.js';
 import {
   type FlowEdge,
+  type FlowMark,
   type FlowOptions,
   type FlowRun,
   type FlowView,
@@ -48,16 +49,54 @@ interface FlowQuery {
 }
 
 export function buildFlow(query: FlowQuery): FlowView | null {
-  const { fm, rig, at, now } = query;
-  const opts: FlowOptions = query.opts ?? {};
-  const items = rigQueue(fm, rig);
-  const range = flowRange(items);
+  const run = startRun(query);
+  const range = run && flowRange(run.items);
 
-  if (!range) {
+  if (!run || !range) {
     return null;
   }
 
-  const run: FlowRun = {
+  for (const q of run.items) {
+    recordFlowHandoff(run, q);
+  }
+
+  return flowViewOf(run, range);
+}
+
+/**
+ * C101: each of the rig's handoffs marked once, by the same layout and sent-back rule buildFlow
+ * uses, so a caller replaying many times can sweep these instead of rebuilding the flow per time.
+ */
+export function flowMarks(
+  query: Omit<FlowQuery, 'at'>
+): { order: string[]; marks: FlowMark[] } | null {
+  const run = startRun({ ...query, at: Infinity });
+
+  if (!run) {
+    return null;
+  }
+
+  const marks = run.items.map((q) => {
+    const from = run.layout.nodeOf(q.source);
+    const to = run.layout.nodeOf(q.destination);
+
+    return { q, to, back: isSentBack(run, q, { from, to }) };
+  });
+
+  return { order: run.layout.order, marks };
+}
+
+/** An empty pass over the rig's queue at the replay time; null when the rig has no handoffs. */
+function startRun(query: FlowQuery): FlowRun | null {
+  const { fm, rig, at, now } = query;
+  const opts: FlowOptions = query.opts ?? {};
+  const items = rigQueue(fm, rig);
+
+  if (!items.length) {
+    return null;
+  }
+
+  return {
     fm,
     rig,
     items,
@@ -73,12 +112,6 @@ export function buildFlow(query: FlowQuery): FlowView | null {
     total: 0,
     rework: 0,
   };
-
-  for (const q of items) {
-    recordFlowHandoff(run, q);
-  }
-
-  return flowViewOf(run, range);
 }
 
 function flowViewOf(run: FlowRun, range: { start: number; end: number }): FlowView {

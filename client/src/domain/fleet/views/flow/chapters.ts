@@ -8,7 +8,8 @@ import {
   type FlowOptions,
   type FlowView,
 } from '@client/domain/fleet/views/flow/types.js';
-import { buildFlow, flowRange } from '@client/domain/fleet/views/flow/flow.js';
+import { buildFlow, flowMarks, flowRange } from '@client/domain/fleet/views/flow/flow.js';
+import { type Sweep, sweepFlow } from '@client/domain/fleet/views/flow/sweep.js';
 
 /** The shortest wait that earns its own line in the replay chapters. */
 const CHAPTER_MIN_WAIT_MINUTES = 5;
@@ -30,6 +31,12 @@ interface Peak {
   flow: FlowView;
 }
 
+/** What scanRun reads at each handoff time: the swept counts, or (for an unreadable time) the flow itself. */
+interface Replay {
+  sweep: Sweep;
+  flowAt: (t: number) => FlowView;
+}
+
 /**
  * The moments worth pausing on in a run, found from the queue alone so any rig gets them:
  * the first handoff, the first item sent back, the biggest fresh queue, the longest real wait, the end.
@@ -43,7 +50,11 @@ export function flowChapters({ fm, rig, now, opts = {} }: ChapterQuery): Chapter
   }
 
   const flowAt = (t: number) => buildFlow({ fm, rig, at: t, now, opts })!;
-  const { firstRework, peak } = scanRun(items, flowAt);
+  const sweep = sweepFlow(
+    flowMarks({ fm, rig, now, opts })!,
+    items.map((q) => ms(q.createdAt))
+  );
+  const { firstRework, peak } = scanRun(items, { sweep, flowAt });
 
   return [
     startChapter(items[0]!),
@@ -65,23 +76,34 @@ function startChapter(first: QueueItem): Chapter {
   };
 }
 
-/** Replays the run handoff by handoff: the first item sent back, and the biggest fresh queue seen. */
+/**
+ * Replays the run handoff by handoff: the first item sent back, and the biggest fresh queue seen.
+ * C101: the counts come from one sweep (sweep.ts), not a whole buildFlow per handoff, which was
+ * O(n²) (0.6 s at 500 rows, 9.5 s at 2,000); the peak's flow is built once, for its own time.
+ */
 function scanRun(
   items: QueueItem[],
-  flowAt: (t: number) => FlowView
+  { sweep, flowAt }: Replay
 ): { firstRework: Chapter | null; peak: Peak | null } {
   let firstRework: Chapter | null = null;
-  let peak: Peak | null = null;
+  let peak: Omit<Peak, 'flow'> | null = null;
 
   for (const q of items) {
     const t = ms(q.createdAt);
-    const flow = flowAt(t);
+    const at = Number.isNaN(t)
+      ? countsOf(flowAt(t))
+      : { rework: sweep.rework(t), waiting: sweep.waiting(t) };
 
-    firstRework ??= flow.rework > 0 ? reworkChapter(q, t) : null;
-    peak = biggerPeak(peak, flow, t);
+    firstRework ??= at.rework > 0 ? reworkChapter(q, t) : null;
+    peak = biggerPeak(peak, sweep.order, { t, waiting: at.waiting });
   }
 
-  return { firstRework, peak };
+  return { firstRework, peak: peak && { ...peak, flow: flowAt(peak.at) } };
+}
+
+/** The same counts read off a built flow, for a time the sweep cannot place. */
+function countsOf(flow: FlowView): { rework: number; waiting: number[] } {
+  return { rework: flow.rework, waiting: flow.stages.map((s) => s.waiting) };
 }
 
 function reworkChapter(q: QueueItem, t: number): Chapter {
@@ -93,12 +115,24 @@ function reworkChapter(q: QueueItem, t: number): Chapter {
   };
 }
 
-function biggerPeak(peak: Peak | null, flow: FlowView, t: number): Peak | null {
-  const top = [...flow.stages].sort((a, b) => b.waiting - a.waiting)[0];
+/** The box with the most fresh waiting items (the first in box order on a tie), if it beats the peak so far. */
+function biggerPeak(
+  peak: Omit<Peak, 'flow'> | null,
+  order: string[],
+  at: { t: number; waiting: number[] }
+): Omit<Peak, 'flow'> | null {
+  const top = topBox(at.waiting);
 
-  return top && top.waiting > (peak?.n ?? 1)
-    ? { at: t, n: top.waiting, where: top.stage, flow }
+  return top !== null && at.waiting[top]! > (peak?.n ?? 1)
+    ? { at: at.t, n: at.waiting[top]!, where: order[top]! }
     : peak;
+}
+
+function topBox(waiting: number[]): number | null {
+  return waiting.reduce<number | null>(
+    (best, n, i) => (best === null || n > waiting[best]! ? i : best),
+    null
+  );
 }
 
 function peakChapter(peak: Peak): Chapter {

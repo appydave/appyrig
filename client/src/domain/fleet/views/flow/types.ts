@@ -36,6 +36,13 @@ export interface FlowEdge {
   back?: number;
 }
 
+/** A handoff as every replay time sees it: the box it lands in, and whether it was sent back. */
+export interface FlowMark {
+  q: QueueItem;
+  to: string;
+  back: boolean;
+}
+
 export interface FlowStageView {
   /** Node id: a Stage in roles mode, a seat name in seats mode. */
   stage: string;
