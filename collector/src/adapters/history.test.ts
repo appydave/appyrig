@@ -1,5 +1,13 @@
-import { describe, expect, it } from 'vitest';
-import { appendFileSync, chmodSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { describe, expect, it, onTestFinished } from 'vitest';
+import {
+  appendFileSync,
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -12,6 +20,18 @@ import {
   toolSummary,
   TranscriptIndex,
 } from './history.js';
+
+// C106: a temp dir is removed when the test that made it finishes, pass or fail. `made` keeps every one this
+// file created, so the last test can prove none is left (197 appyrig-hist-* dirs, 1 GiB, piled up on the M2).
+const made: string[] = [];
+const tempDir = (prefix: string) => {
+  const d = mkdtempSync(join(tmpdir(), prefix));
+
+  made.push(d);
+  onTestFinished(() => rmSync(d, { recursive: true, force: true }));
+
+  return d;
+};
 
 const title = (t: string) =>
   JSON.stringify({ type: 'custom-title', customTitle: t, sessionId: 's' });
@@ -161,7 +181,7 @@ describe('seat history adapter', () => {
   });
 
   it('reads only known seats, and resends a seat only after its transcript changes', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'appyrig-hist-'));
+    const dir = tempDir('appyrig-hist-');
 
     mkdirSync(join(dir, 'proj'));
     writeFileSync(join(dir, 'proj', 'a.jsonl'), TRANSCRIPT);
@@ -196,7 +216,7 @@ describe('an unreadable transcript never publishes part of a history', () => {
   const transcript = (text: string, at: string) => `${title(SEAT)}\n${said(at, text)}`;
 
   function twoTranscripts() {
-    const dir = mkdtempSync(join(tmpdir(), 'appyrig-hist-'));
+    const dir = tempDir('appyrig-hist-');
     const one = join(dir, 'proj', 'one.jsonl');
     const two = join(dir, 'proj', 'two.jsonl');
 
@@ -282,7 +302,7 @@ describe('seat title beyond line 1 (QA D2: M4 ylo-lead / ylo-copy)', () => {
   });
 
   it('the index matches a last-prompt-first transcript, and an untitled file once its title lands', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'appyrig-ti-'));
+    const dir = tempDir('appyrig-ti-');
 
     mkdirSync(join(dir, '-p'));
     writeFileSync(join(dir, '-p', 'a.jsonl'), `${lastPrompt}\n${title('ylo-copy@ylo-thumbs')}\n`);
@@ -311,7 +331,7 @@ describe('F3 (truth #6): agent activity is the newest transcript event, not the 
   });
 
   it("a seat's agent activity follows new events; a transcript rewritten without one keeps it", async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'appyrig-act-'));
+    const dir = tempDir('appyrig-act-');
 
     mkdirSync(join(dir, 'proj'));
 
@@ -343,5 +363,13 @@ describe('F3 (truth #6): agent activity is the newest transcript event, not the 
     expect(reader.agentActivity()!.get('dev-hub@appyrig-build')).toBe(
       Date.parse('2026-10-12T08:00:00.000Z')
     );
+  });
+});
+
+// Runs last in this file (tests in a file run in order), after every other test has finished.
+describe('C106: this file leaves no temp dir behind', () => {
+  it('every appyrig-hist-/-ti-/-act- dir the tests above made is gone', () => {
+    expect(made.length).toBeGreaterThanOrEqual(6);
+    expect(made.filter((d) => existsSync(d))).toEqual([]);
   });
 });

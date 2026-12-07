@@ -1,8 +1,17 @@
-import { describe, it, expect } from 'vitest';
-import { mkdtempSync, writeFileSync, utimesSync } from 'node:fs';
+import { describe, expect, it, onTestFinished } from 'vitest';
+import { mkdtempSync, writeFileSync, utimesSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { keySkillsOf, seatConfigReader, withSeatCards } from './seatcard.js';
+
+// C106: a temp dir is removed when the test that made it finishes, pass or fail.
+const tempDir = (prefix: string) => {
+  const d = mkdtempSync(join(tmpdir(), prefix));
+
+  onTestFinished(() => rmSync(d, { recursive: true, force: true }));
+
+  return d;
+};
 
 const AGENTS = '/x/@openrig/cli/daemon/specs/agents';
 
@@ -65,7 +74,7 @@ describe('D09 W3 seat cards (collector)', () => {
   });
 
   it('a 6th skill or a bad entry on one seat costs only that seat, never the others (r1 W3 MEDIUM-1)', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'appyrig-seatcfg-'));
+    const dir = tempDir('appyrig-seatcfg-');
     const file = join(dir, 'config.json');
 
     writeFileSync(
@@ -101,7 +110,7 @@ describe('D09 W3 seat cards (collector)', () => {
   });
 
   it('reads the seats part of the config, again when the file changes, and survives a bad file', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'appyrig-seatcfg-'));
+    const dir = tempDir('appyrig-seatcfg-');
     const file = join(dir, 'config.json');
     const errors: string[] = [];
     const read = seatConfigReader({ APPYRIG_CONFIG: file }, (m) => errors.push(m));
