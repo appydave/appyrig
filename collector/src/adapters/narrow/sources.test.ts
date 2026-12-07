@@ -6,6 +6,34 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createSources } from '@collector/adapters/sources.js';
 import { createVersionReader } from './versionReader.js';
 
+/**
+ * C105: every `rig --version` read the reader starts, so a test can wait for one to FINISH (the reader
+ * has stored its result), not merely start. The wrapper passes everything through unchanged.
+ */
+const versionReads = vi.hoisted(() => ({ last: null as Promise<unknown> | null }));
+
+vi.mock('./versionReader.js', async (importOriginal) => {
+  const real = await importOriginal<typeof import('./versionReader.js')>();
+
+  return {
+    createVersionReader: (readOutput: () => Promise<string>, ttlMs?: number) =>
+      real.createVersionReader(() => {
+        const read = readOutput();
+
+        versionReads.last = read;
+
+        return read;
+      }, ttlMs),
+  };
+});
+
+/** Resolves once the last started version read has finished and the reader has stored its result. */
+const versionReadSettled = async () => {
+  await versionReads.last?.catch(() => undefined);
+  // The reader stores the result a few microtasks later; one macrotask turn drains them all.
+  await new Promise((resolve) => setImmediate(resolve));
+};
+
 const dirs: string[] = [];
 
 afterEach(() => {
@@ -187,7 +215,9 @@ describe('C77: createSources.daemon refreshes the OpenRig version', () => {
     const sources = createSources({ rigBin: rig.file });
 
     expect((await sources.daemon()).version).toBeNull();
-    await vi.waitFor(() => expect(rig.calls()).toBe(1));
+    // The failed read must have finished before the clock moves, or its 10 s hold starts after the jump.
+    await versionReadSettled();
+    expect(rig.calls()).toBe(1);
 
     rig.set('0.7.8');
 
