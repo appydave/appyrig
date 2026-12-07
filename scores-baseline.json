@@ -193,7 +193,7 @@
     "collector/src/builder.ts::enrichRigs": 49,
     "collector/src/builder.ts::enrichRigs>callback": 42,
     "collector/src/builder.ts::mergeViewer": 48,
-    "collector/src/config.ts::loadSettings": 60,
+    "collector/src/config.ts::loadSettings": 55,
     "collector/src/pusher.ts::startPusher": 124,
     "collector/src/redact.ts::redactWrapped": 91,
     "scripts/customize.ts::main": 199,
@@ -584,7 +584,7 @@
     "collector/src/builder.ts::buildSnapshot": 34,
     "collector/src/builder.ts::enrichRigs>callback": 16,
     "collector/src/builder.ts::mergeViewer": 14,
-    "collector/src/config.ts::loadSettings": 10,
+    "collector/src/config.ts::loadSettings": 7,
     "collector/src/pusher.test.ts::startHub>callback>callback": 8,
     "collector/src/pusher.ts::startPusher": 9,
     "collector/src/redact.ts::redactWrapped": 19,
@@ -639,7 +639,6 @@
     "collector/src/adapters/daemondata/parse/workflows.ts::versionText>expr": 2,
     "collector/src/adapters/fixtureSources.ts::fixtureSources>expr": 2,
     "collector/src/adapters/seatcard.ts::keySkillsOf>expr": 2,
-    "collector/src/config.ts::loadSettings>expr": 2,
     "server/scripts/fake-collector.mjs::(file)>expr": 4
   }
 }
