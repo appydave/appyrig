@@ -4,7 +4,9 @@
  * the patterns are the ones found by the fixtures sweep (test/fixtures/README.md "Redaction sweep")
  * plus the common neighbours of the same families.
  */
-export const REDACTED = '<REDACTED>';
+import { MORE_PREFIXES, REDACTED, redactLabelled } from './redaction/extras.js';
+
+export { REDACTED };
 
 const PATTERNS: RegExp[] = [
   // "resume <uuid>" / "--resume '<uuid>'" session resume tokens (keyword kept, id removed)
@@ -14,9 +16,10 @@ const PATTERNS: RegExp[] = [
   /\bgithub_pat_[A-Za-z0-9_]{16,}/g,
   // sk-… API keys (16+ chars after the prefix)
   /\bsk-[A-Za-z0-9_-]{16,}/g,
-  // Slack and AWS key ids
+  // Audit #13 prefixes first (xoxe-/xoxe.xoxp- before Slack's xoxp-), then Slack and AWS key ids
+  ...MORE_PREFIXES,
   /\bxox[abprs]-[A-Za-z0-9-]{10,}/g,
-  /\bAKIA[0-9A-Z]{16}\b/g,
+  /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g,
   // Bearer tokens
   /\bBearer\s+[A-Za-z0-9._~+/=-]{8,}/gi,
   // auth_token / hook_token style assignments
@@ -133,6 +136,7 @@ function redactPlain(input: string): string {
   // The key block first: the line-level patterns below would otherwise chew its header and leave the body.
   let out = input.replace(PRIVATE_KEY_BLOCK, REDACTED);
 
+  out = redactLabelled(out); // before the patterns, which would take the label with the value
   for (const re of PATTERNS) {
     out = out.replace(re, REDACTED);
   }
