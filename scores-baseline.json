@@ -194,7 +194,7 @@
     "collector/src/builder.ts::enrichRigs>callback": 42,
     "collector/src/builder.ts::mergeViewer": 48,
     "collector/src/config.ts::loadSettings": 55,
-    "collector/src/pusher.ts::startPusher": 124,
+    "collector/src/pusher.ts::startPusher": 120,
     "collector/src/redact.ts::redactWrapped": 91,
     "scripts/customize.ts::main": 199,
     "scripts/oxlint-gate.mjs::main": 98,

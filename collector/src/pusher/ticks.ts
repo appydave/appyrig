@@ -111,14 +111,34 @@ function learnFromAck(job: SnapshotJob, ack: AckResult, sentNewFields: boolean):
   }
 }
 
+/** Waits for the hub's caps and builds, or null when the pusher stopped or lost the hub meanwhile (#27). */
+async function buildWhileOn(job: SnapshotJob, on: LoopDeps): Promise<MachineSnapshot | null> {
+  const stillOn = () => !on.isStopped() && on.connected();
+
+  await job.caps.waitForFirst();
+  if (!stillOn()) {
+    return null;
+  }
+
+  const built = await job.build();
+
+  // A build takes seconds. A snapshot built across a drop would sit in socket.io's buffer and go out
+  // stale on the reconnect, before the hub has re-announced its caps.
+  return stillOn() ? built : null;
+}
+
 /**
  * One snapshot push: wait for the hub's caps, build, strip what the hub did not advertise, then
  * send, unless it is over the size guard: sending that would only cost the connection, every tick.
+ * `on` is checked after the caps wait and after the build, as the side channels do (#27).
  */
-export async function pushSnapshot(job: SnapshotJob): Promise<void> {
-  await job.caps.waitForFirst();
+export async function pushSnapshot(job: SnapshotJob, on: LoopDeps): Promise<void> {
+  const built = await buildWhileOn(job, on);
 
-  const built = await job.build();
+  if (!built) {
+    return;
+  }
+
   const sendV2 = job.caps.offers(HUB_CAPS.V2_FIELDS);
   const sendSpec = job.caps.offers(HUB_CAPS.SPEC_FIELDS);
   const v2 = sendV2 ? built : stripV2Fields(built);

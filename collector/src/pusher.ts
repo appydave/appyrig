@@ -61,18 +61,24 @@ export interface Pusher {
   readonly socket: Socket;
 }
 
-export function startPusher(opts: PusherOptions): Pusher {
-  const intervalMs = opts.intervalMs ?? PUSH_INTERVAL_MS;
-  const ackTimeout = opts.ackTimeoutMs ?? 5000;
-  const log = opts.log ?? ((l) => console.log(`${new Date().toISOString()} ${l}`));
+/** socket.io-client reconnects by itself, backing off to 10 s. */
+function openSocket(opts: PusherOptions): Socket {
   const auth: CollectorAuth = { token: opts.token, machineId: opts.machineId };
-  const socket = connect(`${opts.hubUrl}${SOCKET_NAMESPACES.COLLECTOR}`, {
+
+  return connect(`${opts.hubUrl}${SOCKET_NAMESPACES.COLLECTOR}`, {
     auth,
     transports: ['websocket'],
     reconnection: true,
     reconnectionDelay: 1000,
     reconnectionDelayMax: 10_000,
   });
+}
+
+export function startPusher(opts: PusherOptions): Pusher {
+  const intervalMs = opts.intervalMs ?? PUSH_INTERVAL_MS;
+  const ackTimeout = opts.ackTimeoutMs ?? 5000;
+  const log = opts.log ?? ((l) => console.log(`${new Date().toISOString()} ${l}`));
+  const socket = openSocket(opts);
 
   let stopped = false;
   const caps = trackHubCaps(socket, opts.capsWaitMs ?? 1000);
@@ -92,15 +98,18 @@ export function startPusher(opts: PusherOptions): Pusher {
   const snapshots = loop({
     name: 'tick',
     step: () =>
-      pushSnapshot({
-        caps,
-        build: opts.build,
-        push: (s) => emitAcked(socket.timeout(ackTimeout), FLEET_EVENTS.SNAPSHOT, s),
-        note,
-        log,
-        intervalMs,
-        ackTimeoutMs: ackTimeout,
-      }),
+      pushSnapshot(
+        {
+          caps,
+          build: opts.build,
+          push: (s) => emitAcked(socket.timeout(ackTimeout), FLEET_EVENTS.SNAPSHOT, s),
+          note,
+          log,
+          intervalMs,
+          ackTimeoutMs: ackTimeout,
+        },
+        loopDeps
+      ),
     everyMs: intervalMs,
     deps: loopDeps,
   });
