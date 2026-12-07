@@ -5,7 +5,9 @@ import { type FlowMark } from '@client/domain/fleet/views/flow/types.js';
 /**
  * C101: what buildFlow would report at each of many replay times, from one pass over the marks
  * instead of one whole flow per time (O(n log n), not O(n²)). Times must be readable (not NaN);
- * the caller asks buildFlow itself for any that are not.
+ * the caller asks buildFlow itself for any that are not. flowChapters still passes NaN in `times`:
+ * it arrives first (compareTimes puts unreadable stamps first) and stays at slot 0, so the binary
+ * searches still see false-then-true; the not-a-time case in chapters.test.ts pins this.
  */
 export interface Sweep {
   /** The flow's boxes, in its order (buildFlow's `stages[i].stage`). */
