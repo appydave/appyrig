@@ -145,6 +145,7 @@ describe('audit #13: cookies, more key prefixes, sshpass, hex keys', () => {
       'cd packages/xoxe-config-loader-utils',
       'sshpass -f pwfile ssh -p 2222 me@box',
       '{"Cookie": "cookies.txt"}',
+      "sshpass -p '' ssh me@box",
     ];
 
     for (const text of calm) {
