@@ -40,15 +40,7 @@ function machine(count: number, straggler: Partial<QueueItem> = {}) {
 
 const capped = (straggler?: Partial<QueueItem>) => machine(QUEUE_MAX_ITEMS - 1, straggler);
 
-/**
- * C68: buildRun over a capped queue (500 rows, the case under test) is O(n²) in flowChapters'
- * replay, ~0.55 s a call alone; with the suites run 3 at once it ran past the 5 s default. CPU only,
- * no real-time wait, and the row count is the cap itself, so these get the time that work needs.
- * The slowness is the product's, filed separately (PR #181 / backlog C68).
- */
-const CAPPED_RUN_MS = 30_000;
-
-describe('a capped queue says what it does not know', { timeout: CAPPED_RUN_MS }, () => {
+describe('a capped queue says what it does not know', () => {
   it('invents no pause from an old row kept beside the newest ones', () => {
     const run = buildRun(capped(), 'big', NOW)!;
 
