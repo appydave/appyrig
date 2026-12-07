@@ -61,6 +61,12 @@ export interface ShownSpec {
    * `rig up --name`. null for a draft; absent where the row is the live rig's own record (then `name`).
    */
   liveRig?: string | null;
+  /**
+   * C105: every running rig launched from this spec (`machine` + running name), from `launchedOn`. Two
+   * rigs from one spec on one Mac are both here, though `liveRig` can name only one. Absent on a
+   * live-record row: that row is keyed by its running rig already.
+   */
+  launches?: { machine: string; rig: string }[];
   pods: ShownPod[] | null;
   /** Cross-pod edges, `pod.member` → `pod.member`. */
   edges: ShownEdge[] | null;
@@ -81,12 +87,14 @@ function liveOf(s: RigSpecsOutput['specs'][number]): {
   rigStatus: string | null;
   liveMachine: string | null;
   liveRig: string | null;
+  launches: { machine: string; rig: string }[];
 } {
   // `launchedOn` and `rigName` are absent from an older hub's answer: then it is the spec's own machine,
   // under the spec's own name, or nothing.
   const on = s.launchedOn ?? [];
   const own = { machine: s.machine, status: s.rigStatus, rig: s.rigName };
   const at = s.launched ? own : (on.find((x) => x.status === 'running') ?? on[0]);
+  const launches = on.map((l) => ({ machine: l.machine, rig: l.rig ?? s.name }));
 
   return at
     ? {
@@ -94,8 +102,9 @@ function liveOf(s: RigSpecsOutput['specs'][number]): {
         rigStatus: at.status,
         liveMachine: at.machine,
         liveRig: at.rig ?? s.name,
+        launches,
       }
-    : { state: 'draft', rigStatus: null, liveMachine: null, liveRig: null };
+    : { state: 'draft', rigStatus: null, liveMachine: null, liveRig: null, launches };
 }
 
 /** Every rig spec to list: the spec scan where a machine sends it, else its launched rigs' records. */

@@ -1,15 +1,18 @@
-import { readdir, readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { lstat, readdir, readFile } from 'node:fs/promises';
+import { dirname, isAbsolute, join } from 'node:path';
 import { parse } from 'yaml';
 import { OpenRig, RIG_SUMMARY_MAX } from '@appydave/shared';
 import { redactString } from '@collector/redact.js';
 import type { Sources } from '@collector/adapters/types.js';
 
 /**
- * Finds each rig's `rig.yaml` on this machine. OpenRig does not keep the spec path (its `rigs`
- * table has no spec column), so AppyRig looks in a configured list of folders and matches on the
- * file's `name:`. Read-only: files are read, never written. A rig with no match is reported as
- * not found by the caller, never guessed at.
+ * Finds each rig's spec file on this machine, two ways. (1) A scan of the configured spec folders for
+ * `rig.yaml` / `rig-<variant>.yaml`, matched on the file's `name:`: this finds every spec, launched or
+ * not. (2) C75/C105: OpenRig's launch records (`GET /api/bootstrap`, see narrow/launchRecords.ts) give
+ * the file each running rig was launched from; that file is matched by path, and read directly when the
+ * scan did not find it (launched from outside the spec folders, or a name the scan's pattern misses).
+ * Read-only: files are read, never written. A rig with no match is reported as not found by the caller,
+ * never guessed at.
  */
 
 export interface SpecInfo {
@@ -137,6 +140,92 @@ export function withRunningNames(
   }
 
   return out;
+}
+
+/** Most bytes of a launch-recorded spec file read directly. */
+const LAUNCH_SPEC_MAX = 256 * 1024;
+
+/**
+ * C105: one spec file read by its path, as OpenRig recorded it at launch. Its own folder is the outer
+ * limit for anything read about the rig (an AgentSpec `path:` ref outside it is refused). null when the
+ * file is gone, not a regular file, too big or not a spec.
+ */
+async function readSpecFile(path: string): Promise<SpecInfo | null> {
+  if (!isAbsolute(path)) {
+    return null;
+  }
+
+  try {
+    const st = await lstat(path);
+
+    if (!st.isFile() || st.size > LAUNCH_SPEC_MAX) {
+      return null;
+    }
+
+    const spec = parseSpec(await readFile(path, 'utf8'));
+
+    return spec ? { path, root: dirname(path), summary: spec.summary, spec: spec.spec } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** C105: `read(path)` remembered for `ttlMs`; `keep(paths)` forgets every other path. */
+function cachedReads<T>(read: (path: string) => Promise<T>, ttlMs: number, now: () => number) {
+  const cache = new Map<string, { at: number; value: T }>();
+
+  return {
+    async get(path: string): Promise<T> {
+      const hit = cache.get(path);
+
+      if (hit && now() - hit.at < ttlMs) {
+        return hit.value;
+      }
+
+      const value = await read(path);
+
+      cache.set(path, { at: now(), value });
+
+      return value;
+    },
+    keep(paths: Set<string>): void {
+      [...cache.keys()].filter((p) => !paths.has(p)).forEach((p) => cache.delete(p));
+    },
+  };
+}
+
+/**
+ * C105: the scan plus, for each running rig whose launch file the scan did not find, that file read
+ * directly and keyed by the running name. Each file is read at most once per `ttlMs`, and forgotten
+ * once no running rig points at it.
+ */
+export function createLaunchSpecs(
+  ttlMs = 60_000,
+  now: () => number = Date.now,
+  read: (path: string) => Promise<SpecInfo | null> = readSpecFile
+) {
+  const files = cachedReads(read, ttlMs, now);
+
+  return async (
+    scan: Map<string, SpecInfo>,
+    launchPaths: Map<string, string> | undefined
+  ): Promise<Map<string, SpecInfo>> => {
+    const scanned = new Set([...scan.values()].map((spec) => spec.path));
+    const missed = [...(launchPaths ?? [])].filter(([, path]) => !scanned.has(path));
+    const out = new Map(scan);
+
+    for (const [rig, path] of missed) {
+      const spec = await files.get(path);
+
+      if (spec) {
+        out.set(rig, spec);
+      }
+    }
+
+    files.keep(new Set(missed.map(([, path]) => path)));
+
+    return out;
+  };
 }
 
 /** What the spec scan finds on this machine, also keyed by running names (empty without a spec source). */

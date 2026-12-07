@@ -6,10 +6,10 @@ import { defineConfig } from 'vitest/config';
 // go DOWN: when you add tests, lower these numbers to the new count in the same PR. Raising one needs the
 // judge's say. New code arrives with its own tests, or the uncovered count grows and `npm run test:coverage`
 // fails with "Uncovered lines (N) exceed global threshold (M)".
-const UNCOVERED_LINES = 138;
-const UNCOVERED_STATEMENTS = 154;
+const UNCOVERED_LINES = 137;
+const UNCOVERED_STATEMENTS = 153;
 const UNCOVERED_FUNCTIONS = 34;
-const UNCOVERED_BRANCHES = 221;
+const UNCOVERED_BRANCHES = 220;
 
 export default defineConfig({
   resolve: { alias: { '@collector': path.resolve(__dirname, 'src') } },
