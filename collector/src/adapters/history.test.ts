@@ -280,6 +280,7 @@ describe('an unreadable transcript never publishes part of a history', () => {
     // C68: the work is fixed by what this pins: V8 refuses a spread of 125,000+ (Node 24), so 200,000
     // lines must be parsed, ~1.3 s alone and over 10 s with the suites run 3 at once. CPU only, no
     // real-time wait, so it gets the time that work needs. See PR #181 / backlog C68.
+    // C102 made later rounds read only appended lines; this is a first read, so its cost (and timeout) stay.
   }, 60_000);
 });
 
