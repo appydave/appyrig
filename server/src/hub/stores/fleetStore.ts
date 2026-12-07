@@ -478,6 +478,16 @@ export class FleetStore {
     }
   }
 
+  /**
+   * Resolves once no write is in flight (and any write one of them started has finished). Unlike
+   * flush(), an entry still waiting for its turn stays waiting: its file is not written early.
+   */
+  async idle(): Promise<void> {
+    while (this.writes.size > 0) {
+      await Promise.all([...this.writes.values()]);
+    }
+  }
+
   private persist(entry: FleetMachine): void {
     if (!this.dir) {
       return;

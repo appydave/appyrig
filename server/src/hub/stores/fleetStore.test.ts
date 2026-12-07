@@ -75,13 +75,6 @@ describe("audit #12: a machine's snapshot file is written at most every 20 s, no
     }
   };
 
-  /** Lets any write in flight reach the disk: fs work settles on the event loop, not on the fake clock. */
-  const settle = async () => {
-    for (let i = 0; i < 200; i++) {
-      await new Promise((r) => setImmediate(r));
-    }
-  };
-
   function setup() {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 
@@ -95,7 +88,7 @@ describe("audit #12: a machine's snapshot file is written at most every 20 s, no
     const advance = async (ms: number) => {
       clock.advance(ms);
       await vi.advanceTimersByTimeAsync(ms);
-      await settle();
+      await store.idle(); // the write its turn started is on disk (fs runs off the fake clock)
     };
 
     return { dataDir, clock, store, advance };
@@ -105,7 +98,7 @@ describe("audit #12: a machine's snapshot file is written at most every 20 s, no
     const { dataDir, clock, store, advance } = setup();
 
     store.put(loadSnapshot('roamy'));
-    await settle();
+    await store.idle();
 
     const first = clock.now().toISOString();
 
@@ -134,7 +127,7 @@ describe("audit #12: a machine's snapshot file is written at most every 20 s, no
     const { dataDir, clock, store, advance } = setup();
 
     store.put(loadSnapshot('roamy'));
-    await settle();
+    await store.idle();
     await advance(PUSH_MS);
     store.put(loadSnapshot('roamy'));
 
