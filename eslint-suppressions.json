@@ -1187,10 +1187,10 @@
       "count": 3
     },
     "sonarjs/cognitive-complexity": {
-      "count": 4
+      "count": 3
     },
     "sonarjs/cyclomatic-complexity": {
-      "count": 4
+      "count": 3
     }
   },
   "collector/src/adapters/loadout.test.ts": {

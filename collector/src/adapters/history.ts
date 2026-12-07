@@ -1,4 +1,4 @@
-import { open, readdir, readFile, stat } from 'node:fs/promises';
+import { open, readdir, stat } from 'node:fs/promises';
 import type { Stats } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -11,6 +11,7 @@ import {
 } from '@appydave/shared';
 import { redactString } from '@collector/redact.js';
 import { blocksOf, TitleRow, ToolInput, TranscriptRow } from './narrow/transcript.js';
+import { type FileEvents, TranscriptTails } from './history/transcriptTail.js';
 
 /**
  * v1.2 · seat history for the replay consoles, from Claude Code transcripts on disk.
@@ -384,22 +385,47 @@ export interface PendingHistory {
   markSent(): void;
 }
 
+const byTime = (a: SeatHistoryEvent, b: SeatHistoryEvent) => a.at.localeCompare(b.at);
+
 /** Every event of a seat's transcripts, or null when any one of them could not be read. */
-async function readAllEvents(list: TranscriptFile[]): Promise<SeatHistoryEvent[] | null> {
+async function readAllEvents(
+  tails: TranscriptTails,
+  list: TranscriptFile[]
+): Promise<FileEvents | null> {
   const events: SeatHistoryEvent[] = [];
+  let total = 0;
 
   try {
     for (const f of list) {
+      const got = await tails.read(f.path);
+
       // A loop, not push(...): a long transcript overflows the call stack when spread.
-      for (const event of parseTranscript(await readFile(f.path, 'utf8'))) {
+      for (const event of got.events) {
         events.push(event);
       }
+
+      total += got.total;
     }
   } catch {
     return null;
   }
 
-  return events;
+  return { events, total };
+}
+
+/** F3: the newest event across a seat's transcripts; a seat whose files hold none is left out (null). */
+function newestEventBySeat(bySeat: Map<string, TranscriptFile[]>): Map<string, number> {
+  const latest = new Map<string, number>();
+
+  for (const [seat, list] of bySeat) {
+    const times = list.map((f) => f.lastEventMs).filter((t): t is number => t !== null);
+
+    if (times.length) {
+      latest.set(seat, Math.max(...times));
+    }
+  }
+
+  return latest;
 }
 
 /**
@@ -408,6 +434,8 @@ async function readAllEvents(list: TranscriptFile[]): Promise<SeatHistoryEvent[]
  */
 export class HistoryReader {
   private readonly index: TranscriptIndex;
+  /** C102: parsed state per transcript. Read-only from outside: tests count its full reads. */
+  readonly tails = new TranscriptTails(parseTranscript, HISTORY_MAX_EVENTS);
   private readonly sent = new Map<string, string>();
   private latest: Map<string, number> | null = null;
 
@@ -433,15 +461,9 @@ export class HistoryReader {
 
     const bySeat = await this.index.scan(knownSeats);
 
-    // F3: the newest event across a seat's transcripts; a seat whose files hold none is left out (null).
-    this.latest = new Map();
-    for (const [seat, list] of bySeat) {
-      const times = list.map((f) => f.lastEventMs).filter((t): t is number => t !== null);
-
-      if (times.length) {
-        this.latest.set(seat, Math.max(...times));
-      }
-    }
+    this.latest = newestEventBySeat(bySeat);
+    // C102: remember parsed state only for transcripts still listed.
+    this.tails.keepOnly(new Set([...bySeat.values()].flat().map((f) => f.path)));
 
     const out: PendingHistory[] = [];
 
@@ -455,17 +477,19 @@ export class HistoryReader {
         continue;
       }
 
-      const events = await readAllEvents(list);
+      const read = await readAllEvents(this.tails, list);
 
       // One unreadable file: send nothing and leave the seat unmarked. The hub replaces its copy with
       // whatever arrives, so a part would overwrite the whole. The next round retries.
-      if (!events) {
+      if (!read) {
         continue;
       }
 
-      events.sort((a, b) => a.at.localeCompare(b.at));
+      const { events } = read;
 
-      const truncated = events.length > HISTORY_MAX_EVENTS;
+      events.sort(byTime);
+
+      const truncated = read.total > HISTORY_MAX_EVENTS;
 
       out.push({
         history: {
