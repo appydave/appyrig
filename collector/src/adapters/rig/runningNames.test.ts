@@ -7,7 +7,7 @@ import { fixtureSources, recordedDaemon } from '@collector/adapters/fixtureSourc
 import { ROAMY, NOW } from '@collector/snapshotCases.js';
 import { createLaunchReader } from '@collector/adapters/narrow/launchRecords.js';
 import { createSources } from '@collector/adapters/sources.js';
-import { createLaunchSpecs, readSpecFile, withRunningNames, type SpecInfo } from './specs.js';
+import { createLaunchSpecs, withRunningNames, type SpecInfo } from './specs.js';
 
 /** C75: a rig launched with `rig up --name` still finds the spec it was launched from. */
 
@@ -200,7 +200,11 @@ afterEach(() => {
 
 const SPEC = 'version: "0.2"\nname: ladder\nsummary: the ladder\n';
 
-describe('readSpecFile', () => {
+/** The launch file read by createLaunchSpecs' own reader: the rig's entry, or null when refused. */
+const readSpecFile = async (path: string) =>
+  (await createLaunchSpecs()(new Map(), new Map([['r', path]]))).get('r') ?? null;
+
+describe('the launch file reader (readSpecFile)', () => {
   it('reads a spec by path whatever its file name, rooted at its own folder', async () => {
     const file = join(tmp(), 'ladder', 'rig.appyrig.yaml');
 

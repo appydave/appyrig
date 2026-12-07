@@ -150,7 +150,7 @@ const LAUNCH_SPEC_MAX = 256 * 1024;
  * limit for anything read about the rig (an AgentSpec `path:` ref outside it is refused). null when the
  * file is gone, not a regular file, too big or not a spec.
  */
-export async function readSpecFile(path: string): Promise<SpecInfo | null> {
+async function readSpecFile(path: string): Promise<SpecInfo | null> {
   if (!isAbsolute(path)) {
     return null;
   }
