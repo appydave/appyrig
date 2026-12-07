@@ -4,11 +4,12 @@
  * the patterns are the ones found by the fixtures sweep (test/fixtures/README.md "Redaction sweep")
  * plus the common neighbours of the same families.
  */
+import { AFTER_COMMAND_RULES, redactAfterCommand } from './redaction/afterCommand.js';
 import { MORE_PREFIXES, REDACTED, redactLabelled } from './redaction/extras.js';
 
 export { REDACTED };
 
-const PATTERNS: RegExp[] = [
+const PATTERNS: (RegExp | ((text: string) => string))[] = [
   // "resume <uuid>" / "--resume '<uuid>'" session resume tokens (keyword kept, id removed)
   /(?<=resume[\s='"]{1,3})[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi,
   // GitHub tokens: gho_ ghp_ ghs_ ghu_ ghr_ and fine-grained github_pat_
@@ -34,10 +35,8 @@ const PATTERNS: RegExp[] = [
   /\bnpm_[A-Za-z0-9]{20,}/g,
   // Slack webhook URLs: the path after /services/ (or /workflows/, /triggers/) is the secret
   /(?<=hooks\.slack\.com\/(?:services|workflows|triggers)\/)[A-Za-z0-9/_-]{8,}/g,
-  // mysql -pPASSWORD (the password glued to -p; a bare -p prompts and holds nothing)
-  /(?<=\bmysql(?:dump|admin|sh)?\b[^\n]*?\s-p)[^\s'"]+/g,
-  // curl -u user:password (the user stays). Only on a curl line: `docker run -u 1000:1000` is a uid.
-  /(?<=\bcurl\b[^\n]*?\s(?:-[a-zA-Z]*u\s*|--user[\s=]+)["']?[^\s:"']*:)(?![$<])[^\s"']+/g,
+  // mysql -pPASSWORD and curl -u user:password, only on a mysql or curl line (C113: one forward pass)
+  ...AFTER_COMMAND_RULES.map((rule) => (t: string) => redactAfterCommand(t, rule)),
   // JWTs
   /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}/g,
   // any hex run of 40+ characters (hashes, long keys)
@@ -138,7 +137,7 @@ function redactPlain(input: string): string {
 
   out = redactLabelled(out); // before the patterns, which would take the label with the value
   for (const re of PATTERNS) {
-    out = out.replace(re, REDACTED);
+    out = typeof re === 'function' ? re(out) : out.replace(re, REDACTED);
   }
 
   out = out.replace(URL_CREDENTIALS, REDACTED);
