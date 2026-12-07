@@ -37,7 +37,7 @@ describe('Feature: every workspace with a coverage floor is measured in CI', () 
   it.each([
     ['LINES', 138],
     ['STATEMENTS', 154],
-    ['FUNCTIONS', 35],
+    ['FUNCTIONS', 34],
     ['BRANCHES', 221],
   ])(
     'Scenario: given the collector config, then UNCOVERED_%s is pinned at %i',
