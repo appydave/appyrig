@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { pid } from 'node:process';
 import { HistoryReader } from './adapters/history.js';
 import { runningSpecs } from './adapters/rig/specs.js';
+import type { Sources } from './adapters/types.js';
 import {
   createSources,
   HandoffReader,
@@ -26,6 +27,11 @@ import { loadSettings } from './config.js';
 import { startPusher } from './pusher.js';
 import { quietLog } from '@collector/pusher/quietLog.js';
 import { errorMessage } from '@collector/adapters/narrow/errors.js';
+
+/** What the loadout reader reads beside the seats: the running rig specs and each agent's folder. */
+async function loadoutContext(sources: Sources) {
+  return [await runningSpecs(sources), sources.agentDirs?.() ?? new Map<string, string>()] as const;
+}
 
 /** Entry point for launchd: `node dist/main.js`. Settings come from APPYRIG_* environment variables. */
 const VERSION = (
@@ -130,8 +136,8 @@ function main() {
     rigSpecs: async () => (sources.specs ? rigSpecs.next(await sources.specs()) : null),
     rigCommands: () => rigCommands.next(),
     dbRows: () => dbRows.next(),
-    loadouts: async () =>
-      loadouts.next(openrigSeats, await runningSpecs(sources), sources.agentDirs?.() ?? new Map()),
+    loadouts: async (full) =>
+      loadouts.shape(full).next(openrigSeats, ...(await loadoutContext(sources))),
     histories: () => history.changed(knownSeats),
     handoffs: async () =>
       sources.queueBodies ? handoffs.next(queueOrder, await sources.queueBodies()) : null,

@@ -18,8 +18,11 @@ export interface ChannelOptions {
   /** v1.4 · S7: the OpenRig database shape, when it changed; null = nothing to send. */
   schema?: () => Promise<PendingSchema | null>;
   schemaIntervalMs?: number;
-  /** v1.5 · L1: seat loadouts that changed since the hub accepted them; null = nothing to send. */
-  loadouts?: () => Promise<PendingLoadouts | null>;
+  /**
+   * v1.5 · L1: seat loadouts that changed since the hub accepted them; null = nothing to send.
+   * `full` = the hub advertised seat-spec; a seat last sent in the other shape counts as changed (C100).
+   */
+  loadouts?: (full: boolean) => Promise<PendingLoadouts | null>;
   loadoutIntervalMs?: number;
   /** Batch 1 · B5: OpenRig database rows (one push per changed table); null = nothing to send. */
   dbRows?: () => Promise<PendingDbRows | null>;
@@ -72,9 +75,10 @@ const CHANNELS: ChannelRow[] = [
     read: ({ loadouts }) =>
       loadouts &&
       (async (caps) => {
-        const p = await loadouts();
         // A hub without seat-spec refuses the member / AgentSpec / topology keys (strict schema).
+        // The reader is told the shape so a stripped send is re-sent full once the caps grow (C100).
         const full = caps().has(HUB_CAPS.SEAT_SPEC);
+        const p = await loadouts(full);
 
         return (
           p && { payloads: full ? p.loadouts : p.loadouts.map(stripSeatSpec), markSent: p.markSent }

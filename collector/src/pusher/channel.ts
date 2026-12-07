@@ -74,7 +74,8 @@ export function startChannel(spec: ChannelSpec, deps: ChannelDeps): void {
  * Step 1: take what is waiting, but only while connected and the hub has the cap this channel needs.
  * Caps are forgotten on every (re)connect and announced again just after it, so a tick in between
  * would read an empty set: a loadout would go out stripped of its seat-spec keys and be marked sent.
- * So, like the snapshot push, it waits for the announcement first.
+ * So, like the snapshot push, it waits for the announcement first. A hub slower than capsWaitMs
+ * still gets the stripped shape first; the loadout reader re-sends it full once the caps arrive (C100).
  */
 async function takeAndSend(spec: ChannelSpec, deps: ChannelDeps): Promise<void> {
   if (!deps.connected()) {
