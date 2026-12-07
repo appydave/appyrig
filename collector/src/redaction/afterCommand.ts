@@ -8,8 +8,6 @@
  * Same rule as the lookbehind: the flag's leading whitespace must start on the command's own line
  * (it may be that line's newline); the flag and value then read forward as before.
  */
-import { REDACTED } from './extras.js';
-
 interface AfterCommandRule {
   /** The command word, global. */
   command: RegExp;
@@ -50,12 +48,12 @@ function takeValues(
   return done;
 }
 
-function splice(text: string, spans: [number, number][]): string {
+function splice(text: string, spans: [number, number][], mark: string): string {
   let out = '';
   let at = 0;
 
   for (const [s, e] of spans) {
-    out += text.slice(at, s) + REDACTED;
+    out += text.slice(at, s) + mark;
     at = e;
   }
 
@@ -64,7 +62,8 @@ function splice(text: string, spans: [number, number][]): string {
 
 const WHITESPACE = /\s/;
 
-export function redactAfterCommand(text: string, rule: AfterCommandRule): string {
+/** Each value the rule finds is replaced by `mark` (redact.ts passes REDACTED; this module imports nothing). */
+export function redactAfterCommand(text: string, rule: AfterCommandRule, mark: string): string {
   const spans: [number, number][] = [];
   const command = new RegExp(rule.command.source, rule.command.flags);
   // Sticky: tried only at the whitespace on the command's line, never scanning on past it.
@@ -84,5 +83,5 @@ export function redactAfterCommand(text: string, rule: AfterCommandRule): string
     command.lastIndex = nl === -1 ? text.length + 1 : nl + 1;
   }
 
-  return splice(text, spans);
+  return splice(text, spans, mark);
 }

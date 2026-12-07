@@ -76,7 +76,7 @@ describe('C113: mysql -p and curl -u in one forward pass', () => {
 
         const want = text.replace(OLD[r]!, REDACTED);
 
-        expect(redactAfterCommand(text, rule), JSON.stringify(text)).toBe(want);
+        expect(redactAfterCommand(text, rule, REDACTED), JSON.stringify(text)).toBe(want);
         hits[r]! += want === text ? 0 : 1;
       });
     }

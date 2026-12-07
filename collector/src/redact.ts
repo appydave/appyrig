@@ -36,7 +36,7 @@ const PATTERNS: (RegExp | ((text: string) => string))[] = [
   // Slack webhook URLs: the path after /services/ (or /workflows/, /triggers/) is the secret
   /(?<=hooks\.slack\.com\/(?:services|workflows|triggers)\/)[A-Za-z0-9/_-]{8,}/g,
   // mysql -pPASSWORD and curl -u user:password, only on a mysql or curl line (C113: one forward pass)
-  ...AFTER_COMMAND_RULES.map((rule) => (t: string) => redactAfterCommand(t, rule)),
+  ...AFTER_COMMAND_RULES.map((rule) => (t: string) => redactAfterCommand(t, rule, REDACTED)),
   // JWTs
   /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}/g,
   // any hex run of 40+ characters (hashes, long keys)
