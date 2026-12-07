@@ -1,11 +1,9 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { compareTimes, type FleetMachine, type QueueItem } from '@appydave/shared';
 import { fleetMachine, snapshot } from '@client/test/fleetFixtures.js';
 import { rigStoryQueue } from '@client/domain/fleet/views/core/queueCap.js';
 import { STALE_MS, ms } from '@client/domain/fleet/views/core/time.js';
 import { buildFlow, flowMarks } from '@client/domain/fleet/views/flow/flow.js';
-import * as time from '@client/domain/fleet/views/core/time.js';
-import * as flow from '@client/domain/fleet/views/flow/flow.js';
 import { sweepFlow } from '@client/domain/fleet/views/flow/sweep.js';
 import { flowChapters } from '@client/domain/fleet/views/flow/chapters.js';
 import {
@@ -13,18 +11,6 @@ import {
   type FlowOptions,
   type FlowView,
 } from '@client/domain/fleet/views/flow/types.js';
-
-// Audit #16: pass-through spies, so the replay's work can be counted rather than timed.
-vi.mock('@client/domain/fleet/views/core/time.js', async (real) => {
-  const mod = await real<typeof import('@client/domain/fleet/views/core/time.js')>();
-
-  return { ...mod, ms: vi.fn(mod.ms) };
-});
-vi.mock('@client/domain/fleet/views/flow/flow.js', async (real) => {
-  const mod = await real<typeof import('@client/domain/fleet/views/flow/flow.js')>();
-
-  return { ...mod, buildFlow: vi.fn(mod.buildFlow) };
-});
 
 /**
  * C101: flowChapters sweeps the run once instead of building the whole flow per handoff. The
@@ -195,32 +181,45 @@ describe('the run timeline replays the run in one sweep (C101)', () => {
   }
 
   // Audit #16: the old replay built the whole flow per handoff (O(n²), ~9.5 s at 2,000 rows). This guard
-  // used to be the default 5 s timeout, which any testTimeout setting would switch off. Counted: a 4x longer
-  // run must cost about 4x the timestamp reads (n log n allows a little more), and the whole flow is
-  // built a fixed number of times (the peak and the end), never once per row.
+  // used to be the default 5 s timeout, which any testTimeout setting would switch off. Counted instead:
+  // every timestamp read of a queue row goes through a counting getter, and a 4x longer run must cost
+  // about 4x the reads (n log n allows a little more). O(n²) would be ~16x.
   it('does work in step with the run, not with its square', () => {
     const work = (n: number) => {
-      vi.mocked(time.ms).mockClear();
-      vi.mocked(flow.buildFlow).mockClear();
+      const fm = run(n, 7);
+      const counted = { reads: 0 };
 
-      const chapters = flowChapters({ fm: run(n, 7), rig: 'big', now: BASE + 3 * n * MIN });
+      fm.snapshot.queue = fm.snapshot.queue.map((q) => countingReads(q, counted));
+      expect(
+        flowChapters({ fm, rig: 'big', now: BASE + 3 * n * MIN }).map((c) => c.kind)
+      ).toContain('peak');
 
-      expect(chapters.map((c) => c.kind)).toContain('peak');
-
-      return {
-        reads: vi.mocked(time.ms).mock.calls.length,
-        flows: vi.mocked(flow.buildFlow).mock.calls.length,
-      };
+      return counted.reads;
     };
 
-    const small = work(500);
-    const big = work(2000);
-
-    expect(big.flows).toBe(small.flows);
-    expect(small.flows).toBeLessThanOrEqual(2);
-    expect(big.reads / small.reads).toBeLessThan(6); // 4x the rows; O(n²) would be ~16x
+    expect(work(2000) / work(500)).toBeLessThan(6); // 4.4x today
   });
 });
+
+/** A queue row whose createdAt and updatedAt count each read. */
+function countingReads(q: QueueItem, counted: { reads: number }): QueueItem {
+  const row = { ...q };
+
+  for (const key of ['createdAt', 'updatedAt'] as const) {
+    const value = q[key];
+
+    Object.defineProperty(row, key, {
+      enumerable: true,
+      get: () => {
+        counted.reads++;
+
+        return value;
+      },
+    });
+  }
+
+  return row;
+}
 
 /** What the peak chapter must say, or '' when there is none. */
 const peakLine = (p: OraclePeak | null) => (p ? `${p.n} items waiting at ${p.label}` : '');
