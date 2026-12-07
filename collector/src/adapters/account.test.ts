@@ -1,8 +1,17 @@
-import { describe, expect, it } from 'vitest';
-import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { describe, expect, it, onTestFinished } from 'vitest';
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parseAccountIdentity, parseUsageLog, readAccount } from './account.js';
+
+// C106: a temp dir is removed when the test that made it finishes, pass or fail.
+const tempDir = (prefix: string) => {
+  const d = mkdtempSync(join(tmpdir(), prefix));
+
+  onTestFinished(() => rmSync(d, { recursive: true, force: true }));
+
+  return d;
+};
 
 const HEADER =
   'epoch,iso,five_pct,five_resets_at,seven_pct,seven_resets_at,session_cost_usd,session';
@@ -76,7 +85,7 @@ describe('account adapter', () => {
   });
 
   it('a machine with a login but no sampler reports null, never 0', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'appyrig-acct-'));
+    const dir = tempDir('appyrig-acct-');
     const claudeJson = join(dir, 'claude.json');
 
     writeFileSync(claudeJson, JSON.stringify({ oauthAccount: { emailAddress: 'a@b.c' } }));
@@ -92,7 +101,7 @@ describe('account adapter', () => {
   });
 
   it('no login record at all → null account', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'appyrig-acct-'));
+    const dir = tempDir('appyrig-acct-');
 
     expect(await readAccount({ claudeJson: join(dir, 'x'), usageLog: join(dir, 'y') })).toBeNull();
   });

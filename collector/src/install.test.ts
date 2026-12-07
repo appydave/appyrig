@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import {
   mkdtempSync,
@@ -7,9 +7,19 @@ import {
   writeFileSync,
   chmodSync,
   symlinkSync,
+  rmSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+
+// C106: a temp dir is removed when the test that made it finishes, pass or fail.
+const tempDir = (prefix: string) => {
+  const d = mkdtempSync(join(tmpdir(), prefix));
+
+  onTestFinished(() => rmSync(d, { recursive: true, force: true }));
+
+  return d;
+};
 
 const hasRig = (() => {
   try {
@@ -36,7 +46,7 @@ const hasPlutil = (() => {
 const SCRIPTS = resolve(import.meta.dirname, '../scripts');
 
 function install(extra: string[] = [], env?: NodeJS.ProcessEnv) {
-  const dir = mkdtempSync(join(tmpdir(), 'appyrig-install-'));
+  const dir = tempDir('appyrig-install-');
   const token = join(dir, 'token');
 
   writeFileSync(token, 'hubtoken-0123456789abcdef\n');
@@ -104,7 +114,7 @@ describe('launchd install script', () => {
   });
 
   it('keeps the ~/.local/node-current link unresolved in ProgramArguments and PATH', () => {
-    const home = mkdtempSync(join(tmpdir(), 'appyrig-install-home-'));
+    const home = tempDir('appyrig-install-home-');
     const real = join(home, '.nvm', 'v1');
     const link = join(home, '.local', 'node-current', 'bin');
 

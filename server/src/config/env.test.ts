@@ -1,4 +1,16 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, onTestFinished, vi } from 'vitest';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+// C106: a temp dir is removed when the test that made it finishes, pass or fail.
+const tempDir = (prefix: string) => {
+  const d = mkdtempSync(join(tmpdir(), prefix));
+
+  onTestFinished(() => rmSync(d, { recursive: true, force: true }));
+
+  return d;
+};
 
 describe('env config', () => {
   const originalEnv = process.env;
@@ -130,10 +142,7 @@ describe('env config', () => {
   });
 
   it('reads the hub token from HUB_TOKEN_FILE, trimmed', async () => {
-    const { mkdtempSync, writeFileSync } = await import('node:fs');
-    const { join } = await import('node:path');
-    const { tmpdir } = await import('node:os');
-    const file = join(mkdtempSync(join(tmpdir(), 'appyrig-env-')), 'token');
+    const file = join(tempDir('appyrig-env-'), 'token');
 
     writeFileSync(file, 'file-hub-token-0123456789abcdef\n', { mode: 0o600 });
     process.env.NODE_ENV = 'test';
@@ -176,10 +185,7 @@ describe('env config', () => {
   });
 
   it('exits 1 when HUB_TOKEN_FILE is readable by group or others', async () => {
-    const { mkdtempSync, writeFileSync } = await import('node:fs');
-    const { join } = await import('node:path');
-    const { tmpdir } = await import('node:os');
-    const file = join(mkdtempSync(join(tmpdir(), 'appyrig-env-')), 'token');
+    const file = join(tempDir('appyrig-env-'), 'token');
 
     writeFileSync(file, 'open-hub-token-0123456789abcdef', { mode: 0o644 });
 

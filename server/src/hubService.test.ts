@@ -1,8 +1,17 @@
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it, onTestFinished } from 'vitest';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, chmodSync, symlinkSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, chmodSync, symlinkSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+
+// C106: a temp dir is removed when the test that made it finishes, pass or fail.
+const tempDir = (prefix: string) => {
+  const d = mkdtempSync(join(tmpdir(), prefix));
+
+  onTestFinished(() => rmSync(d, { recursive: true, force: true }));
+
+  return d;
+};
 
 /**
  * server/scripts/hub-service.sh `plist` mode: the launchd job's whole configuration, printed
@@ -46,7 +55,7 @@ describe('hub-service.sh plist', () => {
   });
 
   it('keeps the ~/.local/node-current link unresolved, and --node still wins', () => {
-    const home = mkdtempSync(join(tmpdir(), 'hub-service-home-'));
+    const home = tempDir('hub-service-home-');
     const real = join(home, 'versions', 'v1');
 
     mkdirSync(join(real, 'bin'), { recursive: true });
