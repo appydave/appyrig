@@ -1,38 +1,34 @@
 name: Duplicates (semantic)
 
-# The semantic clone check is too slow for GitHub-hosted runners (cold run on ubuntu-latest took more than
-# 42 minutes) and Actions minutes are a hard budget, so it runs on the M2 self-hosted runner, which costs
-# no Actions minutes and keeps the model and embeddings between runs. It does not run on pull requests (audit
-# 7 Dec 2026, finding 1), so no PR branch runs npm ci or package scripts on the M2 before merge: push to main,
-# weekly and by hand only. It is non-blocking and not a required check, so no PR waits on it.
-# This does NOT fully close the fork risk: the repo is public, and a fork's PR can re-add `pull_request:` here
-# or add its own workflow targeting this runner. GitHub's fork approval setting (all_external_contributors)
-# is still the boundary: never approve a fork's workflow run that touches .github/workflows or anything
-# that reaches the self-hosted runner.
+# The semantic clone check runs on GitHub-hosted runners (David, 7 Dec 2026: move it off the M2). The repo is
+# public, so Actions minutes are free, and a hosted runner is a throwaway VM: a fork's pull request runs with a
+# read-only token and no secrets, and nothing it does reaches a Mac. That is why pull requests are back on.
+# A cold run (548 MB model download plus all embeddings) took more than 42 minutes on ubuntu-latest, so the
+# model and embeddings are kept in the Actions cache between runs. Non-blocking: not a required check.
 on:
+  pull_request:
   push:
     branches: [main]
   schedule:
     - cron: '0 20 * * 0'
   workflow_dispatch:
 
-# One run at a time: every run shares the persistent cache directory on the runner.
+# One run per branch; a newer push to the same pull request cancels the older run.
 concurrency:
-  group: duplicates-semantic
-  cancel-in-progress: false
+  group: duplicates-semantic-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   semantic:
     name: Duplicate detection (semantic, non-blocking)
-    # Guard kept in case a pull_request trigger is ever re-added: skip PRs from forks.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: [self-hosted, m2, semantic]
+    runs-on: ubuntu-latest
     # Not a gate yet: stays non-blocking until two clean weeks, then one judged PR flips it.
     continue-on-error: true
-    timeout-minutes: 60
+    timeout-minutes: 90
+    permissions:
+      contents: read
     env:
-      # Persistent on the M2 (replaces actions/cache): the model and embeddings survive between runs.
-      JSCPD_CACHE_DIR: /Users/davidcruwys/.cache/jscpd-appyrig
+      JSCPD_CACHE_DIR: ${{ github.workspace }}/.quality-results/jscpd-cache
 
     steps:
       - uses: actions/checkout@v4
@@ -40,20 +36,25 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+          cache: npm
 
       - name: Install pnpm (the anti-slop plugin builds itself with it on install)
-        run: command -v pnpm || npm install -g pnpm
+        run: npm install -g pnpm
 
-      # The M2 runs at most 3 heavy jobs machine-wide (installs, full suites, this scan) through its `heavy`
-      # queue (bruce-boss, 7 Dec 2026). Where `heavy` is missing, run the command directly. if/else, not
-      # `a && b || c`, so a failing command is not run a second time outside the queue.
       - name: Install dependencies
-        run: |
-          if [ -x /Users/davidcruwys/bin/heavy ]; then /Users/davidcruwys/bin/heavy npm ci; else npm ci; fi
+        run: npm ci
+
+      # Key on the source, fall back to the newest cache for this model: most embeddings are reused.
+      - name: Cache the semantic model and its embeddings
+        uses: actions/cache@v4
+        with:
+          path: .quality-results/jscpd-cache
+          key: jscpd-semantic-CodeRankEmbed-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/*.ts', '**/*.tsx', '!**/node_modules/**') }}
+          restore-keys: |
+            jscpd-semantic-CodeRankEmbed-${{ runner.os }}-${{ runner.arch }}-
 
       - name: No new semantic clones (baselined)
-        run: |
-          if [ -x /Users/davidcruwys/bin/heavy ]; then /Users/davidcruwys/bin/heavy npm run lint:duplicates:semantic; else npm run lint:duplicates:semantic; fi
+        run: npm run lint:duplicates:semantic
 
       - name: Keep the semantic report
         if: always()
