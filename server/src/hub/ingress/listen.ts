@@ -31,7 +31,7 @@ interface RetryInfo {
 }
 
 export interface BindRetry {
-  /** Most time spent waiting between attempts, per address, before giving up. */
+  /** Most time spent waiting between attempts, per address, before giving up. Finite, ≥ 0. */
   totalMs: number;
   firstDelayMs?: number;
   maxDelayMs?: number;
@@ -48,13 +48,21 @@ const MAX_DELAY_MS = 5_000;
 
 function listenOnce(server: NetServer | HttpServer, port: number, host: string): Promise<void> {
   return new Promise((resolve, reject) => {
-    const onError = (err: Error) => reject(err);
-
-    server.once('error', onError);
-    server.listen(port, host, () => {
+    // A failed try must take its 'listening' callback with it: 12 tries on one server would
+    // otherwise pile up callbacks and trip Node's MaxListenersExceededWarning (C103).
+    const onListening = () => {
       server.off('error', onError);
       resolve();
-    });
+    };
+
+    const onError = (err: Error) => {
+      server.off('listening', onListening);
+      reject(err);
+    };
+
+    server.once('error', onError);
+    server.once('listening', onListening);
+    server.listen(port, host);
   });
 }
 
@@ -75,11 +83,20 @@ export function parseHosts(value: string): string[] {
  * The delays between attempts: first, doubling, capped at max, and the last one cut so the sum
  * is exactly the budget. The budget counts time slept, not wall clock, so tests need no clock.
  */
+function budgetMs(retry: BindRetry): number {
+  if (!Number.isFinite(retry.totalMs) || retry.totalMs < 0) {
+    // Infinity would build an endless delay list (C103); NaN or negative is a caller bug.
+    throw new RangeError(`bind retry totalMs must be a finite number ≥ 0, got ${retry.totalMs}`);
+  }
+
+  return retry.totalMs;
+}
+
 function backoffDelays(retry: BindRetry): number[] {
   const max = retry.maxDelayMs ?? MAX_DELAY_MS;
   const delays: number[] = [];
   let next = retry.firstDelayMs ?? FIRST_DELAY_MS;
-  let left = retry.totalMs;
+  let left = budgetMs(retry);
 
   while (left > 0 && next > 0) {
     const d = Math.min(next, max, left);

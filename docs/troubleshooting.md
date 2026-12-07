@@ -9,18 +9,27 @@ Common problems and how to fix them.
 **Symptom**: Server crashes on startup with:
 
 ```
-Error: listen EADDRINUSE: address already in use :::5501
+Error: listen EADDRINUSE: address already in use :::7191
 ```
 
-**Cause A — stale process**: A previous dev server is still running on the port.
+**Cause A — something already holds the port**: the hub's own launchd job, or another lane's dev server (several share one machine). Find out who it is first; look, don't kill:
 
 ```bash
-# Find and kill the process holding the port
-lsof -ti :5501 | xargs kill -9
-
-# Or check both ports at once
-lsof -ti :5500 -ti :5501 | xargs kill -9 2>/dev/null
+lsof -nP -iTCP:7191 -sTCP:LISTEN   # the hub's port (PORT in .env); use your lane's port for a dev server
 ```
+
+If it is the hub or a collector, stop or restart it by its launchd label, never by port:
+
+```bash
+launchctl kickstart -k gui/$(id -u)/com.appydave.appyrig.hub        # restart the hub
+launchctl kickstart -k gui/$(id -u)/com.appydave.appyrig.collector  # restart the collector
+launchctl bootout gui/$(id -u)/com.appydave.appyrig.hub             # stop the hub (KeepAlive would restart a plain kill)
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.appydave.appyrig.hub.plist  # start it again
+```
+
+If it is a dev server you started, stop it where you started it (`overmind stop`, or Ctrl+C in its terminal).
+
+**Never `kill -9` by port** (`lsof -ti :PORT | xargs kill -9`). It kills whatever holds the port, which on a shared machine may be the live hub or another lane's server, and `-9` gives it no chance to shut down cleanly. It is the suspected cause of the hub's SIGKILL on 5 Dec 2026.
 
 **Cause B — nodemon restart race**: nodemon restarted the server (because a file changed) before the old process fully released the port. This usually means a runtime-written file landed inside `server/src/`, triggering nodemon.
 
@@ -123,9 +132,11 @@ If the browser still shows stale data after the server restarted, do a hard refr
 100.126.70.25:7191 not on this machine yet (attempt 3, waited 1.5s), retrying in 2s
 ```
 
-**Cause**: the hub's launchd job starts in the same second as Tailscale, so the Tailscale address in `HUB_BIND_HOSTS` does not exist yet. The hub keeps the addresses it has already bound (localhost serves during the wait) and retries the missing one with backoff (0.5 s doubling to 5 s) for up to 120 s. This is normal; the longest wait seen was 38 s.
+**Cause**: the hub's launchd job starts in the same second as Tailscale, so the Tailscale address in `HUB_BIND_HOSTS` does not exist yet. The hub keeps the addresses it has already bound (localhost serves during the wait) and retries the missing one with backoff (0.5 s doubling to 5 s) for up to 120 s. The 120 s is **per address**: each address that is late gets its own 120 s, so with two late addresses the worst case is about 240 s. This is normal; the longest wait seen was 38 s.
 
-If it gives up, it logs `Cannot start the hub … (address still not on this machine after 120s — check HUB_BIND_HOSTS / Tailscale)` and exits; launchd restarts it. Check `tailscale ip -4` matches `HUB_BIND_HOSTS`. Any other bind error (`EADDRINUSE`, `EACCES`) still fails at once, with no wait.
+During the wait `/health` on `127.0.0.1` already answers 200, because localhost is bound first. A 200 there does **not** mean the Tailscale address is bound yet: other machines cannot reach the hub until the log shows `Hub listening on … 100.x.x.x:7191`.
+
+If it gives up, it logs `Cannot start the hub … (address still not on this machine after a 120s wait for that address; each address gets its own wait — check HUB_BIND_HOSTS / Tailscale)` and exits; launchd restarts it. Check `tailscale ip -4` matches `HUB_BIND_HOSTS`. Any other bind error (`EADDRINUSE`, `EACCES`) still fails at once, with no wait.
 
 ---
 

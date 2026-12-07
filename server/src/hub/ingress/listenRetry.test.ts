@@ -89,6 +89,48 @@ describe('listenOnHosts with retry — backoff and budget', () => {
   it('a zero budget fails on the first EADDRNOTAVAIL, as without retry', async () => {
     expect(await delaysUntilGivingUp(0)).toEqual([]);
   });
+
+  it.each([Infinity, -Infinity, NaN, -1])(
+    'refuses a budget of %s instead of building an endless delay list (C103)',
+    async (totalMs) => {
+      const http = createServer();
+      const sleep = vi.fn(noSleep);
+
+      await expect(
+        listenOnHosts(http, { port: 0, hosts: ['127.0.0.1'] }, { totalMs, sleep })
+      ).rejects.toThrow(/totalMs must be a finite number ≥ 0/); // old code: V8 array overflow after ~30 s
+      expect(sleep).not.toHaveBeenCalled();
+      expect(http.listening).toBe(false);
+    }
+  );
+});
+
+describe('listenOnHosts with retry — failed tries leave no listeners behind (C103)', () => {
+  it('12 failed tries on the HTTP server leave its listener counts where they started', async () => {
+    const http = createServer();
+    const before = {
+      listening: http.listenerCount('listening'),
+      error: http.listenerCount('error'),
+    };
+    const during: number[] = [];
+
+    await expect(
+      listenOnHosts(
+        http,
+        { port: 0, hosts: ['192.0.2.1'] }, // first host: every try reuses this one server
+        {
+          totalMs: 42_500, // 500+1000+2000+4000+5000×7: 11 waits, so 12 tries
+          sleep: noSleep,
+          onRetry: () => during.push(http.listenerCount('listening')),
+        }
+      )
+    ).rejects.toMatchObject({ code: 'EADDRNOTAVAIL' });
+
+    expect(during).toHaveLength(11);
+    expect(new Set(during)).toEqual(new Set([before.listening]));
+    expect(http.listenerCount('listening')).toBe(before.listening);
+    expect(http.listenerCount('error')).toBe(before.error);
+  });
 });
 
 describe('listenOnHosts with retry — the address appears late', () => {
