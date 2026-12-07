@@ -1,183 +1,77 @@
 # CLAUDE.md
 
-AI agent context for an AppyStack project.
-
-## ⚠️ Already Inside an AppyStack Project
-
-This CLAUDE.md means you are **inside an existing AppyStack app**. Two skills exist for AppyStack — do not confuse them:
-
-| Skill              | Purpose                             | Use when                        |
-| ------------------ | ----------------------------------- | ------------------------------- |
-| `recipe`           | Scaffold features _within_ this app | You're here, building something |
-| `create-appystack` | Create a _new_ AppyStack project    | Navigate to a parent dir first  |
-
-**If asked to "create a new AppyStack app" while inside this project**: stop, remind the user to navigate up first, then use `create-appystack`.
-
-## What Is This?
-
-A RVETS stack boilerplate (React, Vite, Express, TypeScript, Socket.io) structured as an npm workspaces monorepo with three packages: client, server, and shared.
-
-## Architecture
+AppyRig is the visual layer over OpenRig: a live view of agent teams (rigs, seats, queues, missions)
+across David's Macs. It only reads; it never drives a rig.
 
 ```
-client (React 19 + Vite 7 + TailwindCSS v4)  →  port 5500
-  ↕ proxy (/api, /health, /socket.io)
-server (Express 5 + Socket.io + Pino + Zod)   →  port 5501
-  ↕ imports
-shared (TypeScript interfaces only)
+collector (one per Mac, launchd)  ──socket.io /collector──▶  hub (server/, the M2, :7191)  ──▶  browser (client/)
+  reads tmux, OpenRig, transcripts      pushes every 3 s          keeps the last state, serves the UI and verbs
 ```
 
-## Data Directory
+## Packages (npm workspaces)
 
-Runtime-written files live at the **monorepo root** in `data/`, never inside any package's `src/`:
+| Folder       | Package               | What it is                                                               |
+| ------------ | --------------------- | ------------------------------------------------------------------------ |
+| `shared/`    | `@appydave/shared`    | The contract: Zod schemas, event names, caps. Bottom layer, imports none |
+| `server/`    | `@appydave/server`    | The hub: Express 5 + Socket.IO, stores, verbs (`POST /v1/rpc`)           |
+| `client/`    | `@appydave/client`    | React 19 + Vite UI                                                       |
+| `collector/` | `@appydave/collector` | Per-Mac reader; adapters in `collector/src/adapters/` only               |
 
-```
-<app-root>/
-├── data/
-│   └── {entity-plural}/   ← JSON records, SQLite files, upload staging
-├── client/
-├── server/
-└── shared/
-```
+Ports: `.env` `PORT` (hub, 7191 on main) and `CLIENT_URL` (Vite, 7190). Worktrees and QA copies use
+their own ports from their `.env`; never change another tree's.
 
-**Why**: nodemon watches `server/src/**/*.ts` for code changes. Any file written inside `src/` triggers a server restart. If the restart races before the old process releases the port, you get `EADDRINUSE` crashes.
+## Layer rules (enforced by `npm run arch:check`)
 
-**Path construction in server code** (data is one level up from `server/`):
-
-```ts
-import path from 'path';
-const DATA_ROOT = process.env.DATA_DIR ?? path.resolve(process.cwd(), '..', 'data');
-```
-
-`process.cwd()` is `server/` when nodemon runs, so `..` goes to the monorepo root. Override via `DATA_DIR` env var if needed.
-
-**`.gitignore`**: Add `data/` for production data. Remove the ignore for seeded sample data that should be committed.
-
-## Dev Server Management
-
-Before starting any dev server, check if it's already running:
-
-```bash
-lsof -i :CLIENT_PORT | grep LISTEN
-lsof -i :SERVER_PORT | grep LISTEN
-```
-
-If a process is listed, the service is UP — **do not restart it, do not change ports**.
-Never kill a running dev server unless explicitly asked.
-Never change port numbers from what is defined in `.env`.
-
-Replace `CLIENT_PORT` and `SERVER_PORT` with this project's actual ports (see `.env`).
-
-**To start persistently** (survives terminal close):
-
-```bash
-./scripts/start.sh   # builds shared, port-checks, then launches via Overmind
-overmind start       # direct launch (assumes shared already built)
-```
-
-**Overmind commands:**
-
-```bash
-overmind connect client  # attach to client logs (Ctrl+B D to detach)
-overmind connect server  # attach to server logs
-overmind restart client  # restart just the client
-overmind stop            # stop all processes
-```
+- client, server and collector never import each other; what two of them need goes in `shared/`.
+- client: `app → shell, pages → kit → domain`, `lib/` is a leaf. Business logic lives in `domain/`,
+  which imports no UI; pages only wire it.
+- collector: adapters never import the builder, pusher or `main`.
+- The rule comments in `.dependency-cruiser.cjs` say why and how to fix a violation.
 
 ## Commands
 
 ```bash
-npm run dev           # Start both client + server (concurrently)
-npm run build         # Build shared → server → client
-npm test              # Run server + client tests
-npm run lint          # ESLint 9 flat config
-npm run format:check  # Prettier check
-npm run typecheck     # TypeScript across all workspaces
+npm run build -w shared   # first, after any change in shared/ (server, client, collector read its dist)
+npm test                  # server + client + collector + test:root
+npm run lint && npm run typecheck && npm run format:check
+npm run api:gen           # after changing a verb; api:check fails when api/ is stale
+npm run docs:gates        # after changing a gate's exemptions; a test fails when docs/gates.md is stale
 ```
 
-## Key Files
+The pre-push hook (`lint/hooks/pre-push.mjs`) runs knip, the arch gates, cohesion, coupling, scores,
+folders, fast duplicates and typecheck. CI runs those plus oxlint, stylelint, the test-trust gate,
+the full tests, coverage and e2e. Never `--no-verify`. Never raise a baseline to get green: the
+baselines (`*-baseline.json`, `*-suppressions.json`) may shrink, never grow.
 
-- `server/src/config/env.ts` — Zod-validated environment config
-- `server/src/index.ts` — Express app + Socket.io + graceful shutdown
-- `client/src/pages/LandingPage.tsx` — Clean starting page with ASCII banner (replace TODO content with your app)
-- `client/src/demo/DemoPage.tsx` — Template feature showcase (delete when building your app)
-- `client/src/demo/StatusGrid.tsx` — Demo: server health status cards (in demo/, delete when done)
-- `client/src/demo/TechStackDisplay.tsx` — Demo: tech stack listing (in demo/, delete when done)
-- `client/src/demo/SocketDemo.tsx` — Demo: Socket.io ping/pong (in demo/, delete when done)
-- `client/src/hooks/useServerStatus.ts` — Fetches /health and /api/info
-- `client/src/hooks/useSocket.ts` — Socket.io connection hook
-- `shared/src/types.ts` — All shared TypeScript interfaces
-- `client/vite.config.ts` — Dev proxy config (routes /api, /health, /socket.io to server)
+## Add a channel (a new kind of data, collector → hub)
 
-## Patterns
+Today one channel touches about seven places (audit 7 Dec, finding 2):
 
-- **UI decisions with multiple options**: Before implementing any frontend feature where 2+ approaches are viable, run `/mochaccino` first. Generate 4 variations, pick one, then code. Skipping this step leads to implementation rework — the cost of a mockup is minutes, the cost of the wrong implementation is sessions.
-- **Shared types**: Define in `shared/src/types.ts`, import via `@appystack-template/shared`
-- **API routes**: Add to `server/src/routes/`, mount in `server/src/index.ts`
-- **Socket events**: Add to `ServerToClientEvents` / `ClientToServerEvents` in shared, handle in `server/src/index.ts`
-- **Components**: Place in `client/src/components/`, pages in `client/src/pages/`
-- **Demo components**: Live in `client/src/demo/` — delete the entire folder when starting your app
-  - The `demo/` folder (StatusGrid, TechStackDisplay, SocketDemo, ContactForm) is intentionally untested
-  - It is scaffolding designed to be deleted when building a real app
-  - Tests for demo/ components would be maintenance debt on throwaway code
-  - When you delete `demo/`, delete any test files associated with it
-- **Styling**: TailwindCSS v4 with CSS variables in `client/src/styles/index.css`
-- **Environment**: Extend Zod schema in `server/src/config/env.ts`
+1. Schema and types in `shared/src/<kind>.ts`, exported from `shared/src/index.ts`.
+2. The event in `CollectorClientToServerEvents` (`shared/src/events.ts`) and a cap in `HUB_CAPS` (`shared/src/snapshot.ts`).
+3. Add the cap to the hub's hand-kept `HUB_CAP_LIST` (`server/src/hub/ingress/collectorIngest.ts`).
+   Forget it and the collector silently never sends.
+4. Ingest handler there, plus a bounded store in `server/src/hub/stores/`.
+5. Reader in `collector/src/adapters/`, a row in `collector/src/pusher/channelTable.ts`, wired in `collector/src/main.ts`.
+6. A verb in `server/src/core/verbs.ts` if the UI reads it, then `npm run api:gen`.
+7. A test that `safeParse`s the adapter's real output against the hub's schema.
 
-## Customization TODO Markers
+## Add a page
 
-Search for `TODO` to find all customization points:
+Make `client/src/pages/<name>/index.tsx` exporting `page: PageDef`; add its key to `PageKey`
+(`client/src/app/types.ts`), the page to `allPages()` and a group in `NAV_GROUPS` (both in `client/src/app/registry.ts`).
+Logic goes in `client/src/domain/<name>/`. `client/src/pages` is at its folder limit
+(`folder-baseline.json`): a new page needs a regroup or David's ruling first.
 
-- Project name and package scopes
-- Port numbers (5500/5501)
-- ASCII banner branding
-- Shared type interfaces
-- ESLint config (now imports from `@appydave/appystack-config/eslint/react` — already done)
+## Pitfalls
 
-## Testing
-
-- **Server**: Vitest + Supertest (`server/src/test/`)
-- **Client**: Vitest + Testing Library + jsdom (`client/src/test/`)
-- Mocks: Client tests mock `useServerStatus` and `useSocket` hooks
-
-## Config Inheritance
-
-ESLint config imports from `@appydave/appystack-config/eslint/react` (3-line config — migration complete as of Wave 2).
-
-TypeScript configs extend from `@appydave/appystack-config/typescript/{base,node,react}`.
-
-## For Consumer Apps (After Customizing This Template)
-
-This CLAUDE.md describes the template as-shipped. Once you've built on top of it, update this section so AI coding agents understand your specific setup.
-
-### Database (update if applicable)
-
-- ORM/driver: \***\*\_\_\_\*\***
-- Schema location: \***\*\_\_\_\*\***
-- Migration command: \***\*\_\_\_\*\***
-- Test strategy: \***\*\_\_\_\*\***
-
-### Authentication (update if applicable)
-
-- Approach: \***\*\_\_\_\*\***
-- Token storage: \***\*\_\_\_\*\***
-- Protected route middleware: \***\*\_\_\_\*\***
-- Socket.io auth: \***\*\_\_\_\*\***
-
-### State Management (update if applicable)
-
-- Library: \***\*\_\_\_\*\***
-- Store location: \***\*\_\_\_\*\***
-- Key patterns: \***\*\_\_\_\*\***
-
-### Custom Middleware (update if applicable)
-
-List any middleware added beyond the defaults (helmet, compression, cors, requestLogger, rateLimiter, errorHandler):
-
-- ***
-
-### Additional Environment Variables
-
-Document any env vars added beyond NODE_ENV, PORT, CLIENT_URL, VITE_API_URL, VITE_APP_NAME:
-
-- ***
+- **Runtime data** goes in `<repo root>/data/` (or `DATA_DIR`), never under `src/`: nodemon watches
+  `server/src`, so a file written there restarts the server mid-request.
+- **Never restart, kill or re-port a server you did not start.** Several worktrees share a Mac, and
+  :7191 on the M2 is the live hub. Look with `lsof -nP -iTCP:<port> -sTCP:LISTEN`; never kill by port.
+- **Deploy is not yours.** The live hub (`server/scripts/hub-service.sh`) and the collectors
+  (`collector/scripts/install.sh`) are launchd jobs; deploys go through the orchestrator. A PR says
+  which machines need a rebuild.
+- **Hub and collector come from the same main.** The hub's schemas are strict: a field the hub does
+  not know refuses the whole push. New fields go behind a cap.
+- Problems and fixes: `docs/troubleshooting.md`. Lead decisions D1–D6: `docs/contract.md`.

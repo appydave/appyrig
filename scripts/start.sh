@@ -69,50 +69,38 @@ if [[ -n "${PORT:-}" && "$PORT" != "$SERVER_PORT" ]]; then
   echo ""
 fi
 
-# ── Port conflict check: server ──────────────────────────────────────────────
+# ── Port conflict check ──────────────────────────────────────────────────────
+# Never kill by port (C104, C109): on a shared Mac the holder may be the live hub or another
+# lane's dev server. Say who holds it and stop; the owner stops it by its own name.
+
+port_busy_help() {
+  echo "  Stop it where it was started: overmind stop, Ctrl+C in its terminal, or (only if it is yours to restart) by its launchd label; :7191 on the M2 is the live hub: leave it"
+  echo "  (see docs/troubleshooting.md, EADDRINUSE). This script never kills by port."
+}
 
 SERVER_PID=$(pid_on_port "$SERVER_PORT")
 if [[ -n "$SERVER_PID" ]]; then
   PROC=$(proc_on_port "$SERVER_PORT")
   echo "Port $SERVER_PORT is in use by: ${PROC:-pid $SERVER_PID}"
   echo ""
-  echo "  [1] Kill it and start fresh"
-  echo "  [2] Open browser (assume already running)"
-  echo "  [3] Abort"
+  echo "  [1] Open browser (assume it is this app, already running)"
+  echo "  [2] Abort"
   echo ""
-  read -rp "Choice [1/2/3]: " choice
-  case "${choice:-3}" in
-    1)
-      echo "Killing :$SERVER_PORT ..."
-      echo "$SERVER_PID" | xargs kill -9 2>/dev/null || true
-      sleep 0.5
-      ;;
-    2)
-      open_page "http://localhost:${CLIENT_PORT}"
-      exit 0
-      ;;
-    *)
-      echo "Aborted."
-      exit 0
-      ;;
-  esac
+  read -rp "Choice [1/2]: " choice
+  if [[ "${choice:-2}" == "1" ]]; then
+    open_page "http://localhost:${CLIENT_PORT}"
+    exit 0
+  fi
+  port_busy_help
+  exit 1
 fi
-
-# ── Port conflict check: client ──────────────────────────────────────────────
 
 CLIENT_PID=$(pid_on_port "$CLIENT_PORT")
 if [[ -n "$CLIENT_PID" ]]; then
   PROC=$(proc_on_port "$CLIENT_PORT")
   echo "Port $CLIENT_PORT is in use by: ${PROC:-pid $CLIENT_PID}"
-  echo ""
-  read -rp "Kill it and continue? [y/N]: " confirm
-  if [[ "${confirm:-n}" =~ ^[Yy]$ ]]; then
-    echo "$CLIENT_PID" | xargs kill -9 2>/dev/null || true
-    sleep 0.5
-  else
-    echo "Aborted."
-    exit 0
-  fi
+  port_busy_help
+  exit 1
 fi
 
 # ── Build shared ─────────────────────────────────────────────────────────────

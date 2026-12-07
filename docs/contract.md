@@ -1,19 +1,13 @@
-# AppyRig P0b contract
+# AppyRig contract
 
-**Purpose**: The shared seam every lane builds against. Spec: `/Users/davidcruwys/dev/ad/brains/north-star/plan-2026-10-09-appyrig-build.md`. Lead decisions are D1–D9 (lanes: hub D10–29, collector D30–49, ui D50–69).
+**Purpose**: the decisions behind the seam every part builds against (collector → hub → browser). The schemas themselves are the code in `shared/src/`; this file keeps the reasons. Original build plan: `/Users/davidcruwys/dev/ad/brains/appyrig/plan-2026-10-09-appyrig-build.md` (lead decisions D1–D9; lanes: hub D10–29, collector D30–49, ui D50–69).
 
-## Files
+**Caps**: the hub tells each collector which optional fields and side channels it understands (`HUB_CAPS` in `shared/src/snapshot.ts`, sent as `hub:caps` on connect and in every snapshot ack); a collector sends a newer field or event only to a hub that listed it, so an older strict hub never refuses it.
 
-| File                                         | What it fixes                                                                                                                                                                                                                                     |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `shared/src/snapshot.ts`                     | `MachineSnapshot` (collector → hub), `FleetMachine` / `FleetUpdate` (hub → browser), limits `TAIL_MAX_LINES` 200, `PUSH_INTERVAL_MS` 3000, `ASLEEP_AFTER_MS` 45000. Zod 4, strict objects. `Seat.activity` is optional (stopped seats have none). |
-| `shared/src/events.ts`                       | Namespaces `/` (browser) and `/collector`; events `fleet:update`, `collector:snapshot` + `CollectorAck`; `CollectorAuth {token, machineId}`; cookie `appyrig_session`; `/?token=`; the `window.__appyrig.xtermCount()` hook.                      |
-| `test/fixtures/snapshots/*.json`             | AppyRig-shaped snapshots generated once from the raw captures: `roamy` (live), `m2` (18 stopped seats), `roamy--blocked` (synthetic permission prompt). The collector lane's real builder may regenerate them.                                    |
-| `server/scripts/fake-collector.mjs`          | Replays those snapshots into a hub: `npm run fake-collector -- --token <t> [--scenario roamy] [--once]`. Stop it to test liveness.                                                                                                                |
-| `server/src/hub/ingress/collectorIngest.ts`  | Skeleton ingest: token check, validation, broadcast. **Hub lane owns and replaces it in P3.**                                                                                                                                                     |
-| `collector/`                                 | Workspace stub. Adapters go only in `collector/src/adapters/`.                                                                                                                                                                                    |
-| `npm run arch:check`                         | Real: dependency-cruiser import rules + the route/command string rule (AC 12). Both halves proven to fail on a violation.                                                                                                                         |
-| `npm run test:contract`, `npm run api:check` | **Stubs** that print `STUB … Exit 0 proves nothing`. Collector lane replaces them (P1, P4).                                                                                                                                                       |
+## Test tools
+
+- `test/fixtures/snapshots/*.json`: AppyRig-shaped snapshots generated once from raw captures (`roamy` live, `m2` stopped seats, `roamy--blocked` a synthetic permission prompt).
+- `npm run fake-collector -- --token <t> [--scenario roamy] [--once]` replays them into a hub. Stop it to test liveness.
 
 ## `xtermCount` hook (AC 11)
 
