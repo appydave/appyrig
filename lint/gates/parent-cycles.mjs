@@ -11,14 +11,16 @@
  *
  * Exit codes are the ratchet's (ratchet-gate.mjs).
  */
-import { spawnSync } from 'node:child_process';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ERROR_TAIL, ROOT } from './archlint-scan.mjs';
+import { cruise } from 'dependency-cruiser';
+import extractDepcruiseOptions from 'dependency-cruiser/config-utl/extract-depcruise-options';
+import extractTSConfig from 'dependency-cruiser/config-utl/extract-ts-config';
+import { ROOT } from './archlint-scan.mjs';
 import { runRatchetGate } from './ratchet-gate.mjs';
 
 const DIRS = ['shared/src', 'server/src', 'client/src', 'collector/src'];
 const SRC = /^(client|server|collector|shared)\/src\//;
-const MAX_BUFFER = 64 * 1024 * 1024;
 
 const folderOf = (file) => file.slice(0, file.lastIndexOf('/'));
 
@@ -43,20 +45,32 @@ export function parentCycles(modules) {
   return Object.fromEntries(cycles.map(([parent, child]) => [`${parent} <-> ${child}`, 1]));
 }
 
-function scan() {
-  const run = spawnSync(
-    'npx',
-    ['depcruise', ...DIRS, '--config', '.dependency-cruiser-folders.cjs', '--output-type', 'json'],
-    { cwd: ROOT, encoding: 'utf8', maxBuffer: MAX_BUFFER }
-  );
+/**
+ * The same depcruise run as `depcruise <DIRS> --config .dependency-cruiser-folders.cjs --output-type json`, made
+ * through dependency-cruiser's own API in this process (C108). Spawning node -> npx -> node cost three process
+ * starts plus a 600 KB JSON pipe; the parse itself (~3 s of TypeScript on one core) is the floor.
+ * depcruise resolves imports against the cwd, so it must be the repo root: from anywhere else it finds the files
+ * but none of their imports, which would read as "no cycles". Both cases throw instead.
+ */
+async function scanRepo() {
+  if (resolve(process.cwd()) !== resolve(ROOT)) {
+    throw new Error(`parent-cycles must run from the repo root (${ROOT}), not ${process.cwd()}`);
+  }
 
-  try {
-    return { cycles: parentCycles(JSON.parse(run.stdout).modules) };
-  } catch {
+  const options = await extractDepcruiseOptions('./.dependency-cruiser-folders.cjs');
+  const tsConfig = extractTSConfig(options.tsConfig.fileName);
+  const { output } = await cruise(DIRS, { ...options, outputType: 'json' }, {}, { tsConfig });
+  const { modules } = JSON.parse(output);
+
+  if (
+    !modules.some(({ dependencies }) => dependencies.some(({ resolved }) => SRC.test(resolved)))
+  ) {
     throw new Error(
-      `depcruise printed no JSON (exit ${run.status}): ${run.stderr.slice(0, ERROR_TAIL)}`
+      `depcruise found ${modules.length} modules under ${DIRS.join(', ')} but no imports between them`
     );
   }
+
+  return { cycles: parentCycles(modules) };
 }
 
 /** What to do about a new parent/child cycle, written for the agent that reads it as its prompt. */
@@ -67,13 +81,23 @@ export function cycleMessage({ file: pair }) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  // runRatchetGate's scan is synchronous: run the async scan first and hand it the result (or the error,
+  // which the ratchet turns into exit 2, "nothing was checked").
+  const scanned = await scanRepo().catch((error) => error);
+
   runRatchetGate({
     gate: 'parent-cycles',
     baselineFile: 'parent-cycles-baseline.json',
     command: 'arch:parent-cycles:baseline',
     about:
       'G11b: folders that import one of their own subfolders while it imports them back, recorded when the gate was added (10 Nov). It may shrink, never grow. Rewrite with npm run arch:parent-cycles:baseline.',
-    scan,
+    scan: () => {
+      if (scanned instanceof Error) {
+        throw scanned;
+      }
+
+      return scanned;
+    },
     sections: { cycles: cycleMessage },
   });
 }

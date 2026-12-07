@@ -1,10 +1,13 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error plain .mjs gate with no type declarations
 import { cycleMessage, parentCycles } from '@root/lint/gates/parent-cycles.mjs';
 // @ts-expect-error plain .mjs gate with no type declarations
 import { compare } from '@root/lint/gates/ratchet-gate.mjs';
+
+const ROOT = fileURLToPath(new URL('../../../../', import.meta.url));
 
 type Dependency = { resolved: string; dynamic?: boolean };
 
@@ -71,11 +74,16 @@ describe('parent/child folder cycles', () => {
     ).toEqual({});
   });
 
-  it('passes on the real repo: today it finds exactly the baselined cycles', () => {
-    const run = spawnSync('node', ['lint/gates/parent-cycles.mjs'], { encoding: 'utf8' });
+  // The real-repo scan is not in the unit suite (C108): it is ~3 s of single-core TypeScript parsing that took
+  // 43 s once under load. `npm run arch:parent-cycles` runs it in CI and in the pre-push hook instead.
+  it('exits 2, "nothing was checked", when the scan fails (run from outside the repo root)', () => {
+    const run = spawnSync('node', ['../lint/gates/parent-cycles.mjs'], {
+      cwd: `${ROOT}server`,
+      encoding: 'utf8',
+    });
 
-    expect(run.stderr).toBe('');
-    expect(run.stdout).toContain('parent-cycles: ok (5 cycles at their baseline)');
-    expect(run.status).toBe(0);
+    expect(run.status).toBe(2);
+    expect(run.stderr).toContain('parent-cycles: the run failed, so nothing was checked.');
+    expect(run.stderr).toContain('must run from the repo root');
   });
 });

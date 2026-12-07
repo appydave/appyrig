@@ -17,6 +17,7 @@ export const CHECKS = [
   'knip',
   'arch:check',
   'arch:folders',
+  'arch:parent-cycles',
   'cohesion',
   'coupling',
   'scores',
