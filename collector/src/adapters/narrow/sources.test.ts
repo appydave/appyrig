@@ -121,7 +121,7 @@ describe('Feature: the daemon is only ever read on this machine', () => {
 });
 
 /** A fake `rig` that prints the version held in a file and counts each `--version` call. */
-const versionRig = (first: string | null) => {
+const versionRig = (first: string | null, opts: { hang?: boolean } = {}) => {
   const dir = mkdtempSync(join(tmpdir(), 'appyrig-version-'));
   const file = join(dir, 'rig.sh');
   const versionFile = join(dir, 'version');
@@ -131,7 +131,7 @@ const versionRig = (first: string | null) => {
   writeFileSync(countFile, '');
   writeFileSync(
     file,
-    `#!/bin/sh\nif [ "$1" = "--version" ]; then\n  echo x >> "${countFile}"\n  [ -s "${versionFile}" ] || exit 3\n  cat "${versionFile}"\nelse\n  echo '[]'\nfi\n`
+    `#!/bin/sh\nif [ "$1" = "--version" ]; then\n  echo x >> "${countFile}"\n${opts.hang ? '  sleep 5\n' : ''}  [ -s "${versionFile}" ] || exit 3\n  cat "${versionFile}"\nelse\n  echo '[]'\nfi\n`
   );
   chmodSync(file, 0o755);
 
@@ -148,6 +148,9 @@ const versionRig = (first: string | null) => {
 
 describe('C77: createSources.daemon refreshes the OpenRig version', () => {
   const emptyDaemon = () => vi.stubGlobal('fetch', async () => Response.json([]));
+  /** C105: the version is read in the background, so wait until a push carries the expected value. */
+  const settlesTo = (sources: ReturnType<typeof createSources>, v: string | null) =>
+    vi.waitFor(async () => expect((await sources.daemon()).version).toBe(v), { timeout: 5000 });
 
   afterEach(() => {
     vi.useRealTimers();
@@ -160,7 +163,7 @@ describe('C77: createSources.daemon refreshes the OpenRig version', () => {
     const rig = versionRig('0.7.7');
     const sources = createSources({ rigBin: rig.file });
 
-    expect((await sources.daemon()).version).toBe('0.7.7');
+    await settlesTo(sources, '0.7.7');
 
     rig.set('0.7.8');
 
@@ -169,7 +172,9 @@ describe('C77: createSources.daemon refreshes the OpenRig version', () => {
 
     vi.setSystemTime(Date.now() + 61_000);
 
-    expect((await sources.daemon()).version).toBe('0.7.8');
+    // C105: the stale push still carries the old version at once; the refresh lands on a later push.
+    expect((await sources.daemon()).version).toBe('0.7.7');
+    await settlesTo(sources, '0.7.8');
     expect(rig.calls()).toBe(2);
   });
 
@@ -181,6 +186,7 @@ describe('C77: createSources.daemon refreshes the OpenRig version', () => {
     const sources = createSources({ rigBin: rig.file });
 
     expect((await sources.daemon()).version).toBeNull();
+    await vi.waitFor(() => expect(rig.calls()).toBe(1));
 
     rig.set('0.7.8');
 
@@ -189,7 +195,7 @@ describe('C77: createSources.daemon refreshes the OpenRig version', () => {
 
     vi.setSystemTime(Date.now() + 11_000);
 
-    expect((await sources.daemon()).version).toBe('0.7.8');
+    await settlesTo(sources, '0.7.8');
   });
 
   it('keeps the last good version when a refresh fails', async () => {
@@ -199,12 +205,25 @@ describe('C77: createSources.daemon refreshes the OpenRig version', () => {
     const rig = versionRig('0.7.7');
     const sources = createSources({ rigBin: rig.file });
 
-    expect((await sources.daemon()).version).toBe('0.7.7');
+    await settlesTo(sources, '0.7.7');
 
     rig.set(null);
     vi.setSystemTime(Date.now() + 61_000);
 
     expect((await sources.daemon()).version).toBe('0.7.7');
+    await vi.waitFor(() => expect(rig.calls()).toBe(2));
+    expect((await sources.daemon()).version).toBe('0.7.7');
+  });
+
+  it('C105: a push never waits on `rig --version`, even when it hangs', async () => {
+    emptyDaemon();
+
+    const rig = versionRig('0.7.7', { hang: true });
+    const sources = createSources({ rigBin: rig.file });
+    const started = Date.now();
+
+    expect((await sources.daemon()).version).toBeNull();
+    expect(Date.now() - started).toBeLessThan(2000);
   });
 });
 
