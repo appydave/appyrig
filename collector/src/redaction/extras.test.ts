@@ -14,6 +14,21 @@ describe('audit #13: cookies, more key prefixes, sshpass, hex keys', () => {
     ['curl -b', `curl -b 'appyrig_session=${SESSION}' http://hub/x`, SESSION],
     ['curl --cookie', `curl -s --cookie "sid=${SESSION}" http://hub/x`, SESSION],
     ['curl --cookie=', `curl --cookie=sid=${SESSION} http://hub/x`, SESSION],
+    ['curl -b "…", secret in the 2nd pair', `curl -b "a=1; sid=${SESSION}" http://hub/x`, SESSION],
+    ["curl -b '…', secret in the 2nd pair", `curl -b 'a=1; sid=${SESSION}' http://hub/x`, SESSION],
+    [
+      'curl --cookie "…", secret in the 2nd pair',
+      `curl --cookie "a=1; sid=${SESSION}" http://hub/x`,
+      SESSION,
+    ],
+    [
+      "curl --cookie '…', secret in the 2nd pair",
+      `curl --cookie 'a=1; sid=${SESSION}' http://hub/x`,
+      SESSION,
+    ],
+    ['JSON Cookie header', `{"Cookie": "sid=${SESSION}"}`, SESSION],
+    ['Python dict Cookie header', `headers = {'Cookie': 'sid=${SESSION}'}`, SESSION],
+    ['JSON Set-Cookie header', `{"Set-Cookie": "sid=${SESSION}; Path=/"}`, SESSION],
     [
       'appyrig_session in a cookie jar',
       `hub\tFALSE\t/\tFALSE\t0\tappyrig_session\t${SESSION}`,
@@ -41,6 +56,12 @@ describe('audit #13: cookies, more key prefixes, sshpass, hex keys', () => {
     );
     expect(redactString(`curl -b 'sid=${SESSION}' http://hub/x`)).toBe(
       `curl -b 'sid=${REDACTED}' http://hub/x`
+    );
+    expect(redactString(`curl -b "a=1; sid=${SESSION}" http://hub/x`)).toBe(
+      `curl -b "a=${REDACTED}; sid=${REDACTED}" http://hub/x`
+    );
+    expect(redactString(`headers = {'Cookie': 'sid=${SESSION}'}`)).toBe(
+      `headers = {'Cookie': 'sid=${REDACTED}'}`
     );
   });
 
@@ -72,6 +93,21 @@ describe('audit #13: cookies, more key prefixes, sshpass, hex keys', () => {
     ],
     ['sshpass -pGLUED', 'sshpass -pHunter2x ssh me@box', `sshpass -p${REDACTED} ssh me@box`],
     ['sshpass -v -p', 'sshpass -v -p Hunter2x scp a b:', `sshpass -v -p ${REDACTED} scp a b:`],
+    [
+      'sshpass -p, quoted with spaces',
+      `sshpass -p 'my secret pass' ssh me@box`,
+      `sshpass -p '${REDACTED}' ssh me@box`,
+    ],
+    [
+      'sshpass -p, double-quoted with spaces',
+      'sshpass -p "my secret pass" ssh me@box',
+      `sshpass -p "${REDACTED}" ssh me@box`,
+    ],
+    [
+      'sshpass -P prompt -p',
+      'sshpass -P prompt -p Pa55 ssh me@box',
+      `sshpass -P prompt -p ${REDACTED} ssh me@box`,
+    ],
   ])('%s: the password goes', (_name, text, expected) => {
     expect(redactString(text)).toBe(expected);
   });
@@ -105,6 +141,10 @@ describe('audit #13: cookies, more key prefixes, sshpass, hex keys', () => {
       'SG.load() and ya29 notes',
       'see glpat- tokens in the docs',
       'my_hf_model and xapp setup',
+      'npm i xapp-react-native-bridge',
+      'cd packages/xoxe-config-loader-utils',
+      'sshpass -f pwfile ssh -p 2222 me@box',
+      '{"Cookie": "cookies.txt"}',
     ];
 
     for (const text of calm) {
