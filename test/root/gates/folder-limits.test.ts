@@ -1,8 +1,8 @@
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { cpSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { tempDir } from '@root/test/root/support/tempDir.js';
 // @ts-expect-error plain .mjs gate with no type declarations
 import { compare, folderSizes, messageFor, oversize } from '@root/lint/folder-limits.mjs';
 
@@ -69,7 +69,7 @@ describe('baseline comparison', () => {
 
 describe('the gate on a real tree', () => {
   it('fails a repo where a tracked folder is pushed past its limit', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'folder-gate-'));
+    const dir = tempDir('folder-gate-');
     const run = (cmd: string, args: string[]) =>
       spawnSync(cmd, args, { cwd: dir, encoding: 'utf8' });
 

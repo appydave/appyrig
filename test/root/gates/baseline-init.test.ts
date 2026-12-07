@@ -1,8 +1,8 @@
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { tempDir } from '@root/test/root/support/tempDir.js';
 
 const REPO = join(import.meta.dirname, '../../..');
 const GATES = [
@@ -35,7 +35,7 @@ describe('--init on a baseline that already exists', () => {
 
 describe('--init with no baseline yet', () => {
   it('folder-limits creates it', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'folder-init-'));
+    const dir = tempDir('folder-init-');
     const run = (cmd: string, args: string[]) =>
       spawnSync(cmd, args, { cwd: dir, encoding: 'utf8' });
 
