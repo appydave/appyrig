@@ -1,6 +1,6 @@
 import { isOpen } from '@client/domain/fleet/views/core/queue.js';
 import { STALE_MS, ms } from '@client/domain/fleet/views/core/time.js';
-import { type FlowMark } from '@client/domain/fleet/views/flow/flow.js';
+import { type FlowMark } from '@client/domain/fleet/views/flow/types.js';
 
 /**
  * C101: what buildFlow would report at each of many replay times, from one pass over the marks

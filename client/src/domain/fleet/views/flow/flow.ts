@@ -4,6 +4,7 @@ import { MS_PER_MINUTE, STALE_MS, ms } from '@client/domain/fleet/views/core/tim
 import { OUTSIDE } from '@client/domain/fleet/views/flow/stages.js';
 import {
   type FlowEdge,
+  type FlowMark,
   type FlowOptions,
   type FlowRun,
   type FlowView,
@@ -60,13 +61,6 @@ export function buildFlow(query: FlowQuery): FlowView | null {
   }
 
   return flowViewOf(run, range);
-}
-
-/** A handoff as every replay time sees it: the box it lands in, and whether it was sent back. */
-export interface FlowMark {
-  q: QueueItem;
-  to: string;
-  back: boolean;
 }
 
 /**
