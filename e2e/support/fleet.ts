@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 /**
  * The scenarios the fake collector replays into the e2e hub (playwright.config.ts). roamy--blocked
@@ -55,4 +55,28 @@ export async function chooseRigInDrawer(page: Page, rigKey: string): Promise<voi
   if (!wasOpen) {
     await page.getByTestId('rig-drawer-tab').click();
   }
+}
+
+/** Dismisses the first-visit intro ("Got it") when it shows; does nothing when it does not. */
+export async function quietIntro(page: Page): Promise<void> {
+  const gotIt = page.getByRole('button', { name: /got it/i });
+
+  if (await gotIt.count()) {
+    await gotIt.first().click();
+  }
+}
+
+/**
+ * Opens Handoff Flow on a frozen snapshot for one rig (machine + rig key, chosen in the Rigs drawer),
+ * and waits for the diagram, the replay controls and the web fonts, so nothing moves while measuring.
+ */
+export async function openFlow(page: Page, frozenUrl: string, rigKey: string): Promise<void> {
+  await page.goto(frozenUrl);
+  await quietIntro(page);
+  await page.getByTestId('ar-group-work').click();
+  await page.getByTestId('ar-page-flow').click();
+  await chooseRigInDrawer(page, rigKey);
+  await expect(page.getByTestId('flow-stage').first()).toBeVisible();
+  await expect(page.getByTestId('flow-next')).toBeVisible();
+  await page.evaluate(() => document.fonts.ready.then(() => true));
 }

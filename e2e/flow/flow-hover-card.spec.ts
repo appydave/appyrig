@@ -1,26 +1,11 @@
-import { test, expect, type Page } from '@playwright/test';
-import { chooseRigInDrawer, watchErrors } from '@root/e2e/support/fleet';
+import { test, expect } from '@playwright/test';
+import { openFlow, watchErrors } from '@root/e2e/support/fleet';
 
 // C70: Handoff Flow's hover card never comes back over the agent panel after a click. A click on a
 // one-seat box opens the agent panel; the hand never holds still, and the card used to return on the
 // next pointer move and stay while the pointer rested on the box.
 
 const FROZEN = '/?frozen=busy-2026-10-18&v=2';
-
-async function openFlow(page: Page) {
-  await page.goto(FROZEN);
-
-  const gotIt = page.getByRole('button', { name: /got it/i });
-
-  if (await gotIt.count()) {
-    await gotIt.first().click();
-  }
-
-  await page.getByTestId('ar-group-work').click();
-  await page.getByTestId('ar-page-flow').click();
-  await chooseRigInDrawer(page, 'm2:appyrig-v15-loadout');
-  await expect(page.getByTestId('flow-stage').first()).toBeVisible();
-}
 
 test.describe('Handoff Flow hover card after a click (C70)', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
@@ -31,7 +16,7 @@ test.describe('Handoff Flow hover card after a click (C70)', () => {
     }) => {
       const errors = watchErrors(page);
 
-      await openFlow(page);
+      await openFlow(page, FROZEN, 'm2:appyrig-v15-loadout');
 
       const box = (await page
         .locator(`[data-testid="flow-stage"][data-stage="${stage}"]`)
