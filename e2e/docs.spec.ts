@@ -1,19 +1,11 @@
 import { test, expect } from '@playwright/test';
-import { watchErrors } from './support/fleet';
+import { quietIntro, watchErrors } from './support/fleet';
 
 // The documents drawer and the Agent page's list + reader, at 1440x900 on the frozen busy snapshot.
 
 const FROZEN = '/?frozen=busy-2026-10-18';
 
 test.use({ viewport: { width: 1440, height: 900 } });
-
-async function quietIntro(page: import('@playwright/test').Page) {
-  const gotIt = page.getByRole('button', { name: /got it/i });
-
-  if (await gotIt.count()) {
-    await gotIt.first().click();
-  }
-}
 
 test.describe('v2 documents (frozen busy snapshot)', () => {
   test('the Agent page shows a short list and a big reader in view, with no tiles', async ({
