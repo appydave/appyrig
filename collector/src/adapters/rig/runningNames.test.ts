@@ -1,6 +1,6 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildSnapshot, enrichRigs } from '@collector/builder.js';
 import { fixtureSources, recordedDaemon } from '@collector/adapters/fixtureSources.js';
@@ -218,7 +218,7 @@ describe('the launch file reader (readSpecFile)', () => {
     });
   });
 
-  it('gives null for a missing file, a folder, a relative path, a non-spec and an oversize file', async () => {
+  it('gives null for a missing file, a folder, a non-spec and an oversize file', async () => {
     const d = tmp();
 
     write(join(d, 'junk.yaml'), 'just: a map\n');
@@ -226,9 +226,31 @@ describe('the launch file reader (readSpecFile)', () => {
 
     expect(await readSpecFile(join(d, 'gone.yaml'))).toBeNull();
     expect(await readSpecFile(d)).toBeNull();
-    expect(await readSpecFile('rig.yaml')).toBeNull();
     expect(await readSpecFile(join(d, 'junk.yaml'))).toBeNull();
     expect(await readSpecFile(join(d, 'big.yaml'))).toBeNull();
+  });
+
+  it('refuses a relative path even when it names a real spec from the working directory', async () => {
+    const file = join(tmp(), 'rig.yaml');
+
+    write(file, SPEC);
+
+    const rel = relative(process.cwd(), file);
+
+    expect(rel.startsWith('/')).toBe(false);
+    expect(await readSpecFile(rel)).toBeNull();
+  });
+
+  it('refuses a symlink, even one pointing at a valid spec', async () => {
+    const d = tmp();
+    const file = join(d, 'real', 'rig.yaml');
+    const link = join(d, 'link.yaml');
+
+    write(file, SPEC);
+    symlinkSync(file, link);
+
+    expect(await readSpecFile(file)).not.toBeNull();
+    expect(await readSpecFile(link)).toBeNull();
   });
 });
 
