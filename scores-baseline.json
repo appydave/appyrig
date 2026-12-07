@@ -194,7 +194,6 @@
     "collector/src/builder.ts::enrichRigs>callback": 42,
     "collector/src/builder.ts::mergeViewer": 48,
     "collector/src/config.ts::loadSettings": 60,
-    "collector/src/main.ts::main": 113,
     "collector/src/pusher.ts::startPusher": 124,
     "collector/src/redact.ts::redactWrapped": 91,
     "scripts/customize.ts::main": 199,
