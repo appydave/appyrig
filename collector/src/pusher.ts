@@ -148,9 +148,9 @@ export function startPusher(opts: PusherOptions): Pusher {
     optional.push(handoff);
   }
 
-  // v1.4 · S7: rig files (chunked, so no message nears socket.io's 1 MB limit) and the database
-  // shape. Same rules as queue bodies: marked sent only when the hub accepts, retried otherwise,
-  // and an older hub (no listener, no ack) is warned about at most every 10 minutes.
+  // The side channels (pusher/channelTable.ts): marked sent once the hub answers; no ack is retried
+  // and warned about at most every 10 minutes. A payload over the size guard is NOT marked sent: its
+  // reader offers it again when its content changes or after a reconnect (audit #9).
   const sendAcked = (event: string, payload: unknown) =>
     emitAcked(socket.timeout(ackTimeout * 2), event, payload);
   const timers = new Set<NodeJS.Timeout>();

@@ -9,8 +9,17 @@ const FIRST_TICK_MAX_MS = 4_000;
 interface Pending {
   payloads: object[];
   markSent(): void;
-  markSkipped?(payload: object): void;
+  /**
+   * The size guard refused payloads[index]: the reader must not record it as sent (audit #9).
+   * Called before markSent. A read without it gets no markSent at all for a batch with a refusal.
+   */
+  markSkipped?(index: number): void;
+  /** payloads[index]'s group; one group goes all or none (a rig's file chunks: a later one never lands alone). */
+  groupOf?(index: number): string | undefined;
 }
+
+/** How a batch went: the hub answered every payload sent, some were refused for size, or no ack came. */
+type Outcome = 'answered' | 'skipped' | 'no-ack';
 
 /** The pusher's live state and logging, passed in as getters and functions so no copy goes stale. */
 export interface ChannelDeps {
@@ -90,10 +99,21 @@ async function takeAndSend(spec: ChannelSpec, deps: ChannelDeps): Promise<void> 
 
   const pending = await spec.take(deps.hubCaps);
 
-  if (pending && (await sendEach(pending, spec, deps))) {
+  if (!pending) {
+    return;
+  }
+
+  if (marksSent(await sendEach(pending, spec, deps), pending)) {
     pending.markSent();
   }
 }
+
+/**
+ * A refused payload is never recorded as sent: markSkipped kept it out of this markSent. A read that
+ * cannot say which payload it was is not marked at all, and offers the batch again (audit #9).
+ */
+const marksSent = (outcome: Outcome, pending: Pending): boolean =>
+  outcome === 'answered' || (outcome === 'skipped' && pending.markSkipped !== undefined);
 
 /** After the caps wait: still running, still connected, and the hub has the cap this channel needs. */
 function stillWanted(spec: ChannelSpec, deps: ChannelDeps): boolean {
@@ -105,24 +125,40 @@ function stillWanted(spec: ChannelSpec, deps: ChannelDeps): boolean {
 }
 
 /**
- * Step 2: one payload at a time, skipping any over the size guard. False only when the hub did not
- * answer. A refusal is the hub's answer about this content, so sending it again gets the same one:
+ * Step 2: one payload at a time, skipping any over the size guard (and the rest of its group).
+ * A skipped payload never left this machine, so it is handed to markSkipped, never marked sent.
+ * A refusal by the hub is its answer about this content, so sending it again gets the same one:
  * it is logged and the batch goes on. It goes out again when the content changes or on a reconnect.
  */
-async function sendEach(pending: Pending, spec: ChannelSpec, deps: ChannelDeps): Promise<boolean> {
-  for (const p of pending.payloads) {
-    if (isOversize(p, deps.maxPayloadBytes)) {
-      pending.markSkipped?.(p);
-      deps.warnSometimes(`${spec.key}:size`, oversizeLine(spec.key, deps.maxPayloadBytes));
+async function sendEach(pending: Pending, spec: ChannelSpec, deps: ChannelDeps): Promise<Outcome> {
+  const refused = refusedOf(pending, spec, deps);
+
+  for (const [i, p] of pending.payloads.entries()) {
+    if (refused.has(i)) {
+      pending.markSkipped?.(i);
       continue;
     }
 
     if (!(await sendOne(p, spec, deps))) {
-      return false;
+      return 'no-ack';
     }
   }
 
-  return true;
+  return refused.size > 0 ? 'skipped' : 'answered';
+}
+
+/** The indexes of every payload over the size guard (logged), and of every other payload of its group. */
+function refusedOf(pending: Pending, spec: ChannelSpec, deps: ChannelDeps): Set<number> {
+  const all = pending.payloads.map((_, i) => i);
+  const over = all.filter((i) => isOversize(pending.payloads[i] ?? {}, deps.maxPayloadBytes));
+  const group = (i: number): string | undefined => pending.groupOf?.(i);
+  const groups = new Set<string | undefined>(over.map(group).filter((g) => g !== undefined));
+
+  if (over.length > 0) {
+    deps.warnSometimes(`${spec.key}:size`, oversizeLine(spec.key, deps.maxPayloadBytes));
+  }
+
+  return new Set(all.filter((i) => over.includes(i) || groups.has(group(i))));
 }
 
 /** False when no ack came. */

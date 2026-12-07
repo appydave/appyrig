@@ -7,6 +7,7 @@ import { DB_COLUMNS_MAX, DB_TABLES_MAX, type DbTable, type SchemaPush } from '@a
 import type { Run } from './health.js';
 import { errorMessage } from './narrow/errors.js';
 import { ColumnRow, ForeignKeyRow, ObjectRow, parseRows } from './narrow/dbRows.js';
+import { SentMarks } from '@collector/adapters/narrow/sentMarks.js';
 
 /**
  * v1.4 · S7: the shape of the OpenRig database on this machine. READ-ONLY, three ways over:
@@ -125,6 +126,8 @@ export async function sampleSchema(
 export interface PendingSchema {
   push: SchemaPush;
   markSent(): void;
+  /** Audit #9: the size guard refused this push; it is not recorded as sent. Called before markSent. */
+  markSkipped?(push: SchemaPush): void;
 }
 
 /**
@@ -132,7 +135,7 @@ export interface PendingSchema {
  * the timestamp changed since the hub last accepted one. Never on the snapshot path.
  */
 export class SchemaReader {
-  private sentKey: string | null = null;
+  private readonly sent = new SentMarks<'schema'>();
   private lastSample = 0;
 
   constructor(
@@ -147,7 +150,7 @@ export class SchemaReader {
   ) {}
 
   reset(): void {
-    this.sentKey = null;
+    this.sent.clear();
     this.lastSample = 0;
   }
 
@@ -163,10 +166,10 @@ export class SchemaReader {
     const push = await sampleSchema(this.machineId, this.run, this.opts);
     const key = JSON.stringify({ ...push, collectedAt: null });
 
-    if (key === this.sentKey) {
+    if (this.sent.settled('schema', key)) {
       return null;
     }
 
-    return { push, markSent: () => (this.sentKey = key) };
+    return { push, ...this.sent.batchOne('schema', key) };
   }
 }

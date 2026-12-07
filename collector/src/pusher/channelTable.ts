@@ -42,8 +42,29 @@ export interface ChannelOptions {
 }
 
 const EVERY_10S = 10_000;
+
 const EVERY_15S = 15_000;
 const EVERY_30S = 30_000;
+
+/**
+ * A reader's markSkipped, told by the channel which payload of its list was refused (by index).
+ * Undefined stays undefined: the channel then marks nothing sent for a batch with a refusal.
+ */
+function skipVia<T>(
+  list: readonly T[],
+  mark: ((push: T) => void) | undefined
+): ((i: number) => void) | undefined {
+  return (
+    mark &&
+    ((i) => {
+      const push = list[i];
+
+      if (push !== undefined) {
+        mark(push);
+      }
+    })
+  );
+}
 
 /** One row per channel: how to switch it on from the options, and what it is called to the hub. */
 interface ChannelRow extends Omit<ChannelSpec, 'every' | 'take'> {
@@ -64,7 +85,16 @@ const CHANNELS: ChannelRow[] = [
       (async (caps) => {
         const p = await rigFiles(caps());
 
-        return p && { payloads: p.pushes, markSent: p.markSent };
+        // A rig's chunks go all or none: chunk 0 replaces the hub's files and later ones merge onto
+        // it, so a later chunk sent after a refused chunk 0 would land on the old files (audit #9).
+        return (
+          p && {
+            payloads: p.pushes,
+            markSent: p.markSent,
+            markSkipped: skipVia(p.pushes, p.markSkipped),
+            groupOf: (i) => p.pushes[i]?.rig,
+          }
+        );
       }),
   },
   {
@@ -81,7 +111,11 @@ const CHANNELS: ChannelRow[] = [
         const p = await loadouts(full);
 
         return (
-          p && { payloads: full ? p.loadouts : p.loadouts.map(stripSeatSpec), markSent: p.markSent }
+          p && {
+            payloads: full ? p.loadouts : p.loadouts.map(stripSeatSpec),
+            markSent: p.markSent,
+            markSkipped: skipVia(p.loadouts, p.markSkipped),
+          }
         );
       }),
   },
@@ -95,7 +129,13 @@ const CHANNELS: ChannelRow[] = [
       (async () => {
         const p = await dbRows();
 
-        return p && { payloads: p.pushes, markSent: p.markSent };
+        return (
+          p && {
+            payloads: p.pushes,
+            markSent: p.markSent,
+            markSkipped: skipVia(p.pushes, p.markSkipped),
+          }
+        );
       }),
   },
   {
@@ -113,7 +153,7 @@ const CHANNELS: ChannelRow[] = [
           p && {
             payloads: p.pushes,
             markSent: p.markSent,
-            markSkipped: p.markSkipped,
+            markSkipped: skipVia(p.pushes, p.markSkipped),
           }
         );
       }),
@@ -129,7 +169,13 @@ const CHANNELS: ChannelRow[] = [
       (async () => {
         const p = await missionFiles();
 
-        return p && { payloads: p.pushes, markSent: p.markSent };
+        return (
+          p && {
+            payloads: p.pushes,
+            markSent: p.markSent,
+            markSkipped: skipVia(p.pushes, p.markSkipped),
+          }
+        );
       }),
   },
   {
@@ -143,7 +189,13 @@ const CHANNELS: ChannelRow[] = [
       (async () => {
         const p = await rigSpecs();
 
-        return p && { payloads: [p.push], markSent: p.markSent };
+        return (
+          p && {
+            payloads: [p.push],
+            markSent: p.markSent,
+            markSkipped: skipVia([p.push], p.markSkipped),
+          }
+        );
       }),
   },
   {
@@ -158,7 +210,13 @@ const CHANNELS: ChannelRow[] = [
       (async () => {
         const p = await rigCommands();
 
-        return p && { payloads: [p.push], markSent: p.markSent };
+        return (
+          p && {
+            payloads: [p.push],
+            markSent: p.markSent,
+            markSkipped: skipVia([p.push], p.markSkipped),
+          }
+        );
       }),
   },
   {
@@ -171,7 +229,13 @@ const CHANNELS: ChannelRow[] = [
       (async () => {
         const p = await schema();
 
-        return p && { payloads: [p.push], markSent: p.markSent };
+        return (
+          p && {
+            payloads: [p.push],
+            markSent: p.markSent,
+            markSkipped: skipVia([p.push], p.markSkipped),
+          }
+        );
       }),
   },
 ];

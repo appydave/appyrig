@@ -171,7 +171,7 @@
     "client/src/shell/StripShell.tsx::StripShell": 55,
     "client/vite.config.ts::callback": 81,
     "collector/src/adapters/daemon.ts::nodeToSeat": 52,
-    "collector/src/adapters/dbrows.ts::next": 66,
+    "collector/src/adapters/dbrows.ts::next": 62,
     "collector/src/adapters/dbrows.ts::readAllTableRows": 67,
     "collector/src/adapters/health.ts::parsePs": 48,
     "collector/src/adapters/health.ts::sampleHealth": 78,

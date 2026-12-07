@@ -383,21 +383,26 @@ describe('Feature: what a channel does when things go wrong', () => {
   const small = { ...RF, rig: 'small' };
   const huge = { ...RF, rig: 'x'.repeat(CHANNEL_PAYLOAD_MAX) };
 
-  it('Scenario: a payload over the size guard is skipped and logged, and the ones after it are still sent', async () => {
+  it('Scenario: a payload over the size guard is skipped, logged and handed back unsent; the ones after it are still sent', async () => {
     const p: Probe = { takes: 0, marks: 0 };
+    const skipped: object[] = [];
 
     hub = await startHub(ALL_CAPS);
     run(
       hub,
       {
         rigFilesIntervalMs: 30,
-        rigFiles: async () => (fresh(p) ? { pushes: [huge, small], ...mark(p) } : null),
+        rigFiles: async () =>
+          fresh(p)
+            ? { pushes: [huge, small], ...mark(p), markSkipped: (x: object) => skipped.push(x) }
+            : null,
       },
       lines
     );
     await vi.waitFor(() => expect(p.marks).toBe(1), { timeout: 8000, interval: 20 });
 
     expect(sentOn(hub, CHANNELS[0]!)).toEqual([small]);
+    expect(skipped).toEqual([huge]); // audit #9: the reader keeps it out of its sent record
     expect(has(lines, 'rig files: a payload over 800 KB was not sent')).toBe(true);
   });
 

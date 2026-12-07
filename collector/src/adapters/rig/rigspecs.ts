@@ -19,6 +19,7 @@ import {
 import { redactDeep, redactString } from '@collector/redact.js';
 import type { SpecInfo } from './specs.js';
 import { podOf, rigSpecOf } from './specView.js';
+import { SentMarks } from '@collector/adapters/narrow/sentMarks.js';
 
 /**
  * N10: every rig spec found in the configured spec folders, launched or not, as the Rig specs page
@@ -191,6 +192,8 @@ export async function specEntryOf(name: string, spec: SpecInfo): Promise<RigSpec
 export interface PendingRigSpecs {
   push: RigSpecsPush;
   markSent(): void;
+  /** Audit #9: the size guard refused this push; it is not recorded as sent. Called before markSent. */
+  markSkipped?(push: RigSpecsPush): void;
 }
 
 /**
@@ -198,7 +201,7 @@ export interface PendingRigSpecs {
  * is the spec index's (cached), so a call is a few small file reads.
  */
 export class RigSpecsReader {
-  private sent: string | null = null;
+  private readonly sent = new SentMarks<'rig-specs'>();
 
   constructor(
     private readonly machineId: string,
@@ -206,7 +209,7 @@ export class RigSpecsReader {
   ) {}
 
   reset(): void {
-    this.sent = null;
+    this.sent.clear();
   }
 
   async next(specs: Map<string, SpecInfo>): Promise<PendingRigSpecs | null> {
@@ -218,15 +221,13 @@ export class RigSpecsReader {
 
     const sig = JSON.stringify(entries);
 
-    if (sig === this.sent) {
+    if (this.sent.settled('rig-specs', sig)) {
       return null;
     }
 
     return {
       push: { machineId: this.machineId, collectedAt: this.now().toISOString(), specs: entries },
-      markSent: () => {
-        this.sent = sig;
-      },
+      ...this.sent.batchOne('rig-specs', sig),
     };
   }
 }
