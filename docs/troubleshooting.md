@@ -18,7 +18,7 @@ Error: listen EADDRINUSE: address already in use 127.0.0.1:7191
 lsof -nP -iTCP:7191 -sTCP:LISTEN   # the hub's port (PORT in .env); use your lane's port for a dev server
 ```
 
-If it is the hub or a collector, stop and start it by its launchd label, never by port. Use `bootout` then `bootstrap`:
+If it is the hub or a collector, **leave it alone unless restarting it is your job**: on the M2, :7191 is the live hub that every Mac reports to, and restarts happen only in a deploy with the owner's go. If you are not doing a deploy, stop and tell the orchestrator. When restarting it is your job, stop and start it by its launchd label, never by port. Use `bootout` then `bootstrap`:
 
 ```bash
 launchctl bootout gui/$(id -u)/com.appydave.appyrig.hub                                 # stop (KeepAlive would restart a plain kill)

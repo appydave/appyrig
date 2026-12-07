@@ -74,7 +74,7 @@ fi
 # lane's dev server. Say who holds it and stop; the owner stops it by its own name.
 
 port_busy_help() {
-  echo "  Stop it where it was started: overmind stop, Ctrl+C in its terminal, or by its launchd label"
+  echo "  Stop it where it was started: overmind stop, Ctrl+C in its terminal, or (only if it is yours to restart) by its launchd label; :7191 on the M2 is the live hub: leave it"
   echo "  (see docs/troubleshooting.md, EADDRINUSE). This script never kills by port."
 }
 

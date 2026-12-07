@@ -93,7 +93,7 @@ function maxDelayMs(retry: BindRetry): number {
   const max = retry.maxDelayMs ?? MAX_DELAY_MS;
 
   if (!(max > 0)) {
-    // A cap of 0 makes every delay 0, so the budget never shrinks and the loop below never ends
+    // A cap of 0 makes every delay 0, so the budget never shrinks and the loop below grows an unbounded array until it crashes
     // (C109). Refused, not clamped: like a bad budget, it is a caller bug, not a value to guess.
     throw new RangeError(`bind retry maxDelayMs must be > 0, got ${retry.maxDelayMs}`);
   }

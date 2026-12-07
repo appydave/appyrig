@@ -45,7 +45,7 @@ baselines (`*-baseline.json`, `*-suppressions.json`) may shrink, never grow.
 
 ## Add a channel (a new kind of data, collector → hub)
 
-Today one channel touches about six places (audit 7 Dec, finding 2):
+Today one channel touches about seven places (audit 7 Dec, finding 2):
 
 1. Schema and types in `shared/src/<kind>.ts`, exported from `shared/src/index.ts`.
 2. The event in `CollectorClientToServerEvents` (`shared/src/events.ts`) and a cap in `HUB_CAPS` (`shared/src/snapshot.ts`).

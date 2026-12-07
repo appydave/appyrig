@@ -105,7 +105,7 @@ describe('listenOnHosts with retry — backoff and budget', () => {
   );
 
   it.each([0, -1, NaN])(
-    'refuses a delay cap of %s instead of looping for ever (C109)',
+    'refuses a delay cap of %s instead of growing an unbounded array (C109)',
     async (maxDelayMs) => {
       const http = createServer();
       const sleep = vi.fn(noSleep);
