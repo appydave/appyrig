@@ -2,14 +2,14 @@ import path from 'node:path';
 import { defineConfig } from 'vitest/config';
 
 // Collector coverage floor, as the most uncovered lines/statements/functions/branches allowed. It starts at
-// today's measured count (2026-11-08, 87% executed; main.ts and sources.ts are almost untested) and may only
+// today's measured count (2026-11-08, 87% executed; lowered 2026-12-07 when the wiring got tested, audit #5) and may only
 // go DOWN: when you add tests, lower these numbers to the new count in the same PR. Raising one needs the
 // judge's say. New code arrives with its own tests, or the uncovered count grows and `npm run test:coverage`
 // fails with "Uncovered lines (N) exceed global threshold (M)".
-const UNCOVERED_LINES = 185;
-const UNCOVERED_STATEMENTS = 204;
-const UNCOVERED_FUNCTIONS = 51;
-const UNCOVERED_BRANCHES = 238;
+const UNCOVERED_LINES = 138;
+const UNCOVERED_STATEMENTS = 154;
+const UNCOVERED_FUNCTIONS = 35;
+const UNCOVERED_BRANCHES = 221;
 
 export default defineConfig({
   resolve: { alias: { '@collector': path.resolve(__dirname, 'src') } },
