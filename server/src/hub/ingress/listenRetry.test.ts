@@ -103,6 +103,24 @@ describe('listenOnHosts with retry — backoff and budget', () => {
       expect(http.listening).toBe(false);
     }
   );
+
+  it.each([0, -1, NaN])(
+    'refuses a delay cap of %s instead of looping for ever (C109)',
+    async (maxDelayMs) => {
+      const http = createServer();
+      const sleep = vi.fn(noSleep);
+
+      await expect(
+        listenOnHosts(
+          http,
+          { port: 0, hosts: ['127.0.0.1'] },
+          { totalMs: 1_000, maxDelayMs, sleep }
+        )
+      ).rejects.toThrow(/maxDelayMs must be > 0/); // old code: 0-ms delays never spend the budget
+      expect(sleep).not.toHaveBeenCalled();
+      expect(http.listening).toBe(false);
+    }
+  );
 });
 
 describe('listenOnHosts with retry — failed tries leave no listeners behind (C103)', () => {

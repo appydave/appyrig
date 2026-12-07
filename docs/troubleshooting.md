@@ -9,7 +9,7 @@ Common problems and how to fix them.
 **Symptom**: Server crashes on startup with:
 
 ```
-Error: listen EADDRINUSE: address already in use :::7191
+Error: listen EADDRINUSE: address already in use 127.0.0.1:7191
 ```
 
 **Cause A — something already holds the port**: the hub's own launchd job, or another lane's dev server (several share one machine). Find out who it is first; look, don't kill:
@@ -18,71 +18,36 @@ Error: listen EADDRINUSE: address already in use :::7191
 lsof -nP -iTCP:7191 -sTCP:LISTEN   # the hub's port (PORT in .env); use your lane's port for a dev server
 ```
 
-If it is the hub or a collector, stop or restart it by its launchd label, never by port:
+If it is the hub or a collector, stop and start it by its launchd label, never by port. Use `bootout` then `bootstrap`:
 
 ```bash
-launchctl kickstart -k gui/$(id -u)/com.appydave.appyrig.hub        # restart the hub
-launchctl kickstart -k gui/$(id -u)/com.appydave.appyrig.collector  # restart the collector
-launchctl bootout gui/$(id -u)/com.appydave.appyrig.hub             # stop the hub (KeepAlive would restart a plain kill)
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.appydave.appyrig.hub.plist  # start it again
+launchctl bootout gui/$(id -u)/com.appydave.appyrig.hub                                 # stop (KeepAlive would restart a plain kill)
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.appydave.appyrig.hub.plist  # start again
 ```
+
+The same two lines with `com.appydave.appyrig.collector` restart the collector. `bootout` stops the job the documented way: SIGTERM, then SIGKILL only if it has not exited after its `ExitTimeOut` (`man launchd.plist`), so the hub's SIGTERM handler gets to shut down cleanly. If `bootstrap` says `Bootstrap failed: 5: Input/output error`, the old job is usually still being torn down: wait a few seconds and run it again.
+
+Avoid `launchctl kickstart -k`: `man launchctl` only says it will "kill the running instance" and names no signal, and the hub's last exit has shown as -9 (SIGKILL) after deploys that used it (inferred, not proved), so it may give the hub no chance to shut down.
 
 If it is a dev server you started, stop it where you started it (`overmind stop`, or Ctrl+C in its terminal).
 
 **Never `kill -9` by port** (`lsof -ti :PORT | xargs kill -9`). It kills whatever holds the port, which on a shared machine may be the live hub or another lane's server, and `-9` gives it no chance to shut down cleanly. It is the suspected cause of the hub's SIGKILL on 5 Dec 2026.
 
-**Cause B — nodemon restart race**: nodemon restarted the server (because a file changed) before the old process fully released the port. This usually means a runtime-written file landed inside `server/src/`, triggering nodemon.
-
-Fix: make sure no server writes happen inside `server/src/`. All runtime data (JSON records, SQLite files, uploads) must go to `<monorepo-root>/data/`. See [Data Directory](#data-directory-files-written-at-runtime-end-up-inside-src).
-
----
-
-## Data directory: files written at runtime end up inside `src/`
-
-**Symptom**: Every time the server writes a data file, nodemon restarts. You see repeated `[nodemon] restarting due to changes...` in the server log, often followed by EADDRINUSE.
-
-**Cause**: nodemon watches `server/src/**/*.ts`. If data files are written anywhere under `server/src/` (e.g. `server/src/data/records/`), nodemon treats them as source file changes.
-
-**Fix**: Data must live at the monorepo root, not inside any package's `src/`:
-
-```
-<app-root>/
-├── data/                   ← runtime data goes here
-│   └── companies/
-│       └── acme-corp-x9q2m.json
-├── server/
-│   └── src/               ← source code only, nodemon watches this
-└── client/
-```
-
-**Path construction in `server/src/data/fileStore.ts`**:
-
-```ts
-import path from 'path';
-
-// process.cwd() = server/ when nodemon runs, so '../data' = monorepo root /data
-const DATA_ROOT = process.env.DATA_DIR ?? path.resolve(process.cwd(), '..', 'data');
-```
-
-Override with `DATA_DIR` env var if your deployment has a different layout.
+**Cause B — nodemon restart loop**: a runtime file written under `server/src/` makes nodemon restart the server mid-run. Runtime data belongs in `<repo root>/data/` (or `DATA_DIR`), never under `src/`.
 
 ---
 
 ## Socket.io connection refused (client can't connect)
 
-**Symptom**: Browser console shows `net::ERR_CONNECTION_REFUSED` for socket.io requests. The `SERVER` indicator in the UI shows disconnected.
+**Symptom**: Browser console shows `net::ERR_CONNECTION_REFUSED` for socket.io requests.
 
-**Cause A — server not running**: Check `lsof -i :5501 | grep LISTEN`. If nothing, the server isn't up.
-
-**Cause B — wrong port in env**: Vite proxies `/socket.io` to `VITE_API_URL`. Make sure `client/.env` has the correct server port.
-
-**Cause C — multiple socket connections**: If a React component creates a `socket.io-client` connection directly instead of using the `entitySocket` singleton, you'll get duplicate connections and missed events. Always import from `client/src/sockets/entitySocket.ts`, never call `io()` inside a component or hook.
+**Cause — hub not running**: check `lsof -nP -iTCP:7191 -sTCP:LISTEN` (or your lane's `PORT`). If nothing is listening, the hub is down; see its log below.
 
 ---
 
 ## TypeScript errors after adding a new shared type
 
-**Symptom**: `tsc` errors saying the new type can't be found, even though you added it to `shared/src/types.ts`.
+**Symptom**: `tsc` errors saying the new type can't be found, even though you added it to a file in `shared/src/`.
 
 **Fix**: Rebuild shared before server/client:
 
@@ -110,7 +75,7 @@ The full build always rebuilds shared first. In dev (`npm run dev`), shared is c
 tsc && tsc-alias
 ```
 
-Check `server/package.json` — the `build` script should include both steps. `tsc-alias` rewrites the compiled JS to replace path aliases with relative paths.
+The `build` scripts of `server/` and `collector/` run both steps. `tsc-alias` rewrites the compiled JS to replace path aliases with relative paths.
 
 ---
 

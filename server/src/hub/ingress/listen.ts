@@ -34,6 +34,7 @@ export interface BindRetry {
   /** Most time spent waiting between attempts, per address, before giving up. Finite, ≥ 0. */
   totalMs: number;
   firstDelayMs?: number;
+  /** Longest single wait. Must be > 0. */
   maxDelayMs?: number;
   /** Called once per failed attempt that will be retried. */
   onRetry?: (info: RetryInfo) => void;
@@ -79,10 +80,6 @@ export function parseHosts(value: string): string[] {
   return [...new Set(hosts)];
 }
 
-/**
- * The delays between attempts: first, doubling, capped at max, and the last one cut so the sum
- * is exactly the budget. The budget counts time slept, not wall clock, so tests need no clock.
- */
 function budgetMs(retry: BindRetry): number {
   if (!Number.isFinite(retry.totalMs) || retry.totalMs < 0) {
     // Infinity would build an endless delay list (C103); NaN or negative is a caller bug.
@@ -92,8 +89,24 @@ function budgetMs(retry: BindRetry): number {
   return retry.totalMs;
 }
 
-function backoffDelays(retry: BindRetry): number[] {
+function maxDelayMs(retry: BindRetry): number {
   const max = retry.maxDelayMs ?? MAX_DELAY_MS;
+
+  if (!(max > 0)) {
+    // A cap of 0 makes every delay 0, so the budget never shrinks and the loop below never ends
+    // (C109). Refused, not clamped: like a bad budget, it is a caller bug, not a value to guess.
+    throw new RangeError(`bind retry maxDelayMs must be > 0, got ${retry.maxDelayMs}`);
+  }
+
+  return max;
+}
+
+/**
+ * The delays between attempts: first, doubling, capped at max, and the last one cut so the sum
+ * is exactly the budget. The budget counts time slept, not wall clock, so tests need no clock.
+ */
+function backoffDelays(retry: BindRetry): number[] {
+  const max = maxDelayMs(retry);
   const delays: number[] = [];
   let next = retry.firstDelayMs ?? FIRST_DELAY_MS;
   let left = budgetMs(retry);
