@@ -89,7 +89,7 @@ if (!env.isTest) {
       `Cannot start the hub on ${env.HUB_BIND_HOSTS} port ${env.PORT}` +
         (err.code === 'EADDRINUSE' ? ' (port in use — check .env PORT)' : '') +
         (err.code === 'EADDRNOTAVAIL'
-          ? ` (address still not on this machine after ${BIND_WAIT_MS / 1000}s — check HUB_BIND_HOSTS / Tailscale)`
+          ? ` (address still not on this machine after a ${BIND_WAIT_MS / 1000}s wait for that address; each address gets its own wait — check HUB_BIND_HOSTS / Tailscale)`
           : '')
     );
     process.exit(1);
