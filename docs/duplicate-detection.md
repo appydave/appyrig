@@ -56,23 +56,27 @@ Notes that decided settings:
 ## Semantic model and CI
 
 The four fast profiles run in the blocking `Duplicate detection` job in `ci.yml` (seconds, every push and PR).
-The semantic profile has its own workflow, `duplicates-semantic.yml`, which runs on the **M2 self-hosted runner**
-(`runs-on: [self-hosted, m2, semantic]`, runner `mac-mini-m2`) on every push to main, weekly
-(Monday 03:00 Bangkok, cron `0 20 * * 0`) and on demand (`workflow_dispatch`). It does **not** run on pull requests
-(since 7 Dec 2026, audit finding 1): same-repo PR branches no longer run `npm ci` and package scripts on the M2 before
-merge. It costs no GitHub Actions minutes (a hard budget: free plan, 2,000 a month shared across the org).
-The repo is public, and a self-hosted runner must never run a fork's code. Dropping the trigger does **not** close
-that on its own: a fork's pull request can re-add `pull_request:` to this file, or add its own workflow that targets
-the runner. GitHub's fork approval setting (`all_external_contributors`: every outside contributor's run needs
-approval) remains the boundary: **never approve a fork's workflow run that touches `.github/workflows` or anything
-that reaches the self-hosted runner.** The job is `continue-on-error` with a 60-minute timeout and is not a required
-check. Because it no longer runs on pull requests, a new semantic clone is first seen on the push run after merge (or
-the weekly run), not on the PR; fix it in a follow-up. "Clean" for the two weeks that must pass first means the
-semantic _step_ exits 0 on main; then one judged PR decides whether and how it becomes blocking (it would have to run
-on pull requests again, which reopens the fork question above). Runs queue one at a time (`concurrency`) because they share one cache.
+The semantic profile has its own workflow, `duplicates-semantic.yml`, which runs on **GitHub-hosted runners**
+(`ubuntu-latest`; moved off the M2 self-hosted runner on 7 Dec 2026, David's call) on every pull request, every push
+to main, weekly (Monday 03:00 Bangkok, cron `0 20 * * 0`) and on demand (`workflow_dispatch`). The repo is public, so
+the minutes are free. A hosted runner is a throwaway VM: a fork's pull request runs there with a read-only token and no
+secrets, and nothing reaches a Mac, so pull requests are safe to run. The job is `continue-on-error` with a 90-minute
+timeout and is not a required check: a red semantic step shows on the pull request but does not block the merge.
+"Clean" for the two weeks that must pass first means the semantic _step_ exits 0 on main. A pull-request run tests the merge with main, so it can go red from a clone another merged gate added. One
+run per branch (`concurrency`); a newer push to the same pull request cancels the older run.
 
-The cache lives on the M2 at `JSCPD_CACHE_DIR=/Users/davidcruwys/.cache/jscpd-appyrig` (model and embeddings), so
-there is no `actions/cache` step and no eviction. Clear it by deleting that directory on the M2.
+A cold run (548 MB model download plus every embedding) took more than 42 minutes on `ubuntu-latest`, so the model and
+embeddings live in the Actions cache at `JSCPD_CACHE_DIR=.quality-results/jscpd-cache`, keyed on the jscpd version and
+the source with a fallback to the newest cache for the model, so most embeddings are reused. Only runs on main save it,
+and they save even when the scan is red, cancelled or timed out, so a failing run still warms it; pull-request runs
+restore main's cache and never write their own (no churn against the 10 GB limit). Until the first run on main
+finishes, every run is cold. GitHub evicts caches unused for 7 days or past 10 GB per repo; a miss only means one slow
+run. Clear it from the repo's Actions → Caches page.
+
+**The M2 runner is still registered on this public repo** (`mac-mini-m2`, labels `self-hosted, m2, semantic`) until it
+is removed. Until then, a fork's pull request could add a workflow that targets it, and GitHub's fork approval setting
+(`all_external_contributors`) is the boundary: **never approve a fork's workflow run that touches `.github/workflows`.**
+Delete this paragraph when the runner is deregistered.
 
 The profile downloads a checksum-verified CodeRankEmbed model on first use (about 548 MB, CPU only, no hosted
 API; jscpd 5.4.1 pins the revision) and embeds every function. Measured:
@@ -80,11 +84,12 @@ API; jscpd 5.4.1 pins the revision) and embeds every function. Measured:
 | Where                  | Cold run                                                     | Cached run                                                   |
 | ---------------------- | ------------------------------------------------------------ | ------------------------------------------------------------ |
 | M4 Mini                | about 4.5 minutes (3,759 functions)                          | about 1 s                                                    |
-| GitHub `ubuntu-latest` | **more than 42 minutes** (run 39707247570, cancelled at 42+) | unknown                                                      |
+| GitHub `ubuntu-latest` | **more than 42 minutes** (run 39707247570, cancelled at 42+) | not yet measured (first cached run after 7 Dec 2026)         |
 | M2 self-hosted runner  | **4 min 35 s** (step; job 5 min 24 s; run 39720873908)       | **2 s** (25 of 3,762 functions re-embedded; run 39721482990) |
 
-An earlier combined run (39704974333) on `ubuntu-latest` hit its 20-minute timeout. M2 and M4 are both macOS
-ARM64, so embedding scores should match the local baseline; review borderline pairs if the job disagrees.
+An earlier combined run (39704974333) on `ubuntu-latest` hit its 20-minute timeout. The baseline was made on macOS
+ARM64 (M2, M4); CI now runs on Linux x64, and score parity with that baseline is not yet verified (four pairs sit within
+0.005 of the cutoff). Review borderline pairs if the job disagrees with a local run.
 
 Whether semantic ever becomes blocking is decided after the two clean weeks.
 
