@@ -30,7 +30,9 @@ describe('Feature: every node test suite fails on a temp dir it leaves behind', 
       const teardown = setup({ config: { root: join(ROOT, 'collector') } });
 
       mkdirSync(join(process.env.TMPDIR!, 'left-behind-xyz'));
-      expect(teardown).toThrow(/^collector left 1 temp dir\(s\) behind: left-behind-xyz\./);
+      expect(teardown).toThrow(
+        /^collector left 1 temp dir\(s\) behind: left-behind-xyz\. .*\(an afterEach rmSync\)\.$/
+      );
       expect(process.exitCode).toBe(1);
       expect(process.env.TMPDIR).toBe(outer);
     });

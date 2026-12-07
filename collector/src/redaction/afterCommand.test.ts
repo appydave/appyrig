@@ -56,15 +56,19 @@ const PIECES = [
     '"',
     "'",
     'x:y',
+    // the letters after `-` and the `u` among them (the quadratic shapes the review found)
+    'u',
+    ' -',
+    '-ku',
   ],
 ];
 
 describe('C113: mysql -p and curl -u in one forward pass', () => {
-  it('matches the old lookbehind rules on 20,000 generated lines', () => {
+  it('matches the old lookbehind rules on 30,000 generated lines', () => {
     const next = rng(113);
     const hits = [0, 0];
 
-    for (let n = 0; n < 20000; n++) {
+    for (let n = 0; n < 30000; n++) {
       AFTER_COMMAND_RULES.forEach((rule, r) => {
         const pieces = PIECES[r]!;
         let text = next() < 0.5 ? pieces[0]! : ''; // half start with the command word
@@ -105,6 +109,9 @@ describe('C113: mysql -p and curl -u in one forward pass', () => {
     ['` -u:` x 25k, no curl', ' -u:'.repeat(25_000)],
     ['curl then ` -u a` x 25k', `curl${' -u a'.repeat(25_000)}`],
     ['mysql on every line', 'mysql x\n'.repeat(12_500)],
+    // The first forward rule backtracked on these: ~8 s each at 100 KB (review of #201).
+    ['curl --user then 100 KB of `=`', `curl --user${'='.repeat(100_000)}`],
+    ['curl - then 100 KB of `u`', `curl -${'u'.repeat(100_000)}`],
   ])('a 100 KB adversarial line (%s) takes well under 50 ms', (_name, line) => {
     const start = performance.now();
 

@@ -11,17 +11,25 @@
 interface AfterCommandRule {
   /** The command word, global. */
   command: RegExp;
-  /** The flag then the value, global; group 1 is the value. Must start with `\s`. */
+  /**
+   * The flag then the value, global; the `value` group is the value. Must start with `\s`, and must
+   * not backtrack: a run the engine can split two ways (`[\s=]+` then `[^\s:"']*`) is quadratic on a
+   * long line with no colon, the very stall C113 removes. Such runs are taken whole with `(?=(…))\N`.
+   */
   flag: RegExp;
 }
 
 export const AFTER_COMMAND_RULES: AfterCommandRule[] = [
   // mysql -pPASSWORD (the password glued to -p; a bare -p prompts and holds nothing)
-  { command: /\bmysql(?:dump|admin|sh)?\b/g, flag: /\s-p([^\s'"]+)/g },
+  { command: /\bmysql(?:dump|admin|sh)?\b/g, flag: /\s-p(?<value>[^\s'"]+)/g },
   // curl -u user:password (the user stays). Only on a curl line: `docker run -u 1000:1000` is a uid.
+  // Was `\s(?:-[a-zA-Z]*u\s*|--user[\s=]+)["']?[^\s:"']*:`, same matches: the letters after `-` are
+  // taken whole and must hold a `u`; spaces or a quote may follow only when the last letter is that
+  // `u` (`-u bob:`, `-ku 'bob:`); otherwise the user runs straight on from the letters (`-ubob:`).
+  // `--user`'s run of spaces and `=` is taken whole too.
   {
     command: /\bcurl\b/g,
-    flag: /\s(?:-[a-zA-Z]*u\s*|--user[\s=]+)["']?[^\s:"']*:(?![$<])([^\s"']+)/g,
+    flag: /\s(?:-(?=[a-zA-Z]*u)(?=([a-zA-Z]*))\1(?:(?<=u)\s*["']?)?|--user(?=([\s=]+))\2["']?)[^\s:"']*:(?![$<])(?<value>[^\s"']+)/g,
   },
 ];
 
@@ -40,7 +48,7 @@ function takeValues(
 
     if (m) {
       done = i + m[0].length;
-      range.spans.push([done - m[1]!.length, done]);
+      range.spans.push([done - m.groups!.value!.length, done]);
       i = done - 1;
     }
   }

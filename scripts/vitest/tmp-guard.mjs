@@ -20,6 +20,9 @@ const ROOT = fileURLToPath(new URL('../..', import.meta.url));
  */
 const EXPECTED = /^(tsx-\d+|node-compile-cache|appyrig-provenance)$/;
 
+/** Where a suite has a helper that removes its temp dirs, the leak message names it. */
+const HOW_TO_CLEAN = { 'test/root': 'test/root/support/tempDir.ts' };
+
 /** The suite's name for the message: its root under the repo (test/root's config is rooted at the repo). */
 const suiteOf = (project) => relative(ROOT, project?.config?.root ?? ROOT) || 'test/root';
 
@@ -46,7 +49,7 @@ export default function setup(project) {
       process.exitCode = 1;
       throw new Error(
         `${suite} left ${left.length} temp dir(s) behind: ${left.sort().join(', ')}. ` +
-          'Remove each one when its test finishes (an afterEach rmSync, or test/root/support/tempDir.ts).'
+          `Remove each one when its test finishes (${HOW_TO_CLEAN[suite] ?? 'an afterEach rmSync'}).`
       );
     }
   };
