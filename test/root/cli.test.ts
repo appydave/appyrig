@@ -1,10 +1,11 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
-import { copyFileSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { tempDir } from '@root/test/root/support/tempDir.js';
 
 /**
  * The appyrig CLI (bin/appyrig.mjs) against a stub hub: the exact request it sends, how it reports
@@ -57,7 +58,7 @@ async function stubHub(answer: (seen: Seen) => { status?: number; json: unknown 
 }
 
 function tokenFile() {
-  const f = join(mkdtempSync(join(tmpdir(), 'appyrig-cli-')), 'token');
+  const f = join(tempDir('appyrig-cli-'), 'token');
 
   writeFileSync(f, 'cli-token-0123456789\n');
 
@@ -242,7 +243,7 @@ describe('api:check (B12 drift gate)', () => {
   });
 
   it('fails and says which file when one is stale, passes again once regenerated', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'appyrig-api-'));
+    const dir = tempDir('appyrig-api-');
 
     for (const f of ['openrpc.json', 'reference.html']) {
       copyFileSync(join(ROOT, 'api', f), join(dir, f));
@@ -265,7 +266,7 @@ describe('api:check (B12 drift gate)', () => {
   });
 
   it('a missing reference page is also drift', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'appyrig-api-'));
+    const dir = tempDir('appyrig-api-');
 
     copyFileSync(join(ROOT, 'api/openrpc.json'), join(dir, 'openrpc.json'));
 

@@ -63,9 +63,8 @@ function stripJsExtensions(dir) {
   }
 }
 
-/** Production files of one workspace copied to a disposable tree. */
-function snapshot({ sourceDir, workspace, rules }) {
-  const tmp = realpathSync(mkdtempSync(join(tmpdir(), 'archlint-')));
+/** Production files of one workspace copied into the disposable tree `tmp`; returns how many were copied. */
+function snapshot(tmp, { sourceDir, workspace, rules }) {
   let copied = 0;
 
   cpSync(sourceDir, join(tmp, 'src'), {
@@ -92,7 +91,7 @@ function snapshot({ sourceDir, workspace, rules }) {
     })
   );
 
-  return { tmp, copied };
+  return copied;
 }
 
 /**
@@ -100,9 +99,12 @@ function snapshot({ sourceDir, workspace, rules }) {
  * Throws when the run did not look (nothing to scan, no JSON): never reported as a clean one.
  */
 export function archlintSmells({ sourceDir, workspace, prefix, rules }) {
-  const { tmp, copied } = snapshot({ sourceDir, workspace, rules });
+  // Made before the try, filled inside it: a copy that throws (no source folder) still removes it (C107).
+  const tmp = realpathSync(mkdtempSync(join(tmpdir(), 'archlint-')));
 
   try {
+    const copied = snapshot(tmp, { sourceDir, workspace, rules });
+
     if (copied === 0) {
       throw new Error(`${sourceDir} holds no TypeScript files to scan`);
     }
