@@ -14,11 +14,7 @@ const byTime = (a: SeatHistoryEvent, b: SeatHistoryEvent) => a.at.localeCompare(
  * An event dropped here can never be in a seat's last `n`: at least `n` events of its
  * own file already sort after it, and appending more only adds to them.
  */
-export function newestInOrder(events: SeatHistoryEvent[], n: number): SeatHistoryEvent[] {
-  if (events.length <= n) {
-    return events;
-  }
-
+function newestInOrder(events: SeatHistoryEvent[], n: number): SeatHistoryEvent[] {
   const order = events.map((_, i) => i).sort((i, j) => byTime(events[i]!, events[j]!) || i - j);
   const keep = new Set(order.slice(-n));
 

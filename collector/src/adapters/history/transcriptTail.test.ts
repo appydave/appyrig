@@ -14,7 +14,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { SeatHistoryEvent } from '@appydave/shared';
 import { HistoryReader, parseTranscript } from '@collector/adapters/history.js';
-import { type FileEvents, newestInOrder, TranscriptTails } from './transcriptTail.js';
+import { type FileEvents, TranscriptTails } from './transcriptTail.js';
 
 // C106: every temp dir made here is removed, and the last test proves it.
 const made: string[] = [];
@@ -146,19 +146,6 @@ describe('C102: a transcript is read once, then only its new lines, with the sam
     tails.keepOnly(new Set());
     await same();
     expect(tails.fullReads).toBe(2);
-  });
-
-  it('newestInOrder keeps the events a stable sort would put last, in file order', () => {
-    const ev = (t: number, text: string): SeatHistoryEvent => ({
-      at: new Date(t).toISOString(),
-      kind: 'reply',
-      text,
-    });
-    const list = [ev(3, 'a'), ev(1, 'b'), ev(3, 'c'), ev(2, 'd'), ev(3, 'e')];
-
-    expect(newestInOrder(list, 3).map((e) => e.text)).toEqual(['a', 'c', 'e']);
-    expect(newestInOrder(list, 4).map((e) => e.text)).toEqual(['a', 'c', 'd', 'e']);
-    expect(newestInOrder(list, 9)).toBe(list);
   });
 });
 

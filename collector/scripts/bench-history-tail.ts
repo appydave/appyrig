@@ -1,7 +1,7 @@
 /**
  * C102 benchmark: CPU of one HistoryReader round after a transcript grows by ten lines, at 20k and
  * 200k lines. Generated fixtures only, never a real transcript. Run from collector/:
- *   npx tsx scripts/bench/history-tail.ts
+ *   npx tsx scripts/bench-history-tail.ts
  */
 import { appendFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
