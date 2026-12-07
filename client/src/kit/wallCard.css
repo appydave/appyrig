@@ -109,12 +109,17 @@
   align-items: center;
   gap: 6px;
   min-width: 0;
-  padding-right: 20px; /* room for the corner control */
+  /* room for the corner control: the ⋯ reaches 33 px in from the card's edge, 24 px past the main
+     padding, so the head's content box ends a few px left of it (C69) */
+  padding-right: 28px;
 }
+/* The name grows, so the harness icon and the model chip sit at the head's right edge on every card.
+   The name wins: when space runs out the model chip gives way first, down to a floor that still reads,
+   and only then is the name cut with an ellipsis (the title has it all). A name that never shrank
+   pushed the icon and chip under the ⋯ (C69). */
 .wcard-name {
-  flex: 1 0 auto;
+  flex: 1 1 auto;
   min-width: 2ch;
-  max-width: 100%;
   font-family: var(--ar-font-label);
   font-weight: 500;
   font-size: 13px;
@@ -131,8 +136,10 @@
   gap: 0;
 }
 .wcard-head .chip {
-  flex: 0 1 auto;
-  min-width: 0;
+  /* a shrink weight this large makes the chip take the whole squeeze until it reaches its floor; only then
+     does the name shrink */
+  flex: 0 1000000 auto;
+  min-width: 36px;
   max-width: 64px;
   overflow: hidden;
   text-overflow: ellipsis;

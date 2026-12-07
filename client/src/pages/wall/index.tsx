@@ -243,17 +243,17 @@ const SeatCard = memo(function SeatCard({
   );
 });
 
-function OnlyRigButton({
-  picked,
-  present,
-  only,
-  onToggle,
-}: {
-  picked: RigRef;
+interface OnlyRigProps {
   present: boolean;
   only: boolean;
   onToggle: () => void;
-}) {
+}
+
+/** The "Show only" chip, for the rig focused in the Rigs drawer; nothing without one. */
+const OnlyRigChip = ({ picked, ...p }: OnlyRigProps & { picked: RigRef | null }) =>
+  picked ? <OnlyRigButton picked={picked} {...p} /> : null;
+
+function OnlyRigButton({ picked, present, only, onToggle }: OnlyRigProps & { picked: RigRef }) {
   const name = picked.displayName ?? picked.name;
 
   return (
@@ -438,6 +438,14 @@ function WallPage({ ctx }: PageProps) {
           `${view.counts.all} agents`,
           view.stoppedHidden > 0 ? `${view.stoppedHidden} stopped hidden` : null,
         ].filter((f): f is string => f !== null)}
+        beside={
+          <OnlyRigChip
+            picked={picked}
+            present={present}
+            only={only}
+            onToggle={() => setOnly((o) => !o)}
+          />
+        }
         actions={
           <span className="ar-wall-actions-row" role="group" aria-label="Wall filters">
             {FILTERS.map((f) => (
@@ -493,14 +501,6 @@ function WallPage({ ctx }: PageProps) {
                 hidden={hiddenTeams}
                 onToggle={toggleTeam}
                 onSet={setTeams}
-              />
-            )}
-            {picked && (
-              <OnlyRigButton
-                picked={picked}
-                present={present}
-                only={only}
-                onToggle={() => setOnly((o) => !o)}
               />
             )}
           </span>

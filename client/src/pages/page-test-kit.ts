@@ -135,3 +135,9 @@ export function verbSocket(answers: Answers = {}) {
 
   return { socket: socket as unknown as FleetSocket, sent, raw: socket };
 }
+
+/** Test helper: the same context with the rig called `rigName` focused in the Rigs drawer (`pickedRig`). */
+export const withPickedRig = (ctx: PageContext, rigName: string): PageContext => ({
+  ...ctx,
+  pickedRig: ctx.rigs.find((r) => r.name === rigName) ?? null,
+});

@@ -165,10 +165,12 @@
   flex-wrap: wrap;
   white-space: normal;
 }
-/* The "Show only" chip must not make the header wrap when a rig is focused. `contain: inline-size` makes
-   its text count as zero width for line-breaking, so only its min-width (9rem) is counted; it then grows
-   into any free room up to 14rem, and a long name is cut with an ellipsis (the title has it all). With no
-   rig focused there is no chip and nothing is reserved. */
+/* The "Show only" chip must not make the header wrap when a rig is focused. It sits on the title's line
+   (PageHeader `beside`), which has room to spare whenever the actions have wrapped below it; in the
+   actions row it wrapped onto a row of its own at 1280 with the drawer open (73 → 149 px, C74).
+   `contain: inline-size` makes its text count as zero width for line-breaking, so only its min-width
+   (9rem) is counted; it then grows into any free room up to 14rem, and a long name is cut with an
+   ellipsis (the title has it all). With no rig focused there is no chip and nothing is reserved. */
 .ar-wall .ar-wall-only {
   flex: 1 1 0;
   min-width: 9rem;

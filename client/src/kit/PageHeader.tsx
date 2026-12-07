@@ -10,23 +10,25 @@ import MockMark from './MockMark.js';
  *
  * Fixed height, so nothing below it moves.
  */
-export function PageHeader({
-  title,
-  facts,
-  actions,
-  mocks,
-  titleTestId,
-}: {
+export interface PageHeaderProps {
   title: string;
   /** A test id for the title, for pages whose tests already name it (the Agent page's `ar-agent-name`). */
   titleTestId?: string;
   /** Short facts, shown inline after the title, separated by a dot. */
   facts?: ReactNode[];
+  /**
+   * A control that comes and goes with the page's state (the Wall's "Show only" chip): drawn on the
+   * title's line, right after the facts, where there is room. In the actions it pushed them onto a new
+   * row when it appeared, so the header changed height (C74).
+   */
+  beside?: ReactNode;
   /** Real controls, drawn at the right. */
   actions?: ReactNode;
   /** Mock controls (FakeControl and the like): kept behind a ⋯ menu that still carries the MockMark. */
   mocks?: ReactNode;
-}) {
+}
+
+export function PageHeader({ title, facts, beside, actions, mocks, titleTestId }: PageHeaderProps) {
   return (
     <header className="ar-page-head" data-testid="ar-page-head">
       <h2 className="ar-page-title" data-testid={titleTestId}>
@@ -39,6 +41,7 @@ export function PageHeader({
           ))}
         </span>
       )}
+      {beside}
       <span className="ar-page-actions">
         {actions}
         {mocks && <MockMenu>{mocks}</MockMenu>}

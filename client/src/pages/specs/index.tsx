@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import type { RigCommandsOutput, RigSpecsOutput } from '@appydave/shared';
 import { callVerb } from '@client/domain/fleet/coreCall.js';
 import type { FleetSocket } from '@client/domain/fleet/useFleet.js';
@@ -367,6 +367,38 @@ function Commands({
   );
 }
 
+/** How far a list must scroll so a row inside it is in view: negative up, positive down, 0 if it is. */
+function overrun(
+  box: { top: number; bottom: number },
+  row: { top: number; bottom: number }
+): number {
+  if (row.top < box.top) {
+    return row.top - box.top;
+  }
+
+  return row.bottom > box.bottom ? Math.min(row.bottom - box.bottom, row.top - box.top) : 0;
+}
+
+/**
+ * Keeps the selected row in view by scrolling the list only, never the page: scrollIntoView also scrolls
+ * the window, and the sticky list runs below the fold, so a drawer pick that selected a low row scrolled
+ * the whole page (C74).
+ */
+function useKeepRowInList(
+  list: RefObject<HTMLElement | null>,
+  key: string | undefined,
+  at: number
+) {
+  useEffect(() => {
+    const box = list.current;
+    const row = box?.querySelector('[aria-pressed="true"]');
+
+    if (box && row) {
+      box.scrollTop += overrun(box.getBoundingClientRect(), row.getBoundingClientRect());
+    }
+  }, [list, key, at]);
+}
+
 /**
  * Which spec is selected. The rig focused in the Rigs drawer wins (once per pick, a repeat of the same
  * rig included via focusNonce); with nothing chosen the first spec is held on to, so a launch that
@@ -404,9 +436,7 @@ function useSelectedSpec(ctx: PageProps['ctx'], specs: ShownSpec[], loaded: bool
   // A state change moves the row (the list is sorted by state); keep the selected row in view, in place.
   const at = selected ? specs.findIndex((s) => s.key === selected.key) : -1;
 
-  useEffect(() => {
-    list.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView?.({ block: 'nearest' });
-  }, [selected?.key, at]);
+  useKeepRowInList(list, selected?.key, at);
 
   return { selected, setPicked, list };
 }

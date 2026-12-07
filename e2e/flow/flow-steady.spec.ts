@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { chooseRigInDrawer, watchErrors } from '@root/e2e/support/fleet';
+import { openFlow, watchErrors } from '@root/e2e/support/fleet';
 
 // v2 clean batch, flow lane (UX notes 2026-10-19, Screen 8: "the screen jumps up and down… the
 // button I was about to click has moved out from under my cursor"). On the frozen busy snapshot,
@@ -7,26 +7,6 @@ import { chooseRigInDrawer, watchErrors } from '@root/e2e/support/fleet';
 // of each step's message, and replay shows Traffic with the dots moving even from Structure (B1).
 
 const FROZEN = '/?frozen=busy-2026-10-18&v=2';
-
-async function quietIntro(page: Page) {
-  const gotIt = page.getByRole('button', { name: /got it/i });
-
-  if (await gotIt.count()) {
-    await gotIt.first().click();
-  }
-}
-
-async function openFlow(page: Page) {
-  await page.goto(FROZEN);
-  await quietIntro(page);
-  await page.getByTestId('ar-group-work').click();
-  await page.getByTestId('ar-page-flow').click();
-  // the v2 frame hides the rig picker: choose the rig in the Rigs drawer (machine + rig key)
-  await chooseRigInDrawer(page, 'm2:appyrig-v15-loadout');
-  await expect(page.getByTestId('flow-next')).toBeVisible();
-  // web fonts landing late would move things for reasons of their own: measure after they are in
-  await page.evaluate(() => document.fonts.ready.then(() => true));
-}
 
 const box = async (page: Page, id: string) => {
   const b = await page.getByTestId(id).boundingBox();
@@ -44,7 +24,7 @@ test.describe('v2 Handoff Flow: nothing moves under the cursor', () => {
   }) => {
     const errors = watchErrors(page);
 
-    await openFlow(page);
+    await openFlow(page, FROZEN, 'm2:appyrig-v15-loadout');
     await page.getByTestId('flow-next').click();
 
     const first = {
@@ -83,7 +63,7 @@ test.describe('v2 Handoff Flow: nothing moves under the cursor', () => {
   test('B1: Play from Structure shows Traffic, and the current handoff is lit with moving dots', async ({
     page,
   }) => {
-    await openFlow(page);
+    await openFlow(page, FROZEN, 'm2:appyrig-v15-loadout');
     await page.getByTestId('flow-lens-structure').click();
     await expect(page.getByTestId('handoff-flow')).toHaveAttribute('data-lens', 'structure');
     await page.getByTestId('flow-next').click();

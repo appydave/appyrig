@@ -186,6 +186,35 @@ interface HoverCard {
   lines: string[];
 }
 
+/** A pointer position, and the event's type when it came from one (`pointerenter`, `pointermove`). */
+type Pointer = { clientX: number; clientY: number; type?: string };
+
+/**
+ * The floating hover card. B1: in "Follow pointer" mode the panel follows the pointer (it has a fixed
+ * size, so nothing moves); in "On click" mode the pointer only raises this card.
+ * C70: after a click the pointer still rests on what was clicked, and its next move raised the card
+ * again, over the panel the click opened. `hush` (a click) keeps it down until the pointer next enters
+ * a box or a line.
+ */
+function useHoverCard() {
+  const [card, setCard] = useState<HoverCard | null>(null);
+  const quiet = useRef(false);
+  const cardAt = (ev: Pointer | null, title: string, lines: string[]) => {
+    if (ev?.type === 'pointerenter') {
+      quiet.current = false;
+    }
+
+    setCard(ev && !quiet.current ? { x: ev.clientX + 14, y: ev.clientY + 14, title, lines } : null);
+  };
+
+  const hush = () => {
+    quiet.current = true;
+    setCard(null);
+  };
+
+  return { card, setCard, cardAt, hush };
+}
+
 const CALM_KEY = 'appyrig.v2.flowCalm';
 
 function readCalm(): boolean {
@@ -242,7 +271,7 @@ export default function HandoffFlow({
     }
   };
 
-  const [card, setCard] = useState<HoverCard | null>(null);
+  const { card, setCard, cardAt, hush } = useHoverCard();
   const [pinned, setPinned] = useState(false);
   const [mode, setMode] = useState<PanelMode>(readPanelMode);
   const bodies = useRef(new Map<string, HandoffGetOutput>());
@@ -512,14 +541,7 @@ export default function HandoffFlow({
 
     return { edge: pair.key, title: pairTitle(pair), items, itemId };
   })();
-  // B1: in "Follow pointer" mode the panel follows the pointer (it has a fixed size, so nothing
-  // moves); in "On click" mode the pointer only raises a floating card.
-  const cardAt = (
-    ev: { clientX: number; clientY: number } | null,
-    title: string,
-    lines: string[]
-  ) => setCard(ev ? { x: ev.clientX + 14, y: ev.clientY + 14, title, lines } : null);
-  const edgeCard = (p: FlowPair, ev: { clientX: number; clientY: number } | null) => {
+  const edgeCard = (p: FlowPair, ev: Pointer | null) => {
     const items = pairItems(p);
     const last = items[items.length - 1];
 
@@ -533,11 +555,7 @@ export default function HandoffFlow({
     ]);
   };
 
-  const peek = (
-    edge: string,
-    itemId: string | null = null,
-    ev: { clientX: number; clientY: number } | null = null
-  ) => {
+  const peek = (edge: string, itemId: string | null = null, ev: Pointer | null = null) => {
     if (mode === 'hover' && !pinned) {
       setSel({ edge, itemId });
     } else {
@@ -549,7 +567,7 @@ export default function HandoffFlow({
     }
   };
 
-  const peekStage = (stage: string, ev: { clientX: number; clientY: number } | null = null) => {
+  const peekStage = (stage: string, ev: Pointer | null = null) => {
     if (mode === 'hover' && !pinned) {
       setSel({ edge: null, itemId: null, stage });
     } else {
@@ -573,13 +591,13 @@ export default function HandoffFlow({
   };
 
   const pin = (edge: string, itemId: string | null = null) => {
-    setCard(null);
+    hush();
     setSel({ edge, itemId });
     setPinned(true);
   };
 
   const pinStage = (stage: string) => {
-    setCard(null);
+    hush();
 
     // One seat in the box: the box IS that agent, so it opens the agent panel (documents first).
     const only = flow.stages.find((x) => x.stage === stage)?.seats;

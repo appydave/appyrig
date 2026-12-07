@@ -183,6 +183,36 @@ describe('Handoff Flow v2 page: quiet lines', () => {
     expect(found, 'a rig with a box that has some but not all lines').toBe(true);
   });
 
+  it('after a click the hover card stays gone until the pointer comes back (C70)', () => {
+    const machines = [fleetMachine(snapshot('roamy--blocked')), fleetMachine(snapshot('m2'))];
+    const rig = listRigs(machines).find((r) => r.handoffs > 0)!;
+
+    render(<Flow ctx={ctxFor(machines, rig.name)} />);
+
+    const at = { clientX: 40, clientY: 40 };
+    const card = () => screen.queryByTestId('flow-hover-card');
+
+    for (const target of [
+      screen.getAllByTestId('flow-stage')[0]!,
+      screen.getAllByTestId('flow-edge')[0]!,
+    ]) {
+      fireEvent.pointerEnter(target, at);
+      fireEvent.pointerMove(target, at);
+      expect(card(), 'hovering shows the card').not.toBeNull();
+
+      fireEvent.click(target);
+      expect(card(), 'the click hides it').toBeNull();
+      fireEvent.pointerMove(target, { clientX: 42, clientY: 41 });
+      expect(card(), 'a move while still on it keeps it hidden').toBeNull();
+
+      fireEvent.pointerLeave(target);
+      fireEvent.pointerEnter(target, at);
+      fireEvent.pointerMove(target, at);
+      expect(card(), 'coming back shows it again').not.toBeNull();
+      fireEvent.pointerLeave(target);
+    }
+  });
+
   it('the structure lens draws planned lines dotted, one per pair', () => {
     const planned = [fleetMachine(snapshot('roamy--blocked'))];
 
