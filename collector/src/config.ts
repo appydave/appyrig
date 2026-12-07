@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { homedir, hostname } from 'node:os';
 import { join } from 'node:path';
 import { AppConfigSchema, DEFAULT_SPEC_FOLDERS, type MachineIdentity } from '@appydave/shared';
@@ -27,7 +27,8 @@ export interface CollectorSettings {
 
 export function loadSettings(
   env: NodeJS.ProcessEnv = process.env,
-  readFile: (p: string) => string = (p) => readFileSync(p, 'utf8')
+  readFile: (p: string) => string = (p) => readFileSync(p, 'utf8'),
+  modeOf: (p: string) => number = (p) => statSync(p).mode
 ): CollectorSettings {
   const need = (key: string): string => {
     const v = env[key]?.trim();
@@ -46,13 +47,7 @@ export function loadSettings(
     throw new Error(`APPYRIG_MACHINE_ID "${id}" must be a lower-case slug`);
   }
 
-  const token =
-    env.APPYRIG_TOKEN?.trim() ||
-    (env.APPYRIG_TOKEN_FILE ? readFile(env.APPYRIG_TOKEN_FILE).trim() : '');
-
-  if (!token) {
-    throw new Error('hub token missing: set APPYRIG_TOKEN_FILE (or APPYRIG_TOKEN)');
-  }
+  const token = tokenOf(env, readFile, modeOf);
 
   const sources: SourceOptions = { env };
 
@@ -84,6 +79,43 @@ export function loadSettings(
     sources,
     missionRoots: missionRootsOf(env, readFile),
   };
+}
+
+/**
+ * #30: a token file others can read is refused, as the hub refuses its own (server/src/config/env.ts):
+ * starting with a leaked token is worse than not starting.
+ */
+function tokenOf(
+  env: NodeJS.ProcessEnv,
+  readFile: (p: string) => string,
+  modeOf: (p: string) => number
+): string {
+  const token =
+    env.APPYRIG_TOKEN?.trim() || readOwnerOnly(env.APPYRIG_TOKEN_FILE, readFile, modeOf);
+
+  if (!token) {
+    throw new Error('hub token missing: set APPYRIG_TOKEN_FILE (or APPYRIG_TOKEN)');
+  }
+
+  return token;
+}
+
+function readOwnerOnly(
+  file: string | undefined,
+  readFile: (p: string) => string,
+  modeOf: (p: string) => number
+): string {
+  if (!file) {
+    return '';
+  }
+
+  const mode = modeOf(file) & 0o777;
+
+  if (mode & 0o077) {
+    throw new Error(`APPYRIG_TOKEN_FILE ${file} is mode ${mode.toString(8)}; chmod 600 it.`);
+  }
+
+  return readFile(file).trim();
 }
 
 /**

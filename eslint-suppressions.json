@@ -1344,9 +1344,6 @@
     }
   },
   "collector/src/config.ts": {
-    "g06/expression-shape": {
-      "count": 1
-    },
     "max-lines-per-function": {
       "count": 1
     },

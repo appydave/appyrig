@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { loop, type LoopDeps } from './ticks.js';
+import { NOW, SNAPSHOT_CASES } from '@collector/snapshotCases.js';
+import type { AckResult } from './emitAcked.js';
+import type { HubCaps } from './caps/hubCaps.js';
+import { loop, pushSnapshot, type LoopDeps, type SnapshotJob } from './ticks.js';
 
 /** G04 · the pusher's loop: runs a step while connected, logs a throw, and never re-arms once stopped. */
 
@@ -74,5 +77,63 @@ describe('Feature: a pusher loop', () => {
     expect(vi.getTimerCount()).toBe(1);
     l.stop();
     expect(vi.getTimerCount()).toBe(0);
+  });
+});
+
+/** #27: a build takes seconds; the connection can drop (or the pusher stop) meanwhile, as side channels already check. */
+describe('Feature: a snapshot push re-checks the connection after its build', () => {
+  const snapshotJob = (dropDuringBuild: boolean) => {
+    const push = vi.fn(async (): Promise<AckResult> => ({
+      ok: true,
+      receivedAt: NOW.toISOString(),
+    }));
+    const caps: HubCaps = {
+      current: () => new Set(),
+      offers: () => true,
+      learn: () => undefined,
+      refuseV2: () => undefined,
+      reset: () => undefined,
+      waitForFirst: async () => undefined,
+    };
+    const job: SnapshotJob = {
+      caps,
+      build: async () => {
+        connected = !dropDuringBuild; // the hub may go away while the snapshot is being built
+
+        const [, make] = SNAPSHOT_CASES[0]!;
+
+        return make();
+      },
+      push,
+      note: (line) => notes.push(line),
+      log: () => undefined,
+      intervalMs: EVERY,
+      ackTimeoutMs: EVERY,
+    };
+
+    return { job, push };
+  };
+
+  it('Scenario: given the hub drops during the build, then the snapshot is not sent', async () => {
+    const { job, push } = snapshotJob(true);
+
+    await pushSnapshot(job, deps);
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it('Scenario: given the pusher stopped during the caps wait, then nothing is built', async () => {
+    stopped = true;
+
+    const { job, push } = snapshotJob(true);
+
+    await pushSnapshot(job, deps);
+    expect([push.mock.calls.length, connected]).toEqual([0, true]); // build never ran
+  });
+
+  it('Scenario: given the connection holds, then the snapshot is sent', async () => {
+    const { job, push } = snapshotJob(false);
+
+    await pushSnapshot(job, deps);
+    expect(push).toHaveBeenCalledTimes(1);
   });
 });

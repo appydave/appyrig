@@ -1,4 +1,7 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { createServer, type Server as HttpServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { Server } from 'socket.io';
@@ -1051,9 +1054,10 @@ describe('settings', () => {
     APPYRIG_MACHINE_ID: 'm2',
     APPYRIG_TOKEN_FILE: '/t',
   };
+  const OWNER_ONLY = () => 0o100600;
 
   it('reads the token file and normalises the hub url', () => {
-    const s = loadSettings(env, () => `${TOKEN}\n`);
+    const s = loadSettings(env, () => `${TOKEN}\n`, OWNER_ONLY);
 
     expect(s).toMatchObject({ hubUrl: 'http://100.126.70.25:7191', token: TOKEN });
     expect(s.machine).toMatchObject({ id: 'm2', label: 'M2' });
@@ -1062,7 +1066,45 @@ describe('settings', () => {
     expect(() => loadSettings({ ...env, APPYRIG_HUB_URL: '' }, () => 'x')).toThrow(
       /APPYRIG_HUB_URL/
     );
-    expect(() => loadSettings(env, () => '  \n')).toThrow(/token/);
+    expect(() => loadSettings(env, () => '  \n', OWNER_ONLY)).toThrow(/token/);
     expect(() => loadSettings({ ...env, APPYRIG_MACHINE_ID: 'M 2' }, () => 'x')).toThrow(/slug/);
+  });
+});
+
+// #30: the collector refuses a token file others can read, as the hub does. Real files, real modes.
+describe('settings: the hub token file must be owner-only', () => {
+  let dir: string;
+  let file: string;
+  const env = () => ({
+    APPYRIG_HUB_URL: 'http://127.0.0.1:1',
+    APPYRIG_MACHINE_ID: 'm2',
+    APPYRIG_TOKEN_FILE: file,
+  });
+
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), 'appyrig-token-'));
+    file = join(dir, 'token');
+    writeFileSync(file, 'made-up-token-value\n');
+  });
+  afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+  it.each([0o644, 0o640, 0o604, 0o660])(
+    'Scenario: given a token file of mode %o, then start-up stops and says chmod 600',
+    (mode) => {
+      chmodSync(file, mode);
+      expect(() => loadSettings(env())).toThrow(
+        `APPYRIG_TOKEN_FILE ${file} is mode ${mode.toString(8)}; chmod 600 it.`
+      );
+    }
+  );
+
+  it('Scenario: given a 600 token file, then the token is read', () => {
+    chmodSync(file, 0o600);
+    expect(loadSettings(env()).token).toBe('made-up-token-value');
+  });
+
+  it('Scenario: given the token in APPYRIG_TOKEN, then no file is looked at', () => {
+    chmodSync(file, 0o644);
+    expect(loadSettings({ ...env(), APPYRIG_TOKEN: 'from-env' }).token).toBe('from-env');
   });
 });

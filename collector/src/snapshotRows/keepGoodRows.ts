@@ -1,4 +1,4 @@
-import { QueueItemSchema, SeatSchema, type SourceHealth } from '@appydave/shared';
+import { QueueItemSchema, RigSummarySchema, SeatSchema, type SourceHealth } from '@appydave/shared';
 
 /** The source health text names this many rows and counts the rest, so it stays short. */
 const ROWS_NAMED_MAX = 5;
@@ -11,6 +11,7 @@ interface Row {
 }
 
 interface HasRows {
+  rigs: Row[];
   seats: Row[];
   queue: Row[];
   sources: { daemon: SourceHealth };
@@ -20,7 +21,7 @@ interface HasRows {
 function splitRows<R extends Row>(
   kind: string,
   rows: R[],
-  schema: typeof SeatSchema | typeof QueueItemSchema
+  schema: typeof SeatSchema | typeof QueueItemSchema | typeof RigSummarySchema
 ): { kept: R[]; dropped: string[] } {
   const kept: R[] = [];
   const dropped: string[] = [];
@@ -49,13 +50,15 @@ function droppedSummary(dropped: string[]): string {
 }
 
 /**
- * A snapshot with any seat or queue row its schema refuses taken out, so one odd row costs that row
+ * A snapshot with any rig, seat or queue row its schema refuses taken out, so one odd row costs that row
  * and not the machine. What went is reported in the daemon's source health and through `note`.
  */
 export function keepGoodRows<S extends HasRows>(snapshot: S, note?: (line: string) => void): S {
+  // #28: rigs too; account and health are one object each, not rows, so they are not split here.
+  const rigs = splitRows('rig', snapshot.rigs, RigSummarySchema);
   const seats = splitRows('seat', snapshot.seats, SeatSchema);
   const queue = splitRows('queue', snapshot.queue, QueueItemSchema);
-  const dropped = [...seats.dropped, ...queue.dropped];
+  const dropped = [...rigs.dropped, ...seats.dropped, ...queue.dropped];
 
   if (dropped.length === 0) {
     return snapshot;
@@ -68,6 +71,7 @@ export function keepGoodRows<S extends HasRows>(snapshot: S, note?: (line: strin
 
   return {
     ...snapshot,
+    rigs: rigs.kept,
     seats: seats.kept,
     queue: queue.kept,
     sources: {

@@ -456,6 +456,16 @@ describe('Feature: one odd row does not lose the machine', () => {
     expect(notes).toEqual([expect.stringContaining(`seat row ${first!.id}: contextUsedPct`)]);
   });
 
+  it('Scenario: given one rig the schema refuses (#28), then the other rigs and every seat stay', async () => {
+    const notes: string[] = [];
+    const [first, ...rest] = daemon.rigs;
+    const snap = await build({ rigs: [{ ...first!, nodeCount: -1 }, ...rest] }, notes);
+
+    expect(snap.rigs.map((r) => r.id)).toEqual(rest.map((r) => r.id));
+    expect([snap.seats.length, snap.sources.daemon.ok]).toEqual([7, false]);
+    expect(notes.join()).toContain(`1 row dropped: rig row ${first!.id}: nodeCount`);
+  });
+
   it('Scenario: given a daemon that already warned, then its warning stays beside the dropped row', async () => {
     const odd = { ...daemon.queue[0]!, id: 'odd-row', closureReason: LENGTHENED };
     const snap = await build({ queue: [odd], warnings: ['queue unreadable: boom'] });

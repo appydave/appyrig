@@ -180,13 +180,46 @@ describe('the run timeline replays the run in one sweep (C101)', () => {
     });
   }
 
-  // The old replay took ~9.5 s here, so the default 5 s timeout is the guard: no timer of its own.
-  it('builds the chapters of a 2,000-row run inside the default timeout', () => {
-    const chapters = flowChapters({ fm: run(2000, 7), rig: 'big', now: BASE + 6000 * MIN });
+  // Audit #16: the old replay built the whole flow per handoff (O(n²), ~9.5 s at 2,000 rows). This guard
+  // used to be the default 5 s timeout, which any testTimeout setting would switch off. Counted instead:
+  // every timestamp read of a queue row goes through a counting getter, and a 4x longer run must cost
+  // about 4x the reads (n log n allows a little more). O(n²) would be ~16x.
+  it('does work in step with the run, not with its square', () => {
+    const work = (n: number) => {
+      const fm = run(n, 7);
+      const counted = { reads: 0 };
 
-    expect(chapters.map((c) => c.kind)).toContain('peak');
+      fm.snapshot.queue = fm.snapshot.queue.map((q) => countingReads(q, counted));
+      expect(
+        flowChapters({ fm, rig: 'big', now: BASE + 3 * n * MIN }).map((c) => c.kind)
+      ).toContain('peak');
+
+      return counted.reads;
+    };
+
+    expect(work(2000) / work(500)).toBeLessThan(6); // 4.4x today
   });
 });
+
+/** A queue row whose createdAt and updatedAt count each read. */
+function countingReads(q: QueueItem, counted: { reads: number }): QueueItem {
+  const row = { ...q };
+
+  for (const key of ['createdAt', 'updatedAt'] as const) {
+    const value = q[key];
+
+    Object.defineProperty(row, key, {
+      enumerable: true,
+      get: () => {
+        counted.reads++;
+
+        return value;
+      },
+    });
+  }
+
+  return row;
+}
 
 /** What the peak chapter must say, or '' when there is none. */
 const peakLine = (p: OraclePeak | null) => (p ? `${p.n} items waiting at ${p.label}` : '');
