@@ -612,7 +612,7 @@
     "server/src/hub/createHub.ts::createHub": 7,
     "server/src/hub/ingress/browserAuth.ts::browserAuth>callback": 8,
     "server/src/hub/stores/daemonDataStore.ts::pruneSeats": 8,
-    "server/src/hub/stores/fleetStore.ts::constructor": 10,
+    "server/src/hub/stores/fleetStore.ts::constructor": 7,
     "server/src/hub/stores/fleetStore.ts::load": 7,
     "server/src/hub/stores/fleetStore.ts::putHandoffs": 8,
     "server/src/hub/stores/missionFileStore.ts::get": 8,

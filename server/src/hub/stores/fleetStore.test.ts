@@ -1,9 +1,9 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ASLEEP_AFTER_MS } from '@appydave/shared';
-import { FleetStore, type LivenessChange } from './fleetStore.js';
+import { FleetStore, PERSIST_EVERY_MS, type LivenessChange } from './fleetStore.js';
 import { loadSnapshot, manualClock } from '@server/test/hubHarness.js';
 
 const dirs: string[] = [];
@@ -57,6 +57,95 @@ describe('FleetStore writes', () => {
     await store.flush();
     expect(await store.load()).toEqual([]);
     expect(store.list().map((m) => m.machine.id)).toEqual(['m2']);
+  });
+});
+
+describe("audit #12: a machine's snapshot file is written at most every 20 s, not on every push", () => {
+  const PUSH_MS = 3_000; // a collector's push interval
+
+  afterEach(() => vi.useRealTimers());
+
+  /** The lastSeen in roamy's file, or null before it exists. */
+  const onDisk = (dataDir: string): string | null => {
+    try {
+      return JSON.parse(readFileSync(join(dataDir, 'snapshots', 'roamy.json'), 'utf8')).lastSeen;
+    } catch {
+      return null;
+    }
+  };
+
+  /** Lets any write in flight reach the disk: fs work settles on the event loop, not on the fake clock. */
+  const settle = async () => {
+    for (let i = 0; i < 200; i++) {
+      await new Promise((r) => setImmediate(r));
+    }
+  };
+
+  function setup() {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+
+    const dataDir = mkdtempSync(join(tmpdir(), 'appyrig-store-'));
+
+    dirs.push(dataDir);
+
+    const clock = manualClock();
+    const store = new FleetStore({ dataDir, now: clock.now });
+    /** Moves the injected clock and the store's timers together. */
+    const advance = async (ms: number) => {
+      clock.advance(ms);
+      await vi.advanceTimersByTimeAsync(ms);
+      await settle();
+    };
+
+    return { dataDir, clock, store, advance };
+  }
+
+  it('the first push is written at once; the ones in the next 20 s only as the newest, at its turn', async () => {
+    const { dataDir, clock, store, advance } = setup();
+
+    store.put(loadSnapshot('roamy'));
+    await settle();
+
+    const first = clock.now().toISOString();
+
+    expect(onDisk(dataDir)).toBe(first); // a new machine shows after a restart straight away
+
+    let newest = first;
+    let elapsed = 0;
+
+    for (; elapsed + PUSH_MS < PERSIST_EVERY_MS; elapsed += PUSH_MS) {
+      await advance(PUSH_MS);
+      store.put(loadSnapshot('roamy'));
+      newest = clock.now().toISOString();
+    }
+
+    // Six pushes inside the window: before the fix, six rewrites; now the file has not moved.
+    expect(onDisk(dataDir)).toBe(first);
+
+    await advance(PERSIST_EVERY_MS - elapsed - 1);
+    expect(onDisk(dataDir)).toBe(first); // 1 ms before its turn
+    await advance(1); // its turn: 20 s after the first write
+    expect(onDisk(dataDir)).toBe(newest);
+    await store.flush();
+  });
+
+  it('a graceful shutdown (flush) writes the pending entry at once, and a restarted hub shows it', async () => {
+    const { dataDir, clock, store, advance } = setup();
+
+    store.put(loadSnapshot('roamy'));
+    await settle();
+    await advance(PUSH_MS);
+    store.put(loadSnapshot('roamy'));
+
+    const last = clock.now().toISOString();
+
+    expect(onDisk(dataDir)).not.toBe(last); // waiting for its turn
+    await store.flush();
+    expect(onDisk(dataDir)).toBe(last);
+
+    const restarted = new FleetStore({ dataDir, now: clock.now });
+
+    expect((await restarted.load()).map((m) => m.lastSeen)).toEqual([last]);
   });
 });
 
