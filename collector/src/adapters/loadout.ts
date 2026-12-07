@@ -23,6 +23,7 @@ import {
 import { redactDeep, redactString } from '@collector/redact.js';
 import { defaultProjectsDir, TranscriptIndex, type TranscriptFile } from './history.js';
 import type { SpecInfo } from './rig/specs.js';
+import { SentMarks } from '@collector/adapters/narrow/sentMarks.js';
 
 /**
  * v1.5 · L1: what a seat runs with, for the Debug view.
@@ -743,6 +744,8 @@ export async function agentSpecOf(
 export interface PendingLoadouts {
   loadouts: SeatLoadout[];
   markSent(): void;
+  /** Audit #9: the size guard refused this push; it is not recorded as sent. Called before markSent. */
+  markSkipped?(loadout: Pick<SeatLoadout, 'seat'>): void;
 }
 
 export interface LoadoutReaderOptions {
@@ -976,7 +979,7 @@ function signatureOf(loadout: SeatLoadout): string {
 export class LoadoutReader {
   private readonly index: TranscriptIndex;
   private readonly tracker = new ListingTracker();
-  private readonly sent = new Map<string, string>();
+  private readonly sent = new SentMarks<string>();
   private readonly home: string;
   private readonly exec: Exec;
   private readonly now: () => Date;
@@ -1056,7 +1059,7 @@ export class LoadoutReader {
       const sig = signatureOf(loadout);
 
       notePill(loadout, counts, names);
-      if (this.sent.get(seat.id) !== sig) {
+      if (!this.sent.settled(seat.id, sig)) {
         out.push(loadout);
         sigs.set(seat.id, sig);
       }
@@ -1065,9 +1068,12 @@ export class LoadoutReader {
     this.counts = counts;
     this.names = names;
 
-    return out.length === 0
-      ? null
-      : { loadouts: out, markSent: () => sigs.forEach((sig, seat) => this.sent.set(seat, sig)) };
+    return out.length === 0 ? null : this.pendingOf(out, sigs);
+  }
+
+  /** The loadouts handed over, with the sent record kept for those the pusher really sent (audit #9). */
+  private pendingOf(out: SeatLoadout[], sigs: Map<string, string>): PendingLoadouts {
+    return { loadouts: out, ...this.sent.pending(sigs, (l: Pick<SeatLoadout, 'seat'>) => l.seat) };
   }
 
   /** What this scan shares across its seats: the transcripts found, and a lookup per cwd. */

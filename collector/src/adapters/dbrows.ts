@@ -14,6 +14,7 @@ import {
 import { redactString } from '@collector/redact.js';
 import { defaultOpenrigDb, openReadOnly } from './dbschema.js';
 import { CountRow, NameRow, parseRow, parseRows } from './narrow/dbRows.js';
+import { SentMarks } from '@collector/adapters/narrow/sentMarks.js';
 
 /**
  * Batch 1 · B5 (fb-0003): the OpenRig database's rows, read-only, for the schema view.
@@ -142,6 +143,8 @@ export function readAllTableRows(
 export interface PendingDbRows {
   pushes: DbRowsPush[];
   markSent(): void;
+  /** Audit #9: the size guard refused this push; it is not recorded as sent. Called before markSent. */
+  markSkipped?(push: DbRowsPush): void;
 }
 
 /**
@@ -149,7 +152,7 @@ export interface PendingDbRows {
  * the db and its -wal); hands back only the tables whose rows changed since the hub accepted them.
  */
 export class DbRowsReader {
-  private readonly sent = new Map<string, string>();
+  private readonly sent = new SentMarks<string>();
   private lastRead = 0;
   private fileSig = '';
 
@@ -209,7 +212,7 @@ export class DbRowsReader {
         .update(JSON.stringify({ ...p, collectedAt: '' }))
         .digest('hex');
 
-      if (this.sent.get(p.table) === sig) {
+      if (this.sent.settled(p.table, sig)) {
         continue;
       }
 
@@ -225,12 +228,8 @@ export class DbRowsReader {
       return null;
     }
 
-    return {
-      pushes: changed,
-      markSent: () => {
-        sigs.forEach((sig, t) => this.sent.set(t, sig));
-        this.fileSig = thisSig;
-      },
-    };
+    const onSent = () => (this.fileSig = thisSig);
+
+    return { pushes: changed, ...this.sent.pending(sigs, (p: DbRowsPush) => p.table, onSent) };
   }
 }

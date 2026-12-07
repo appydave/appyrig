@@ -53,7 +53,8 @@ describe('C100: a stripped loadout is never the last word', () => {
   let caps: ReturnType<typeof trackHubCaps>;
 
   beforeEach(() => {
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    // Date too: the reader's 30 s cache reads the clock (audit #15).
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
     sent = [];
     caps = trackHubCaps(
       {
@@ -88,18 +89,19 @@ describe('C100: a stripped loadout is never the last word', () => {
     dirs.splice(0).forEach((d) => rmSync(d, { recursive: true, force: true }));
   });
 
-  function start() {
+  /** ttlMs = the reader's cache (production: 30 s); every = the channel's interval. */
+  function start({ ttlMs = 0, every = EVERY_MS } = {}) {
     const reader = new LoadoutReader('m2', {
       projectsDir: tmp(),
       home: tmp(),
       exec: async () => ({ stdout: '', stderr: '', code: 128 }),
-      ttlMs: 0,
+      ttlMs,
     });
 
     caps.reset(); // the connection
     startChannels(
       {
-        loadoutIntervalMs: EVERY_MS,
+        loadoutIntervalMs: every,
         loadouts: (full) => reader.shape(full).next([SEAT], new Map(), new Map()),
       },
       deps
@@ -143,5 +145,26 @@ describe('C100: a stripped loadout is never the last word', () => {
 
     expect(sent).toHaveLength(1);
     expect(hasSeatSpec(sent[0]!)).toBe(false);
+  });
+
+  it('audit #15: at the real 30 s cache and 15 s tick, the full loadout follows within one tick', async () => {
+    const TICK_MS = 15_000; // the loadout channel's real interval
+    const FIRST_TICK_MS = 4_000; // a channel's first tick never waits longer (channel.ts)
+
+    start({ ttlMs: 30_000, every: TICK_MS }); // the reader's real cache (LoadoutReader default)
+
+    // First tick at 4 s; the caps wait gives up at 5 s: stripped, and the reader's 30 s cache starts.
+    await vi.advanceTimersByTimeAsync(FIRST_TICK_MS + CAPS_WAIT_MS);
+    await until(() => sent.length === 1);
+    expect(hasSeatSpec(sent[0]!)).toBe(false);
+
+    await vi.advanceTimersByTimeAsync(600);
+    announce([HUB_CAPS.V2_FIELDS, HUB_CAPS.SEAT_SPEC]);
+
+    // One tick later (15 s after the stripped send, well inside the 30 s cache) the full one is out:
+    // the change of shape must clear the cache, not only the sent record.
+    await vi.advanceTimersByTimeAsync(TICK_MS - 600);
+    await until(() => sent.length === 2);
+    expect(hasSeatSpec(sent[1]!)).toBe(true);
   });
 });

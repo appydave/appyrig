@@ -1354,11 +1354,6 @@
       "count": 1
     }
   },
-  "collector/src/main.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "collector/src/pusher.test.ts": {
     "max-lines": {
       "count": 1

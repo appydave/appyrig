@@ -64,7 +64,17 @@ export interface FleetStoreOptions {
   onLiveness?: (change: LivenessChange) => void;
   /** Laid over a machine on every read and emit (v1.4: rig labels). Never stored or written to disk. */
   decorate?: (machine: FleetMachine, all: FleetMachine[]) => FleetMachine;
+  /** Fewest ms between two writes of one machine's snapshot file (audit #12); flush() writes at once. */
+  persistEveryMs?: number;
 }
+
+/**
+ * Audit #12: a machine pushes every 3 s, and each snapshot file is a few hundred KB, so writing on
+ * every push rewrote it ~29,000 times a day per Mac. The file exists only so a restarted hub shows
+ * the last fleet: at most one write per machine per 20 s, the newest entry, and every pending entry
+ * on a graceful shutdown (flush()). A crash loses at most the last 20 s of a machine's state.
+ */
+const PERSIST_EVERY_MS = 20_000;
 
 export interface LivenessChange {
   machine: string;
@@ -73,6 +83,10 @@ export interface LivenessChange {
   to: Liveness;
   lastSeen: string;
 }
+
+/** A folder under the data dir, or undefined when the store is memory only. */
+const under = (dataDir: string | undefined, sub: string) =>
+  dataDir ? join(dataDir, sub) : undefined;
 
 const byId = (x: string, y: string) => (x < y ? -1 : x > y ? 1 : 0);
 
@@ -105,9 +119,12 @@ export class FleetStore {
   private readonly decorate: (machine: FleetMachine, all: FleetMachine[]) => FleetMachine;
   /** When (ms) the hub saw each machine's login change from one account to another. Not persisted. */
   private readonly emailChanged = new Map<string, number>();
-  /** Per machine: the write in flight, and the latest entry waiting behind it (coalesced). */
+  /** Per machine: the write in flight, the latest entry waiting (coalesced), its timer, and the last write's start. */
   private readonly writes = new Map<string, Promise<void>>();
   private readonly pending = new Map<string, FleetMachine>();
+  private readonly timers = new Map<string, NodeJS.Timeout>();
+  private readonly lastWrite = new Map<string, number>();
+  private readonly persistEveryMs: number;
   /** v1.2: seat histories for the replay consoles, by `<machine>/<seat>`. */
   private readonly histories = new RecentMap<string, SeatHistory>(MEMORY_LIMITS.historySeats);
   private readonly historyDir: string | undefined;
@@ -118,13 +135,11 @@ export class FleetStore {
   constructor(opts: FleetStoreOptions = {}) {
     this.now = opts.now ?? (() => new Date());
     this.asleepAfterMs = opts.asleepAfterMs ?? ASLEEP_AFTER_MS;
-    this.dir = opts.dataDir ? join(opts.dataDir, 'snapshots') : undefined;
-    this.historyDir = opts.dataDir ? join(opts.dataDir, 'history') : undefined;
-    this.handoffDir = opts.dataDir ? join(opts.dataDir, 'handoffs') : undefined;
-    this.schemas = new SchemaStore(
-      opts.dataDir ? join(opts.dataDir, 'schemas') : undefined,
-      opts.onDiskError
-    );
+    this.persistEveryMs = opts.persistEveryMs ?? PERSIST_EVERY_MS;
+    this.dir = under(opts.dataDir, 'snapshots');
+    this.historyDir = under(opts.dataDir, 'history');
+    this.handoffDir = under(opts.dataDir, 'handoffs');
+    this.schemas = new SchemaStore(under(opts.dataDir, 'schemas'), opts.onDiskError);
     this.onDiskError = opts.onDiskError ?? (() => {});
     this.onLiveness = opts.onLiveness ?? (() => {});
     this.decorate = opts.decorate ?? ((m) => m);
@@ -445,9 +460,29 @@ export class FleetStore {
     return [...this.handoffs.values()].reduce((n, m) => n + m.size, 0);
   }
 
-  /** Resolves when every write queued so far has finished. */
+  /** Writes every pending entry now, without waiting for its turn, and resolves when all are on disk. */
   async flush(): Promise<void> {
     await this.schemas.flush();
+    for (;;) {
+      for (const [id, timer] of this.timers) {
+        clearTimeout(timer);
+        this.timers.delete(id);
+        this.startWrite(id);
+      }
+
+      if (this.writes.size === 0) {
+        return;
+      }
+
+      await Promise.all([...this.writes.values()]);
+    }
+  }
+
+  /**
+   * Resolves once no write is in flight (and any write one of them started has finished). Unlike
+   * flush(), an entry still waiting for its turn stays waiting: its file is not written early.
+   */
+  async idle(): Promise<void> {
     while (this.writes.size > 0) {
       await Promise.all([...this.writes.values()]);
     }
@@ -458,23 +493,51 @@ export class FleetStore {
       return;
     }
 
-    const id = entry.machine.id;
+    this.pending.set(entry.machine.id, entry);
+    this.schedule(entry.machine.id);
+  }
 
-    this.pending.set(id, entry);
-    if (this.writes.has(id)) {
+  /** Writes now when this machine's turn has come, else once it comes; a write or timer already set picks up the latest. */
+  private schedule(id: string): void {
+    if (this.writes.has(id) || this.timers.has(id)) {
       return;
-    } // the running write picks up the latest entry when it ends
+    }
 
-    const run = async () => {
-      for (let next = this.pending.get(id); next; next = this.pending.get(id)) {
-        this.pending.delete(id);
-        await this.write(next);
-      }
+    const wait = (this.lastWrite.get(id) ?? -Infinity) + this.persistEveryMs - this.now().getTime();
 
-      this.writes.delete(id);
-    };
+    if (wait <= 0) {
+      this.startWrite(id);
 
-    this.writes.set(id, run());
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      this.timers.delete(id);
+      this.startWrite(id);
+    }, wait);
+
+    timer.unref(); // a pending write never holds the process open; shutdown flushes it
+    this.timers.set(id, timer);
+  }
+
+  private startWrite(id: string): void {
+    const entry = this.pending.get(id);
+
+    if (!entry) {
+      return;
+    }
+
+    this.pending.delete(id);
+    this.lastWrite.set(id, this.now().getTime());
+    this.writes.set(
+      id,
+      this.write(entry).then(() => {
+        this.writes.delete(id);
+        if (this.pending.has(id)) {
+          this.schedule(id); // pushed while writing: its turn comes persistEveryMs after this one
+        }
+      })
+    );
   }
 
   private async write(entry: FleetMachine): Promise<void> {

@@ -10,6 +10,7 @@ import {
   type RigCommandsPush,
 } from '@appydave/shared';
 import { REDACTED, redactString } from '@collector/redact.js';
+import { SentMarks } from '@collector/adapters/narrow/sentMarks.js';
 
 /**
  * N10b: the machine's log of `rig` commands, `~/.appyrig/rig-commands.jsonl`, written by a hook
@@ -178,11 +179,13 @@ export async function readTail(path: string, maxBytes = RIG_COMMANDS_READ_BYTES)
 export interface PendingRigCommands {
   push: RigCommandsPush;
   markSent(): void;
+  /** Audit #9: the size guard refused this push; it is not recorded as sent. Called before markSent. */
+  markSkipped?(push: RigCommandsPush): void;
 }
 
 /** Sends the log when it changed (size or time) since the hub last accepted it. */
 export class RigCommandsReader {
-  private sent: string | null = null;
+  private readonly sent = new SentMarks<'rig-commands'>();
 
   constructor(
     private readonly machineId: string,
@@ -191,7 +194,7 @@ export class RigCommandsReader {
   ) {}
 
   reset(): void {
-    this.sent = null;
+    this.sent.clear();
   }
 
   async next(): Promise<PendingRigCommands | null> {
@@ -205,7 +208,7 @@ export class RigCommandsReader {
       // no file: said once, as fileFound false
     }
 
-    if (sig === this.sent) {
+    if (this.sent.settled('rig-commands', sig)) {
       return null;
     }
 
@@ -219,9 +222,7 @@ export class RigCommandsReader {
 
     return {
       push,
-      markSent: () => {
-        this.sent = sig;
-      },
+      ...this.sent.batchOne('rig-commands', sig),
     };
   }
 }

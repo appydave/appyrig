@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { HANDOFF_BATCH_MAX, HANDOFF_BODY_MAX } from '@appydave/shared';
+import { HANDOFF_BATCH_MAX, HANDOFF_BODY_MAX, HandoffBodiesSchema } from '@appydave/shared';
 import { HandoffReader } from './handoffs.js';
 import { parseQueueBodies } from './daemon.js';
 import { classifyPrompt, parseTranscript } from './history.js';
@@ -122,6 +122,8 @@ describe('HandoffReader', () => {
 
     expect(first.bodies.items).toHaveLength(HANDOFF_BATCH_MAX);
     expect(first.bodies.items[0]!.id).toBe('q0');
+    // audit #14: what the hub's strict ingest schema takes (collectorIngest.ts, FLEET_EVENTS.HANDOFFS).
+    expect(HandoffBodiesSchema.safeParse(first.bodies).error).toBeUndefined();
     // not accepted: same batch again
     expect(r.next(ids, bodies(ids))!.bodies.items[0]!.id).toBe('q0');
     first.markSent();
@@ -158,5 +160,6 @@ describe('HandoffReader', () => {
     expect(got.bodies.items[0]!.body.length).toBe(HANDOFF_BODY_MAX);
     expect(got.bodies.items[0]!.truncated).toBe(true);
     expect(got.bodies.items[1]).toMatchObject({ body: 'short', truncated: false });
+    expect(HandoffBodiesSchema.safeParse(got.bodies).error).toBeUndefined(); // a cut body too (audit #14)
   });
 });

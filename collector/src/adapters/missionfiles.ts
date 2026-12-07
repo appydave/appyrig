@@ -14,6 +14,7 @@ import {
 import { redactString } from '@collector/redact.js';
 import { candidatesFor } from './rig/rigfiles.js';
 import type { SpecInfo } from './rig/specs.js';
+import { SentMarks } from '@collector/adapters/narrow/sentMarks.js';
 
 /**
  * Run board, lane 1: which mission files the collector will ever read, and the reading of them.
@@ -274,6 +275,8 @@ export async function readMissionFile(
 export interface PendingMissionFiles {
   pushes: MissionFilesPush[];
   markSent(): void;
+  /** Audit #9: the size guard refused this push; it is not recorded as sent. Called before markSent. */
+  markSkipped?(push: MissionFilesPush): void;
 }
 
 /** Most raw bytes one tick hands over; the rest of a big fleet goes out on the next tick. */
@@ -285,7 +288,7 @@ const MISSION_TICK_BYTES = 6 * 1024 * 1024;
  * A rig that fails to read is skipped; it never blocks the others or the snapshot push.
  */
 export class MissionFilesReader {
-  private readonly sent = new Map<string, string>();
+  private readonly sent = new SentMarks<string>();
   private lastScan = 0;
 
   constructor(
@@ -334,7 +337,7 @@ export class MissionFilesReader {
           )
         ).join('|');
 
-        if (this.sent.get(rig) === sig) {
+        if (this.sent.settled(rig, sig)) {
           continue;
         }
 
@@ -369,6 +372,6 @@ export class MissionFilesReader {
       return null;
     }
 
-    return { pushes, markSent: () => sigs.forEach((sig, rig) => this.sent.set(rig, sig)) };
+    return { pushes, ...this.sent.pending(sigs, (p: MissionFilesPush) => p.rig) };
   }
 }

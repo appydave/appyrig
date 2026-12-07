@@ -11,6 +11,7 @@ import {
 } from '@appydave/shared';
 import { redactString } from '@collector/redact.js';
 import { specVariant, type SpecInfo } from './specs.js';
+import { SentMarks } from '@collector/adapters/narrow/sentMarks.js';
 
 /**
  * v1.4 · S7: which of a rig's files the collector will ever read, and the reading of them.
@@ -352,6 +353,8 @@ export function chunkRigFiles(
 export interface PendingRigFiles {
   pushes: RigFilesPush[];
   markSent(): void;
+  /** Audit #9: the size guard refused this push; it is not recorded as sent. Called before markSent. */
+  markSkipped?(push: RigFilesPush): void;
 }
 
 /**
@@ -366,7 +369,7 @@ export const RIG_FILES_TICK_BYTES = 4 * 1024 * 1024;
  * directory listing and a stat per allowed file (the signature), no reads. Rescans at most every `ttlMs`.
  */
 export class RigFilesReader {
-  private readonly sent = new Map<string, string>();
+  private readonly sent = new SentMarks<string>();
   private lastScan = 0;
 
   constructor(
@@ -414,7 +417,7 @@ export class RigFilesReader {
         )
       ).join('|')}`;
 
-      if (this.sent.get(rig) === sig) {
+      if (this.sent.settled(rig, sig)) {
         continue;
       }
 
@@ -441,6 +444,6 @@ export class RigFilesReader {
       return null;
     }
 
-    return { pushes, markSent: () => sigs.forEach((sig, rig) => this.sent.set(rig, sig)) };
+    return { pushes, ...this.sent.pending(sigs, (p: RigFilesPush) => p.rig) };
   }
 }

@@ -3,6 +3,7 @@ import { copyFileSync, existsSync, mkdtempSync, readdirSync, rmSync, statSync } 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { SchemaPushSchema } from '@appydave/shared';
 import { readOpenrigVersion, readTables, sampleSchema, SchemaReader } from './dbschema.js';
 import type { Run } from './health.js';
 
@@ -188,6 +189,7 @@ describe('sampleSchema', () => {
 
     expect(s).toMatchObject({ status: 'no-openrig', openrigVersion: null, tables: [] });
     expect(s.reason).toMatch(/no OpenRig database/);
+    expect(SchemaPushSchema.safeParse(s).error).toBeUndefined(); // the hub takes it (audit #14)
     expect(existsSync(join(dir, '.openrig'))).toBe(false);
   });
   it('a file that is not a database is unreadable with a reason, not a crash', async () => {
@@ -204,6 +206,7 @@ describe('sampleSchema', () => {
 
     expect(s.status).toBe('unreadable');
     expect(s.reason).toMatch(/could not read the OpenRig database/);
+    expect(SchemaPushSchema.safeParse(s).error).toBeUndefined(); // the hub takes it (audit #14)
   });
   it('a table whose name is a blob is unreadable and says which row, not a table called "1,2,3"', async () => {
     const path = join(tmp(), 'openrig.sqlite');
@@ -243,6 +246,8 @@ describe('SchemaReader', () => {
     const first = await r.next();
 
     expect(first?.push.status).toBe('ok');
+    // audit #14: what the hub's strict ingest schema takes (collectorIngest.ts, FLEET_EVENTS.SCHEMA).
+    expect(SchemaPushSchema.safeParse(first!.push).error).toBeUndefined();
     expect(await r.next()).toBeNull(); // inside the ttl
     t += 301_000;
     expect(await r.next()).not.toBeNull(); // not accepted yet: same content, still pending
