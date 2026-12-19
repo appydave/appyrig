@@ -7,6 +7,8 @@
  *   env       an assertion that runs only when an environment variable is set
  *   sleep     a wall-clock sleep in a browser test
  *   sleep-unit  a promise that sleeps (or waitForTimeout) in a unit test
+ *   retry     a retry (`.retry(`, a `{ retry: n }` test option, `retry`/`retries` in a vitest or playwright config)
+ *   empty     the scan found no test files at all, so "ok" would mean nothing
  * Scans *.test.* and *.spec.* files. `--root <dir>` points it at another tree (test/root/test-trust.test.ts
  * uses that to prove it fails). Each message says what to do instead.
  */
@@ -56,7 +58,19 @@ const RULES = [
     why: 'a promise that sleeps is slow when the code is ready and flaky when it is not. Wait for the thing itself: vi.waitFor / expect.poll / await screen.findBy... for a result, `await act(async () => {})` to flush effects, or fake timers (vi.useFakeTimers + advanceTimersByTimeAsync) for time. Limit: this is a pattern match on the promise-sleep shape, so a sleep written through some other helper (your own `sleep(50)`, a delay from a library) gets past it; do not write those either. An import of setTimeout from timers/promises is flagged on the import line, whatever it is renamed to. NOT detected (a unit test must not sleep by any of them either): `export { setTimeout } from node:timers/promises`, `import { promises } from node:timers` then `promises.setTimeout`, `import D, { setTimeout }` or `import D, * as x` from timers/promises, and a dynamic `await import(node:timers/promises)`.',
     not: /(^|\/)e2e\//,
   },
+  {
+    id: 'retry',
+    re: /\.retry\s*\(|\{\s*retry\s*:/,
+    why: 'a retried test hides flakiness: it passes on the second try. Fix the race or the shared state instead.',
+  },
 ];
+
+// Configs where a retry setting turns a flaky test green.
+const CONFIG_FILE = /^(?:vitest|playwright)(?:\.[\w-]+)*\.config\.(?:ts|mts|js|mjs|cjs)$/;
+const RETRY_CONFIG = /\b(?:retry|retries)\s*:\s*(?:[^\s0]|0\d)/;
+const RETRY_WHY =
+  'a retried test hides flakiness: it passes on the second try. Fix the race or the shared state instead.';
+const WORKSPACES = ['', 'client', 'server', 'collector', 'shared'];
 
 function* walk(dir) {
   let names;
@@ -83,10 +97,12 @@ function* walk(dir) {
 }
 
 const hits = [];
+let scanned = 0;
 
 for (const d of DIRS) {
   for (const file of walk(join(root, d))) {
     const rel = relative(root, file);
+    scanned++;
     const text = readFileSync(file, 'utf8');
 
     for (const rule of RULES) {
@@ -105,27 +121,78 @@ for (const d of DIRS) {
   }
 }
 
-// A rewrite flag on a test command in package.json.
-try {
-  const scripts = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).scripts ?? {};
+// A retry setting in a vitest or playwright config (root or workspace).
+for (const ws of WORKSPACES) {
+  let names = [];
 
-  for (const [name, cmd] of Object.entries(scripts)) {
-    if (/\b(?:vitest|playwright)\b.*(?:\s-u\b|--update)/.test(cmd)) {
-      hits.push(`package.json scripts.${name} [snapshot] ${cmd}`);
+  try {
+    names = readdirSync(join(root, ws));
+  } catch {
+    // no such workspace in a --root tree
+  }
+
+  for (const name of names.filter((n) => CONFIG_FILE.test(n))) {
+    const rel = join(ws, name);
+    const text = readFileSync(join(root, rel), 'utf8');
+
+    for (const m of text.matchAll(new RegExp(RETRY_CONFIG.source, 'g'))) {
+      hits.push(`${rel}:${text.slice(0, m.index).split('\n').length} [retry] ${m[0].trim()}`);
     }
   }
+}
+
+// test/root has its own vitest config.
+try {
+  const text = readFileSync(join(root, 'test/root/vitest.config.ts'), 'utf8');
+
+  for (const m of text.matchAll(new RegExp(RETRY_CONFIG.source, 'g'))) {
+    hits.push(
+      `test/root/vitest.config.ts:${text.slice(0, m.index).split('\n').length} [retry] ${m[0].trim()}`
+    );
+  }
 } catch {
-  // no package.json in a --root tree
+  // absent in a --root tree
+}
+
+// A rewrite flag on a test command in the root or any workspace package.json.
+for (const ws of WORKSPACES) {
+  const rel = join(ws, 'package.json');
+
+  try {
+    const scripts = JSON.parse(readFileSync(join(root, rel), 'utf8')).scripts ?? {};
+
+    for (const [name, cmd] of Object.entries(scripts)) {
+      if (/\b(?:vitest|playwright)\b.*(?:\s-u\b|--update)/.test(cmd)) {
+        hits.push(`${rel} scripts.${name} [snapshot] ${cmd}`);
+      }
+    }
+  } catch {
+    // no package.json here in a --root tree
+  }
+}
+
+// A scan that found nothing proves nothing: a moved folder or a wrong --root must not print "ok".
+if (scanned === 0) {
+  hits.push(`${root} [empty] scanned 0 test files under ${DIRS.join(', ')}`);
 }
 
 if (hits.length) {
+  const whys = RULES.filter((r) => hits.some((h) => h.includes(`[${r.id}]`))).map(
+    (r) => `[${r.id}] ${r.why}`
+  );
+
+  if (hits.some((h) => h.includes('[empty]'))) {
+    whys.push(
+      '[empty] the gate found no test files, so it checked nothing. Check --root and the folders it scans.'
+    );
+  }
+
   console.error(
-    `test-trust FAILED: ${hits.length} finding(s)\n${hits.join('\n')}\n\n` +
-      RULES.filter((r) => hits.some((h) => h.includes(`[${r.id}]`)))
-        .map((r) => `[${r.id}] ${r.why}`)
-        .join('\n')
+    `test-trust FAILED: ${hits.length} finding(s)\n${hits.join('\n')}\n\n${whys.join('\n')}`
   );
   process.exit(1);
 }
 
-console.log('test-trust ok: no skipped, CI-only, snapshot-rewriting, env-gated or sleeping tests');
+console.log(
+  `test-trust ok: ${scanned} test files, none skipped, CI-only, retried, snapshot-rewriting, env-gated or sleeping`
+);
