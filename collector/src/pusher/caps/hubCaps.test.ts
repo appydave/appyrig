@@ -91,4 +91,45 @@ describe('trackHubCaps: the first wait of a connection', () => {
     expect(second).toBe(true);
     expect(first).toBe(true);
   });
+
+  it('C99 probe: a reconnect in the same tick as the release (before its microtask) still waits a full capsWaitMs', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+
+    const socket = fakeSocket();
+    const caps = trackHubCaps(socket, 1_000);
+    let old = false;
+    let fresh = false;
+
+    caps.reset();
+    void caps.waitForFirst().then(() => (old = true));
+    socket.announce(['v2-fields']); // releases the old wait; its bookkeeping runs one microtask later
+    caps.reset(); // the connection drops and comes back in this same tick
+    void caps.waitForFirst().then(() => (fresh = true));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(old).toBe(true);
+    expect(fresh).toBe(false); // the new connection has not heard from its hub yet
+    await vi.advanceTimersByTimeAsync(999);
+    expect(fresh).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(fresh).toBe(true);
+  });
+
+  it('C99 probe: the same race through the timer path (the old timer fires, then a reset in that tick)', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+
+    const caps = trackHubCaps(fakeSocket(), 1_000);
+    let fresh = false;
+
+    caps.reset();
+    void caps.waitForFirst();
+    await vi.advanceTimersByTimeAsync(999);
+    // 1 ms before the timer: fire it by hand through the clock, reset in the same synchronous run.
+    vi.advanceTimersByTime(1);
+    caps.reset();
+    void caps.waitForFirst().then(() => (fresh = true));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(fresh).toBe(false);
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(fresh).toBe(true);
+  });
 });

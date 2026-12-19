@@ -68,8 +68,6 @@ const RULES = [
 // Configs where a retry setting turns a flaky test green.
 const CONFIG_FILE = /^(?:vitest|playwright)(?:\.[\w-]+)*\.config\.(?:ts|mts|js|mjs|cjs)$/;
 const RETRY_CONFIG = /\b(?:retry|retries)\s*:\s*(?:[^\s0]|0\d)/;
-const RETRY_WHY =
-  'a retried test hides flakiness: it passes on the second try. Fix the race or the shared state instead.';
 const WORKSPACES = ['', 'client', 'server', 'collector', 'shared'];
 
 function* walk(dir) {
@@ -102,7 +100,9 @@ let scanned = 0;
 for (const d of DIRS) {
   for (const file of walk(join(root, d))) {
     const rel = relative(root, file);
+
     scanned++;
+
     const text = readFileSync(file, 'utf8');
 
     for (const rule of RULES) {
