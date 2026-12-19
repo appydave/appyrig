@@ -44,12 +44,12 @@ export const OpenRpcDocument = z.looseObject({
       name: z.string(),
       summary: z.string(),
       params: z.array(
-        z.looseObject({ name: z.string(), required: z.boolean(), schema: z.unknown() })
+        z.looseObject({ name: z.string(), required: z.boolean(), schema: z.unknown() }),
       ),
       errors: z.array(z.looseObject({ code: z.number(), message: z.string() })),
       'x-principals': z.array(z.string()),
       'x-human-only': z.union([z.boolean(), z.object({ when: z.string() })]),
-    })
+    }),
   ),
 });
 export type OpenRpcDocument = z.infer<typeof OpenRpcDocument>;
@@ -111,7 +111,7 @@ export function toOpenRpc(options: OpenRpcOptions): OpenRpcDocument {
     Object.entries(options.refusalDetails ?? {}).map(([mode, schema]) => [
       mode,
       z.toJSONSchema(schema, { unrepresentable: 'any' }),
-    ])
+    ]),
   );
   const metas = describeCapabilities(options.capabilities);
   const methods = metas.map((meta) => {
@@ -163,7 +163,7 @@ export function toOpenRpc(options: OpenRpcOptions): OpenRpcDocument {
     servers: options.servers,
     methods,
     'x-failure-codes': Object.fromEntries(
-      Object.entries(options.codes).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      Object.entries(options.codes).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])),
     ),
     ...(options.generatedBy ? { 'x-generated-by': options.generatedBy } : {}),
   };
@@ -206,7 +206,7 @@ export interface JsonRpcOptions {
 export async function answerJsonRpc(
   body: unknown,
   call: (method: string, params: Record<string, unknown>) => Promise<CallAnswer>,
-  options: JsonRpcOptions
+  options: JsonRpcOptions,
 ): Promise<unknown> {
   if (Array.isArray(body)) {
     if (body.length === 0) return invalidRequest(null);
@@ -228,7 +228,7 @@ function invalidRequest(id: unknown) {
 async function answerOne(
   raw: unknown,
   call: (method: string, params: Record<string, unknown>) => Promise<CallAnswer>,
-  options: JsonRpcOptions
+  options: JsonRpcOptions,
 ): Promise<unknown> {
   const request = JsonRpcRequest.safeParse(raw);
   if (!request.success) {
