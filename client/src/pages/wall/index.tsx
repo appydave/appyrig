@@ -1,3 +1,10 @@
+import {
+  readStored,
+  readStoredJson,
+  readStoredRecord,
+  writeStored,
+  writeStoredJson,
+} from '@client/lib/storage/storage.js';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FleetMachine, Seat } from '@appydave/shared';
 import {
@@ -40,39 +47,17 @@ const STOPPED_KEY = 'appyrig.v2.hideStopped';
 const OPEN_KEY = 'appyrig.v2.wallGroups';
 
 function readSet(key: string): Set<string> {
-  try {
-    const v = JSON.parse(localStorage.getItem(key) ?? '[]');
+  const v = readStoredJson(key, []);
 
-    return new Set(Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
-  } catch {
-    return new Set();
-  }
-}
-
-function writeJson(key: string, value: unknown) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // per-viewer convenience only
-  }
+  return new Set(Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
 }
 
 function readOpen(): Record<string, boolean> {
-  try {
-    const v = JSON.parse(localStorage.getItem(OPEN_KEY) ?? '{}');
-
-    return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
-  } catch {
-    return {};
-  }
+  return readStoredRecord<Record<string, boolean>>(OPEN_KEY);
 }
 
 function readHideStopped(): boolean {
-  try {
-    return localStorage.getItem(STOPPED_KEY) !== 'off';
-  } catch {
-    return true;
-  }
+  return readStored(STOPPED_KEY) !== 'off';
 }
 
 const FILTERS: { id: WallFilter; label: string; hint: string }[] = [
@@ -337,23 +322,19 @@ function WallPage({ ctx }: PageProps) {
     }
 
     setHiddenTeams(next);
-    writeJson(TEAMS_KEY, [...next]);
+    writeStoredJson(TEAMS_KEY, [...next]);
   };
 
   const setTeams = (keys: string[]) => {
     setHiddenTeams(new Set(keys));
-    writeJson(TEAMS_KEY, keys);
+    writeStoredJson(TEAMS_KEY, keys);
   };
 
   const toggleStopped = () => {
     const next = !hideStopped;
 
     setHideStopped(next);
-    try {
-      localStorage.setItem(STOPPED_KEY, next ? 'on' : 'off');
-    } catch {
-      // per-viewer convenience only
-    }
+    writeStored(STOPPED_KEY, next ? 'on' : 'off');
   };
 
   // A filtered Wall opens every group (the viewer asked to see them); otherwise quiet teams start closed.
@@ -363,7 +344,7 @@ function WallPage({ ctx }: PageProps) {
     const next = { ...openAt, [g.key]: !isOpen(g) };
 
     setOpenAt(next);
-    writeJson(OPEN_KEY, next);
+    writeStoredJson(OPEN_KEY, next);
   };
 
   const freshLabel = (m: FleetMachine) => freshness(m, ctx.now, ctx.hubConnected).label;

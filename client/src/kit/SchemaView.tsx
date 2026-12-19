@@ -3,6 +3,7 @@ import type { DbSchemaOutput, DbTable, Refusal, SchemaChanges } from '@appydave/
 import SchemaRows from './SchemaRows.js';
 import { callVerb } from '@client/domain/fleet/coreCall.js';
 import type { FleetSocket } from '@client/domain/fleet/useFleet.js';
+import { agoRounded } from '@client/domain/fleet/views/core/time.js';
 import { isTextEntry } from '@client/lib/keys.js';
 
 interface MachineRef {
@@ -23,23 +24,6 @@ type Loaded =
   | { state: 'loading' }
   | { state: 'ok'; out: DbSchemaOutput; at: number }
   | { state: 'refused'; error: Refusal };
-
-/** How long ago, in words a person reads. */
-const ago = (ms: number): string => {
-  const s = Math.max(0, Math.round(ms / 1000));
-
-  if (s < 90) {
-    return `${s} s ago`;
-  }
-
-  const m = Math.round(s / 60);
-
-  if (m < 90) {
-    return `${m} min ago`;
-  }
-
-  return `${Math.round(m / 60)} h ago`;
-};
 
 /** Pure: what the "changed" line says. */
 export function changeSummary(c: SchemaChanges | null, version: string | null): string {
@@ -237,7 +221,7 @@ export default function SchemaView({ socket, machines, now, keys = true }: Props
             <span className="label" data-testid="schema-count">
               {tables.filter((t) => t.kind === 'table').length} tables ·{' '}
               {tables.filter((t) => t.kind === 'view').length} views
-              {ageMs !== null ? ` · read ${ago(ageMs)}` : ''}
+              {ageMs !== null ? ` · read ${agoRounded(Math.max(0, ageMs), ' s')} ago` : ''}
             </span>
           </header>
           <p

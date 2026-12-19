@@ -1,3 +1,4 @@
+import { writeStoredJson } from '@client/lib/storage/storage.js';
 import { useCallback, useState } from 'react';
 import type { PageContext } from '@client/app/types.js';
 
@@ -32,11 +33,7 @@ function readStore(): string[] {
 
 function writeStore(keys: string[]) {
   memory = keys;
-  try {
-    localStorage.setItem(STORE_KEY, JSON.stringify(keys));
-  } catch {
-    /* private window: it just is not remembered across a reload */
-  }
+  writeStoredJson(STORE_KEY, keys);
 }
 
 type Open = Record<string, boolean>;

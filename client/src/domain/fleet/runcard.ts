@@ -1,7 +1,8 @@
 import { compareTimes } from '@appydave/shared';
 import type { FleetMachine, QueueItem, RigSummary } from '@appydave/shared';
 import { pipFor, seatName } from './model.js';
-import { endpointRig, isOpen, rigQueue } from './views/core/queue.js';
+import { agoBetween } from './views/core/time.js';
+import { endpointRig, isOpen, isSweep, rigQueue } from './views/core/queue.js';
 
 /**
  * Run card R1: what a rig's run is for, where it is and how it ended, in words, from data the hub
@@ -86,7 +87,6 @@ export function runCard(fm: FleetMachine, rig: string, now: number): RunCardMode
   // OpenRig's stuck sweep files its own notices as queue items (tag stuck-sweep-finding); they are
   // about the queue, not the run's work, so the live step and David's list leave them out.
   const all = [...rigQueue(fm, rig)].sort(byCreated);
-  const isSweep = (q: QueueItem) => q.tags.some((t) => t.startsWith('stuck-sweep'));
   const items = all.filter((q) => !isSweep(q));
   const sweeps = all.length - items.length;
   const newest = items[items.length - 1] ?? null;
@@ -103,7 +103,7 @@ export function runCard(fm: FleetMachine, rig: string, now: number): RunCardMode
   if (fm.liveness === 'asleep') {
     state = {
       word: 'asleep',
-      why: `${fm.machine.label} is asleep (last report ${ago(now, Date.parse(fm.lastSeen))} ago), so its state now is unknown. At that report OpenRig said the rig was ${summary.status}.`,
+      why: `${fm.machine.label} is asleep (last report ${agoBetween(now, Date.parse(fm.lastSeen))} ago), so its state now is unknown. At that report OpenRig said the rig was ${summary.status}.`,
     };
   } else if (summary.status === 'stopped' || summary.status === 'archived') {
     state = { word: 'ended', why: `OpenRig says the rig is ${summary.status}.` };
@@ -138,16 +138,6 @@ export function runCard(fm: FleetMachine, rig: string, now: number): RunCardMode
     toDavid,
     sweeps,
   };
-}
-
-function ago(now: number, then: number): string {
-  const m = Math.max(0, Math.round((now - then) / 60_000));
-
-  return m < 60
-    ? `${m} min`
-    : m < 48 * 60
-      ? `${Math.round(m / 60)} h`
-      : `${Math.round(m / 1440)} d`;
 }
 
 // ---------------------------------------------------------------- rig files → one line

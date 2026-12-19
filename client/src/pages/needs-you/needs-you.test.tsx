@@ -13,7 +13,7 @@ import {
   sampleNeeds,
   sweepCount,
   waited,
-  STALE_MS,
+  NEEDS_YOU_STALE_MS,
 } from '@client/domain/needs-you/model.js';
 
 const NOW = Date.parse('2026-10-18T12:00:00.000Z');
@@ -44,7 +44,7 @@ function twoMachines(): FleetMachine[] {
     queue: [
       q('new-ask', { summary: 'Approve the merge?', createdAt: ago(2 * H) }),
       q('old-ask', { summary: 'Which port?', createdAt: ago(5 * H) }),
-      q('stale-ask', { summary: 'Ancient question', createdAt: ago(STALE_MS + 2 * H) }),
+      q('stale-ask', { summary: 'Ancient question', createdAt: ago(NEEDS_YOU_STALE_MS + 2 * H) }),
       q('closed-ask', { state: 'done', createdAt: ago(9 * H) }),
       q('sweep', { tags: ['stuck-sweep-finding'], createdAt: ago(9 * H) }),
       q('to-seat', { destination: 'dev-qa@fliedit-team', createdAt: ago(9 * H) }),
@@ -287,7 +287,9 @@ describe('Needs You page', () => {
     m2.snapshot = {
       ...m2.snapshot,
       seats: [],
-      queue: [q('stale-ask', { summary: 'Ancient question', createdAt: ago(STALE_MS + 2 * H) })],
+      queue: [
+        q('stale-ask', { summary: 'Ancient question', createdAt: ago(NEEDS_YOU_STALE_MS + 2 * H) }),
+      ],
     };
 
     const stale = [m2];

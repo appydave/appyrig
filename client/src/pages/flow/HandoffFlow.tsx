@@ -1,7 +1,8 @@
+import { readStored, writeStored } from '@client/lib/storage/storage.js';
 import { compareTimes } from '@appydave/shared';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FleetMachine, HandoffGetOutput, RigEntry, RigEntryOutput } from '@appydave/shared';
-import { ago } from '@client/domain/fleet/model.js';
+import { ago } from '@client/domain/fleet/views/core/time.js';
 import { callVerb } from '@client/domain/fleet/coreCall.js';
 import type { FleetSocket } from '@client/domain/fleet/useFleet.js';
 import { buildFlow, flowRange } from '@client/domain/fleet/views/flow/flow.js';
@@ -171,11 +172,7 @@ function docsSeatKeys(
  * you CLICK unless a viewer chose to have it follow the pointer. A stored choice is kept.
  */
 function readPanelMode(): PanelMode {
-  try {
-    return localStorage.getItem(PANEL_KEY) === 'hover' ? 'hover' : 'pinned';
-  } catch {
-    return 'pinned';
-  }
+  return readStored(PANEL_KEY) === 'hover' ? 'hover' : 'pinned';
 }
 
 /** A floating card for what is under the pointer (B1): text only, never in the layout. */
@@ -218,11 +215,7 @@ function useHoverCard() {
 const CALM_KEY = 'appyrig.v2.flowCalm';
 
 function readCalm(): boolean {
-  try {
-    return localStorage.getItem(CALM_KEY) === 'on';
-  } catch {
-    return false;
-  }
+  return readStored(CALM_KEY) === 'on';
 }
 
 const clock = (t: number) =>
@@ -264,11 +257,7 @@ export default function HandoffFlow({
   const [calm, setCalmState] = useState(readCalm);
   const setCalm = (v: boolean) => {
     setCalmState(v);
-    try {
-      localStorage.setItem(CALM_KEY, v ? 'on' : 'off');
-    } catch {
-      // per-viewer convenience only
-    }
+    writeStored(CALM_KEY, v ? 'on' : 'off');
   };
 
   const { card, setCard, cardAt, hush } = useHoverCard();
@@ -620,11 +609,7 @@ export default function HandoffFlow({
       setPinned(false);
     }
 
-    try {
-      localStorage.setItem(PANEL_KEY, m);
-    } catch {
-      // per-viewer convenience only
-    }
+    writeStored(PANEL_KEY, m);
   };
 
   // S4: the first seat to act, as a box on this diagram.

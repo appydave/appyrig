@@ -5,6 +5,7 @@ import {
   type Seat,
   type SeatStatus,
 } from '@appydave/shared';
+import { ago } from '@client/domain/fleet/views/core/time.js';
 
 /**
  * Pure view-model helpers for the Wall, Focus and Fleet Strip. No React, no socket: everything
@@ -37,36 +38,6 @@ type FreshnessLevel = 'live' | 'stale' | 'asleep';
 export interface Freshness {
   level: FreshnessLevel;
   label: string;
-}
-
-const MS_PER_SECOND = 1000;
-const SECONDS_PER_MINUTE = 60;
-const MINUTES_PER_HOUR = 60;
-const HOURS_PER_DAY = 24;
-/** An age reads in hours up to this many, then in days. */
-const HOURS_BEFORE_DAYS = 48;
-
-/** "4s", "3m", "2h", "5d". Negative ages (clock skew) read as 0s. */
-export function ago(ms: number): string {
-  const s = Math.max(0, Math.floor(ms / MS_PER_SECOND));
-
-  if (s < SECONDS_PER_MINUTE) {
-    return `${s}s`;
-  }
-
-  const m = Math.floor(s / SECONDS_PER_MINUTE);
-
-  if (m < MINUTES_PER_HOUR) {
-    return `${m}m`;
-  }
-
-  const h = Math.floor(m / MINUTES_PER_HOUR);
-
-  if (h < HOURS_BEFORE_DAYS) {
-    return `${h}h`;
-  }
-
-  return `${Math.floor(h / HOURS_PER_DAY)}d`;
 }
 
 /**

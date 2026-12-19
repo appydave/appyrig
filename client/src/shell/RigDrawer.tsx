@@ -1,3 +1,4 @@
+import { readStored, writeStored } from '@client/lib/storage/storage.js';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { FleetMachine, Seat } from '@appydave/shared';
 import { PIP, pipFor, seatKey, seatName } from '@client/domain/fleet/model.js';
@@ -22,19 +23,11 @@ const PIN_KEY = 'appyrig.rigDrawerPinned';
 const CLOSE_DELAY_MS = 250;
 
 function readPinned(): boolean {
-  try {
-    return window.localStorage.getItem(PIN_KEY) === '1';
-  } catch {
-    return false;
-  }
+  return readStored(PIN_KEY) === '1';
 }
 
 function writePinned(on: boolean): void {
-  try {
-    window.localStorage.setItem(PIN_KEY, on ? '1' : '0');
-  } catch {
-    /* private window or blocked storage: the pin just is not remembered */
-  }
+  writeStored(PIN_KEY, on ? '1' : '0');
 }
 
 interface Props {

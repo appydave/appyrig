@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { FleetMachine, QueueItem } from '@appydave/shared';
-import { ago, PIP } from '@client/domain/fleet/model.js';
+import { PIP } from '@client/domain/fleet/model.js';
+import { ago } from '@client/domain/fleet/views/core/time.js';
 import { readRigWaiting } from '@client/kit/data/rigReads.js';
 import type { FleetSocket } from '@client/domain/fleet/useFleet.js';
 import { RIG_STATE } from '@client/domain/fleet/views/core/rigState.js';

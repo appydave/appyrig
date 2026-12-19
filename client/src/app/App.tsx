@@ -1,3 +1,4 @@
+import { readStored, readStoredRecord, writeStored } from '@client/lib/storage/storage.js';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import FleetStrip from '@client/kit/FleetStrip.js';
 import RigFiles from '@client/kit/RigFiles.js';
@@ -31,14 +32,6 @@ function readUrlOpen(): string | null {
 const LEGEND2_KEY = 'appyrig.v2.legend';
 const WELCOME_KEY = 'appyrig.v2.welcome';
 
-function remember(key: string, value: string) {
-  try {
-    localStorage.setItem(key, value);
-  } catch {
-    // per-viewer convenience only
-  }
-}
-
 interface Props {
   /** Test seam: inject a socket instead of connecting to the hub. */
   getSocket?: () => FleetSocket;
@@ -69,15 +62,9 @@ export default function App({ getSocket = getFleetSocket, frozen }: Props) {
   const { state, link } = useFleet(getSocket);
   const now = frozenNow(useNow(), frozen);
   // A legend per page; closed until the viewer opens it.
-  const [legend, setLegend] = useState<Record<string, 'on' | 'off'>>(() => {
-    try {
-      const v = JSON.parse(localStorage.getItem(LEGEND2_KEY) ?? '{}');
-
-      return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
-    } catch {
-      return {};
-    }
-  });
+  const [legend, setLegend] = useState<Record<string, 'on' | 'off'>>(() =>
+    readStoredRecord<Record<string, 'on' | 'off'>>(LEGEND2_KEY)
+  );
   const [rigKey, setRigKey] = useState<string | null>(() => readUrlState().rig);
   /** The viewer clicked a rig; the first rig chosen by default is no pick. */
   const [rigPicked, setRigPicked] = useState(() => !!readUrlState().rig);
@@ -175,7 +162,7 @@ export default function App({ getSocket = getFleetSocket, frozen }: Props) {
     >;
 
     setLegend(next);
-    remember(LEGEND2_KEY, JSON.stringify(next));
+    writeStored(LEGEND2_KEY, JSON.stringify(next));
   }, [frame.page, legend]);
   // The drawer reflects the CURRENT page: a rig page is scoped to its rig; a fleet page only has one
   // when the viewer picked it; the agent when the panel or the Agent page is open.
@@ -277,16 +264,10 @@ export default function App({ getSocket = getFleetSocket, frozen }: Props) {
     };
   }, []);
 
-  const [welcome, setWelcome] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem(WELCOME_KEY) !== 'seen';
-    } catch {
-      return true;
-    }
-  });
+  const [welcome, setWelcome] = useState<boolean>(() => readStored(WELCOME_KEY) !== 'seen');
   const dismissWelcome = () => {
     setWelcome(false);
-    remember(WELCOME_KEY, 'seen');
+    writeStored(WELCOME_KEY, 'seen');
   };
 
   const machineWords = allMachines.length

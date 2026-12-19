@@ -2,7 +2,7 @@ import { compareTimes } from '@appydave/shared';
 import type { FleetMachine, QueueItem, Seat } from '@appydave/shared';
 import { pipFor, seatName } from '@client/domain/fleet/model.js';
 import { plainLine } from '@client/domain/fleet/terminal.js';
-import { isOpen, rigQueue } from '@client/domain/fleet/views/core/queue.js';
+import { isOpen, isSweep, rigQueue } from '@client/domain/fleet/views/core/queue.js';
 import { stageOf } from '@client/domain/fleet/views/flow/stages.js';
 import { type Stage } from '@client/domain/fleet/views/flow/types.js';
 import { missionOf, sliceOf } from '@client/domain/missions/model.js';
@@ -29,7 +29,6 @@ export function verdictOf(tags: string[]): Verdict | null {
 }
 
 const bare = (raw: string | null) => (raw ?? '').split('@')[0] ?? '';
-const isSweep = (q: QueueItem) => q.tags.some((t) => t.startsWith('stuck-sweep'));
 const byCreated = (a: QueueItem, b: QueueItem) => compareTimes(a.createdAt, b.createdAt);
 
 /** Pipeline order of the stages: work enters at the lead, is built, tested, reviewed. */

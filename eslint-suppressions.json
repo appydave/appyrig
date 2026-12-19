@@ -102,11 +102,6 @@
       "count": 1
     }
   },
-  "client/src/domain/fleet/model.ts": {
-    "max-lines": {
-      "count": 1
-    }
-  },
   "client/src/domain/fleet/plan.test.ts": {
     "max-params": {
       "count": 1

@@ -1,6 +1,6 @@
-import type { FleetMachine, QueueItem, RigGate } from '@appydave/shared';
+import type { FleetMachine, RigGate } from '@appydave/shared';
 import { agentActivityOf, seatKey, seatName } from '@client/domain/fleet/model.js';
-import { endpointRig, isOpen } from '@client/domain/fleet/views/core/queue.js';
+import { endpointRig, isOpen, isSweep } from '@client/domain/fleet/views/core/queue.js';
 import { realNames } from '@client/domain/fleet/realNames.js';
 import { blockedLine } from '@client/domain/fleet/blocked/blocked.js';
 
@@ -37,7 +37,8 @@ export const KIND_LABEL: Record<NeedKind, string> = {
 
 /** A wait longer than this is "stale": filed away at the bottom, not at the top. */
 export const STALE_DAYS = 3;
-export const STALE_MS = STALE_DAYS * 24 * 3600_000;
+/** Named apart from the fleet views' 2-hour STALE_MS (domain/fleet/views/core/time.ts): this is days. */
+export const NEEDS_YOU_STALE_MS = STALE_DAYS * 24 * 3600_000;
 
 export interface NeedItem {
   id: string;
@@ -65,7 +66,6 @@ export interface NeedItem {
 
 const bare = (raw: string | null) => (raw ?? '?').split('@')[0] || '?';
 const firstLine = (s: string | null) => (s ?? '').split('\n')[0]!.trim();
-const isSweep = (q: QueueItem) => q.tags.some((t) => t.startsWith('stuck-sweep'));
 
 type Draft = Omit<NeedItem, 'machineId' | 'machineLabel' | 'waitedMs' | 'stale' | 'real'>;
 
@@ -79,7 +79,7 @@ function item(fm: FleetMachine, now: number, p: Draft): NeedItem {
     machineLabel: fm.machine.label,
     waitedMs,
     // A seat stopped on a prompt right now is never filed away as stale: it is blocked until answered.
-    stale: p.kind !== 'blocked' && waitedMs > STALE_MS,
+    stale: p.kind !== 'blocked' && waitedMs > NEEDS_YOU_STALE_MS,
   };
 }
 

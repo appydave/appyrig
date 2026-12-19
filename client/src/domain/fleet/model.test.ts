@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest';
 import { ASLEEP_AFTER_MS, type Seat } from '@appydave/shared';
 import { fleetMachine, snapshot } from '@client/test/fleetFixtures.js';
 import {
-  ago,
   freshness,
   roleWord,
   groupSeats,
@@ -81,16 +80,6 @@ describe('freshness', () => {
       label: 'stale · hub offline · 1s',
     });
   });
-});
-
-describe('ago', () => {
-  it.each([
-    [-500, '0s'],
-    [59_000, '59s'],
-    [61_000, '1m'],
-    [3 * 3600_000, '3h'],
-    [72 * 3600_000, '3d'],
-  ])('%i ms → %s', (ms, want) => expect(ago(ms)).toBe(want));
 });
 
 describe('modelChip', () => {
