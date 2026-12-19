@@ -1,4 +1,9 @@
-import { readStored, readStoredRecord, writeStored } from '@client/lib/storage/storage.js';
+import {
+  readStored,
+  readStoredRecord,
+  writeStored,
+  type Json,
+} from '@client/lib/storage/storage.js';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import FleetStrip from '@client/kit/FleetStrip.js';
 import RigFiles from '@client/kit/RigFiles.js';
@@ -30,6 +35,7 @@ function readUrlOpen(): string | null {
 }
 
 const LEGEND2_KEY = 'appyrig.v2.legend';
+const isOnOff = (v: Json): v is 'on' | 'off' => v === 'on' || v === 'off';
 const WELCOME_KEY = 'appyrig.v2.welcome';
 
 interface Props {
@@ -63,7 +69,7 @@ export default function App({ getSocket = getFleetSocket, frozen }: Props) {
   const now = frozenNow(useNow(), frozen);
   // A legend per page; closed until the viewer opens it.
   const [legend, setLegend] = useState<Record<string, 'on' | 'off'>>(() =>
-    readStoredRecord<Record<string, 'on' | 'off'>>(LEGEND2_KEY)
+    readStoredRecord(LEGEND2_KEY, isOnOff)
   );
   const [rigKey, setRigKey] = useState<string | null>(() => readUrlState().rig);
   /** The viewer clicked a rig; the first rig chosen by default is no pick. */

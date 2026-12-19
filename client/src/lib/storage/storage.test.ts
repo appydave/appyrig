@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  type Json,
   readStored,
   readStoredJson,
   readStoredRecord,
@@ -40,15 +41,17 @@ describe('storage helpers', () => {
     expect(readStoredJson('j', [])).toEqual(['a', 'b']);
   });
 
-  it('readStoredRecord keeps plain objects and reads anything else as {}', () => {
-    expect(readStoredRecord('r')).toEqual({});
-    writeStoredJson('r', { a: 'on' });
-    expect(readStoredRecord('r')).toEqual({ a: 'on' });
+  it('readStoredRecord keeps plain objects (entries the guard accepts) and reads anything else as {}', () => {
+    const isOn = (v: Json): v is 'on' => v === 'on';
+
+    expect(readStoredRecord('r', isOn)).toEqual({});
+    writeStoredJson('r', { a: 'on', b: 'junk' });
+    expect(readStoredRecord('r', isOn)).toEqual({ a: 'on' });
     writeStoredJson('r', ['x']);
-    expect(readStoredRecord('r')).toEqual({});
+    expect(readStoredRecord('r', isOn)).toEqual({});
     writeStoredJson('r', null);
-    expect(readStoredRecord('r')).toEqual({});
+    expect(readStoredRecord('r', isOn)).toEqual({});
     writeStoredJson('r', 5);
-    expect(readStoredRecord('r')).toEqual({});
+    expect(readStoredRecord('r', isOn)).toEqual({});
   });
 });

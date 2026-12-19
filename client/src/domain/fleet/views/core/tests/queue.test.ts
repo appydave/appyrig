@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { QueueItem } from '@appydave/shared';
+import { flowItem } from '@client/test/queueFixtures.js';
 import { isSweep } from '@client/domain/fleet/views/core/queue.js';
 
-const item = (tags: string[]) => ({ tags }) as unknown as QueueItem;
+const item = (tags: string[]) => flowItem('q', { from: 'a', to: 'b', min: 0, tags });
 
 describe('isSweep (one home for the five views that skip the sweeper)', () => {
   it('is true for any tag that starts with stuck-sweep', () => {

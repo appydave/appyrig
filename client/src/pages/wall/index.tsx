@@ -53,7 +53,7 @@ function readSet(key: string): Set<string> {
 }
 
 function readOpen(): Record<string, boolean> {
-  return readStoredRecord<Record<string, boolean>>(OPEN_KEY);
+  return readStoredRecord(OPEN_KEY, (v): v is boolean => typeof v === 'boolean');
 }
 
 function readHideStopped(): boolean {

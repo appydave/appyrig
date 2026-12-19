@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 import type { callVerb } from '@client/domain/fleet/coreCall.js';
 import { socketWithEvents } from '@client/test/socketWithEvents.js';
-import { useRead } from './index.js';
+import { useRead, useVerb } from './index.js';
 
 type CallAnswer = Awaited<ReturnType<typeof callVerb>>;
 
@@ -158,5 +158,33 @@ describe('useRead: one verb call, four states', () => {
     await asked[0]!.answer(OK);
 
     expect(result.current).toEqual({ state: 'na' });
+  });
+});
+
+describe('useVerb: the same call path, shaped as phases', () => {
+  it('loading, then ok with the value', async () => {
+    const { asked, getSocket } = holdingSocket();
+    const { result } = renderHook(() => useVerb(getSocket, 'x.y', { a: 1 }));
+
+    expect(result.current).toEqual({ phase: 'loading' });
+    expect(asked.map((a) => a.request)).toEqual([{ verb: 'x.y', input: { a: 1 } }]);
+    await asked[0]!.answer(OK);
+    expect(result.current).toEqual({ phase: 'ok', value: { n: 1 } });
+  });
+
+  it("a refusal carries the hub's message", async () => {
+    const { asked, getSocket } = holdingSocket();
+    const { result } = renderHook(() => useVerb(getSocket, 'x.y', {}));
+
+    await asked[0]!.answer({ ok: false, error: ERR } as CallAnswer);
+    expect(result.current).toEqual({ phase: 'refused', message: 'no such rig' });
+  });
+
+  it('a null verb asks nothing and stays loading', () => {
+    const { asked, getSocket } = holdingSocket();
+    const { result } = renderHook(() => useVerb(getSocket, null, {}));
+
+    expect(result.current).toEqual({ phase: 'loading' });
+    expect(asked).toEqual([]);
   });
 });
