@@ -8,7 +8,11 @@ import { redactString } from '@collector/redact.js';
 export const isRec = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 
-/** A non-empty string cut to `max`, else null. `redact` for free text. */
+/**
+ * A non-empty string cut to `max`, else null. Pass `redact` for anything that is free text rather than an
+ * identifier, a time or a fixed word: it is off by default, so a new free-text field is sent as read
+ * until someone turns it on (audit #25).
+ */
 export function txt(v: unknown, max: number, redact = false): string | null {
   if (typeof v !== 'string') {
     return null;

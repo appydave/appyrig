@@ -33,7 +33,7 @@ const versionText = (v: unknown): string | null =>
 
 /** The coordination terminal-turn rule, else the plain one. */
 const terminalTurnRuleOf = (coordination: unknown, plain: unknown): string | null =>
-  txt(coordination, TEXT_MEDIUM_MAX) ?? txt(plain, TEXT_MEDIUM_MAX);
+  txt(coordination, TEXT_MEDIUM_MAX, true) ?? txt(plain, TEXT_MEDIUM_MAX, true);
 
 /** One workflow spec; a row with no name is not a spec. */
 function specOf(raw: unknown): WorkflowSpec | null {
