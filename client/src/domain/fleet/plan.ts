@@ -1,6 +1,7 @@
 import { compareTimes } from '@appydave/shared';
 import type { QueueItem } from '@appydave/shared';
 import { clip, plain } from './runcard.js';
+import { isSweep } from './views/core/queue.js';
 
 /**
  * Run card R3: a run's plan as a step strip. Steps come only from the rig's own files: a slice
@@ -291,8 +292,6 @@ function acceptance(q: QueueItem, step: PlanStep, kind: PlanKind): string | null
 
 /** How many of a rig's newest handoffs decide which plan it is following. */
 const RECENT = 20;
-
-const isSweep = (q: QueueItem) => q.tags.some((t) => t.startsWith('stuck-sweep'));
 
 /**
  * Picks the plan the run is following: of the sources, the one the most of the rig's newest 20

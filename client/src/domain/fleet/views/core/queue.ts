@@ -16,6 +16,11 @@ const CLOSED = new Set([
   'expired',
 ]);
 
+/** A stuck-sweep item: the sweeper's own nudge, never real work, so no view counts it. */
+export function isSweep(item: QueueItem): boolean {
+  return item.tags.some((t) => t.startsWith('stuck-sweep'));
+}
+
 /** Open = still in someone's inbox. */
 export function isOpen(item: QueueItem): boolean {
   return !CLOSED.has(item.state);

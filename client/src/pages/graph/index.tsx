@@ -1,3 +1,4 @@
+import { readStored, writeStored } from '@client/lib/storage/storage.js';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { QueueItem } from '@appydave/shared';
 import type { PageDef, PageProps } from '@client/app/types.js';
@@ -101,19 +102,11 @@ function useThrottled<T>(value: T, ms: number): T {
 export const SHOW_STOPPED_KEY = 'appyrig.v2.graph.showStopped';
 
 function readShowStopped(): boolean {
-  try {
-    return localStorage.getItem(SHOW_STOPPED_KEY) === '1';
-  } catch {
-    return false;
-  }
+  return readStored(SHOW_STOPPED_KEY) === '1';
 }
 
 function writeShowStopped(on: boolean) {
-  try {
-    localStorage.setItem(SHOW_STOPPED_KEY, on ? '1' : '0');
-  } catch {
-    /* private window or blocked storage: it just is not remembered */
-  }
+  writeStored(SHOW_STOPPED_KEY, on ? '1' : '0');
 }
 
 interface Pinned {

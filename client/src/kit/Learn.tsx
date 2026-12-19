@@ -1,6 +1,8 @@
+import { readStored, writeStored } from '@client/lib/storage/storage.js';
 import { useState } from 'react';
 import type { FleetMachine } from '@appydave/shared';
-import { ago, PIP, pipFor, seatName } from '@client/domain/fleet/model.js';
+import { PIP, pipFor, seatName } from '@client/domain/fleet/model.js';
+import { ago } from '@client/domain/fleet/views/core/time.js';
 import { buildAccounts } from '@client/domain/fleet/views/accounts/accounts.js';
 import { buildRigMap } from '@client/domain/fleet/views/map/rigMap.js';
 import { listRigs } from '@client/domain/fleet/views/core/rigList.js';
@@ -21,11 +23,7 @@ const GLOSSARY_ID = 'glossary';
 const ATLAS_ID = 'atlas';
 
 function readLesson(): string {
-  try {
-    return localStorage.getItem(LESSON_KEY) ?? LESSONS[0]!.id;
-  } catch {
-    return LESSONS[0]!.id;
-  }
+  return readStored(LESSON_KEY) ?? LESSONS[0]!.id;
 }
 
 const VIEW_LABEL = { wall: 'The Wall', map: 'Rig Map', flow: 'Handoff Flow', accounts: 'Accounts' };
@@ -265,11 +263,7 @@ export default function Learn({ machines, now, onGoTo }: Props) {
   const [id, setId] = useState<string>(readLesson);
   const choose = (next: string) => {
     setId(next);
-    try {
-      localStorage.setItem(LESSON_KEY, next);
-    } catch {
-      // per-viewer convenience only
-    }
+    writeStored(LESSON_KEY, next);
   };
 
   const lesson = LESSONS.find((l) => l.id === id);

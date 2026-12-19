@@ -694,6 +694,27 @@ describe('v2 · queue transitions (step 4)', () => {
         row({ actorSession: 'a@r', closureReason: 'denied', closureTarget: 'b@r' })
       ).toMatchObject({ actor: 'a@r', closureReason: 'denied', closureTarget: 'b@r' });
     });
+
+    it('redacts the free-text fields (actor, closure reason and target) and leaves the enums alone (audit #25)', () => {
+      const ghp = 'ghp_' + 'a1B2c3D4e5F6g7H8';
+      const out = row({
+        state: 'closed',
+        actorSession: `ops@r password: hunter2hunter2`,
+        closureReason: `denied, token ${ghp}`,
+        closureTarget: `deploy@r Bearer abcdefgh12345678`,
+      });
+
+      expect(out?.actor).not.toContain('hunter2hunter2');
+      expect(out?.closureReason).not.toContain(ghp);
+      expect(out?.closureTarget).not.toContain('abcdefgh12345678');
+      expect(out?.closureReason).toContain('denied');
+      // fixed values pass through untouched
+      expect(out?.state).toBe('closed');
+      expect(row({ closureReason: 'no-follow-on', closureTarget: 'b@r' })).toMatchObject({
+        closureReason: 'no-follow-on',
+        closureTarget: 'b@r',
+      });
+    });
   });
 
   it('pages from start=retained, then continues from the cursor and reads only what is new', async () => {
@@ -884,6 +905,23 @@ describe('v2 · queue transitions (step 4)', () => {
 // ── step 5: workflows, health findings, settings ────────────────────────────────────────────────
 
 describe('v2 · workflows (step 5)', () => {
+  it('redacts the workflow rule text, keeps the names (audit #25)', () => {
+    const [spec] = parseWorkflowSpecs({
+      specs: [
+        {
+          name: 'basic-loop',
+          targetRig: 'build@r',
+          purpose: 'p',
+          terminalTurnRule: 'hot_potato; api_key=sk-' + 'A1b2C3d4E5f6G7h8I9',
+        },
+      ],
+    });
+
+    expect(spec?.terminalTurnRule).not.toContain('A1b2C3d4E5f6G7h8I9');
+    expect(spec?.terminalTurnRule).toContain('hot_potato');
+    expect(spec).toMatchObject({ name: 'basic-loop', targetRig: 'build@r' });
+  });
+
   it('parses specs and instances leniently', () => {
     expect(
       parseWorkflowSpecs({

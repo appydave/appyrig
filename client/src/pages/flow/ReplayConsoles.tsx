@@ -1,4 +1,5 @@
 // The replay consoles on the Handoff Flow page: they follow the replay step.
+import { readStored, writeStored } from '@client/lib/storage/storage.js';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { FleetMachine, SeatHistoryOutput } from '@appydave/shared';
 import { callVerb } from '@client/domain/fleet/coreCall.js';
@@ -30,22 +31,6 @@ const GLYPH: Record<ConsoleKind, string> = {
   prompt: '▸',
   reply: '◂',
   tool: '⚙',
-};
-
-const read = (key: string): string | null => {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-};
-
-const write = (key: string, v: string) => {
-  try {
-    localStorage.setItem(key, v);
-  } catch {
-    // per-viewer convenience only
-  }
 };
 
 type Hist = { state: 'loading' } | { state: 'ok'; value: SeatHistoryOutput } | { state: 'none' };
@@ -124,7 +109,7 @@ export default function ReplayConsoles({ machine, rig, at, socket, follow }: Pro
     [machine.snapshot.seats, rig]
   );
   const items = useMemo(() => rigQueue(machine, rig), [machine, rig]);
-  const [open, setOpen] = useState(() => read(OPEN_KEY) !== 'off');
+  const [open, setOpen] = useState(() => readStored(OPEN_KEY) !== 'off');
   const [pinned, setPinned] = useState<string[] | null>(null);
   const [lastFollow, setLastFollow] = useState<string[]>([]);
   const [hist, setHist] = useState<Record<string, Hist>>({});
@@ -176,7 +161,7 @@ export default function ReplayConsoles({ machine, rig, at, socket, follow }: Pro
   }, [open, shown, socket, seats, machine.machine.id, hist]);
 
   const toggleOpen = () => {
-    write(OPEN_KEY, open ? 'off' : 'on');
+    writeStored(OPEN_KEY, open ? 'off' : 'on');
     setOpen(!open);
   };
 

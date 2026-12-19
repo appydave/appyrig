@@ -1,4 +1,5 @@
 import { sampleAge, type FleetMachine, type MachineHealth, type SampleAge } from '@appydave/shared';
+import { agoRounded } from '@client/domain/fleet/views/core/time.js';
 import { swapUsed } from '@client/lib/readings.js';
 
 /**
@@ -46,7 +47,7 @@ export function pressureOf(fm: FleetMachine, now: number = Date.now()): Pressure
     return v;
   }
 
-  const when = ago(age);
+  const when = agoRounded(age);
 
   return {
     kind: 'stale',
@@ -59,18 +60,6 @@ export function pressureOf(fm: FleetMachine, now: number = Date.now()): Pressure
     last: v.kind,
   };
 }
-
-const ago = (ms: number) => {
-  const s = Math.round(ms / 1000);
-
-  if (s < 90) {
-    return `${s}s`;
-  }
-
-  const m = Math.round(s / 60);
-
-  return m < 90 ? `${m} min` : `${Math.round(m / 60)} h`;
-};
 
 function verdictOf(fm: FleetMachine): PressureView {
   const h = fm.snapshot.health;

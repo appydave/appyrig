@@ -1,3 +1,4 @@
+import { readStored, writeStored } from '@client/lib/storage/storage.js';
 import { useEffect, useId, useMemo, useState, type ReactNode } from 'react';
 import type { FleetMachine, RigFilesOutput } from '@appydave/shared';
 import { readRigFile, readRigFiles } from '@client/kit/data/rigReads.js';
@@ -31,11 +32,7 @@ interface Props {
 const OPEN_KEY = 'appyrig.runCardOpen';
 
 function readOpen(): boolean {
-  try {
-    return localStorage.getItem(OPEN_KEY) === 'on';
-  } catch {
-    return false;
-  }
+  return readStored(OPEN_KEY) === 'on';
 }
 
 /** Where a line came from, said on screen. */
@@ -99,11 +96,7 @@ export default function RunCard({ machine, rig, now, socket, details }: Props) {
     const next = !open;
 
     setOpen(next);
-    try {
-      localStorage.setItem(OPEN_KEY, next ? 'on' : 'off');
-    } catch {
-      // per-viewer convenience only
-    }
+    writeStored(OPEN_KEY, next ? 'on' : 'off');
   };
 
   const minute = Math.floor(now / 60_000) * 60_000;

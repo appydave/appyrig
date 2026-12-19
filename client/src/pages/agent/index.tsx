@@ -2,13 +2,13 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { FleetMachine, QueueItem, Seat } from '@appydave/shared';
 import {
   PIP,
-  ago,
   freshness,
   modelChip,
   pipFor,
   seatName,
   type TileRef,
 } from '@client/domain/fleet/model.js';
+import { ago } from '@client/domain/fleet/views/core/time.js';
 import { visibleTail } from '@client/domain/fleet/terminal.js';
 import FocusTerminal from '@client/kit/FocusTerminal.js';
 import AnsiText from '@client/kit/AnsiText.js';

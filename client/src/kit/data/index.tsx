@@ -30,41 +30,6 @@ export type { WorkflowSpec } from '@client/domain/workflows/model.js';
 export type VerbState<T> =
   { phase: 'loading' } | { phase: 'ok'; value: T } | { phase: 'refused'; message: string };
 
-/** Asks one read verb once (again when its input changes); a null verb asks nothing. Never throws; a refusal is a state. */
-export function useVerb<T>(
-  getSocket: () => FleetSocket,
-  verb: string | null,
-  input: Record<string, unknown>
-): VerbState<T> {
-  const [state, setState] = useState<VerbState<T>>({ phase: 'loading' });
-  const key = JSON.stringify(input);
-
-  useEffect(() => {
-    if (!verb) {
-      return;
-    }
-
-    let live = true;
-
-    setState({ phase: 'loading' });
-    void callVerb<T>(getSocket(), verb, JSON.parse(key)).then((a) => {
-      if (!live) {
-        return;
-      }
-
-      setState(
-        a.ok ? { phase: 'ok', value: a.value } : { phase: 'refused', message: a.error.message }
-      );
-    });
-
-    return () => {
-      live = false;
-    };
-  }, [getSocket, verb, key]);
-
-  return state;
-}
-
 type Got<T> =
   | { state: 'loading' }
   | { state: 'ok'; value: T }
@@ -107,6 +72,24 @@ export function useRead<T>(
   }, [getSocket, verb, dep]);
 
   return got;
+}
+
+/** Asks one read verb once (again when its input changes); a null verb asks nothing. Never throws; a refusal is a state. */
+export function useVerb<T>(
+  getSocket: () => FleetSocket,
+  verb: string | null,
+  input: Record<string, unknown>
+): VerbState<T> {
+  const got = useRead<T>(getSocket, verb ?? '', verb ? input : null);
+
+  switch (got.state) {
+    case 'ok':
+      return { phase: 'ok', value: got.value };
+    case 'refused':
+      return { phase: 'refused', message: got.error.message };
+    default:
+      return { phase: 'loading' };
+  }
 }
 
 /** What to show for one verb: real data, or sample data and the reason why. */

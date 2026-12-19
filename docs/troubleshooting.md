@@ -97,11 +97,11 @@ If the browser still shows stale data after the server restarted, do a hard refr
 100.126.70.25:7191 not on this machine yet (attempt 3, waited 1.5s), retrying in 2s
 ```
 
-**Cause**: the hub's launchd job starts in the same second as Tailscale, so the Tailscale address in `HUB_BIND_HOSTS` does not exist yet. The hub keeps the addresses it has already bound (localhost serves during the wait) and retries the missing one with backoff (0.5 s doubling to 5 s) for up to 120 s. The 120 s is **per address**: each address that is late gets its own 120 s, so with two late addresses the worst case is about 240 s. This is normal; the longest wait seen was 38 s.
+**Cause**: the hub's launchd job starts in the same second as Tailscale, so the Tailscale address in `HUB_BIND_HOSTS` does not exist yet. The hub keeps the addresses it has already bound (localhost serves during the wait) and retries the missing one with backoff (1 s doubling to 30 s) for up to 300 s. The 300 s is **per address**: each address that is late gets its own 300 s, so with two late addresses the worst case is about 600 s. This is normal; the longest wait seen was 38 s.
 
 During the wait `/health` on `127.0.0.1` already answers 200, because localhost is bound first. A 200 there does **not** mean the Tailscale address is bound yet: other machines cannot reach the hub until the log shows `Hub listening on … 100.x.x.x:7191`.
 
-If it gives up, it logs `Cannot start the hub … (address still not on this machine after a 120s wait for that address; each address gets its own wait — check HUB_BIND_HOSTS / Tailscale)` and exits; launchd restarts it. Check `tailscale ip -4` matches `HUB_BIND_HOSTS`. Any other bind error (`EADDRINUSE`, `EACCES`) still fails at once, with no wait.
+If it gives up, it logs `Cannot start the hub … (address still not on this machine after a 300s wait for that address; each address gets its own wait — check HUB_BIND_HOSTS / Tailscale)` and exits; launchd restarts it. Check `tailscale ip -4` matches `HUB_BIND_HOSTS`. Any other bind error (`EADDRINUSE`, `EACCES`) still fails at once, with no wait.
 
 ---
 

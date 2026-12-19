@@ -187,7 +187,6 @@
       "require-safety-comment-for-type-assertion": 1
     },
     "client/src/pages/wall/index.tsx": {
-      "no-unknown-parameters": 1,
       "require-safety-comment-for-type-assertion": 3
     },
     "client/src/shell/MoreMenu.tsx": {

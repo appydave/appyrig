@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef, useState } from 'react';
-import { ago } from '@client/domain/fleet/model.js';
+import { ago } from '@client/domain/fleet/views/core/time.js';
 import { RIG_STATE } from '@client/domain/fleet/views/core/rigState.js';
 import { MockMark } from '@client/kit/index.js';
 import { FakeButton } from './FakeRunner.js';

@@ -46,8 +46,10 @@ export function parseTransitionRow(r: unknown): TransitionRow | null {
     qitemId,
     at: new Date(ms).toISOString(),
     state,
-    actor: txt(r.actorSession, TEXT_XLONG_MAX),
-    closureReason: txt(r.closureReason, TEXT_XLONG_MAX),
-    closureTarget: txt(r.closureTarget, TEXT_XLONG_MAX),
+    // OpenRig types these three as plain strings, not an enum, so they go through the redactor.
+    // qitemId, state and the times are identifiers or fixed words and stay as read.
+    actor: txt(r.actorSession, TEXT_XLONG_MAX, true),
+    closureReason: txt(r.closureReason, TEXT_XLONG_MAX, true),
+    closureTarget: txt(r.closureTarget, TEXT_XLONG_MAX, true),
   };
 }

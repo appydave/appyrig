@@ -1,6 +1,6 @@
 import { compareTimes } from '@appydave/shared';
 import type { FleetMachine, QueueItem } from '@appydave/shared';
-import { isOpen } from '@client/domain/fleet/views/core/queue.js';
+import { isOpen, isSweep } from '@client/domain/fleet/views/core/queue.js';
 import { realNames } from '@client/domain/fleet/realNames.js';
 
 /**
@@ -72,7 +72,6 @@ export interface Unattributed {
 }
 
 const bare = (raw: string | null) => (raw ?? '?').split('@')[0] || '?';
-const isSweep = (q: QueueItem) => q.tags.some((t) => t.startsWith('stuck-sweep'));
 
 function tagValue(tags: string[], prefix: string): string | null {
   const t = tags.find((x) => x.startsWith(`${prefix}:`));

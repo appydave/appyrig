@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHub } from '@server/hub/createHub.js';
 import { TOKEN } from '@server/test/hubHarness.js';
-import { listenOnHosts } from './listen.js';
+import { HUB_BOOT_BIND_RETRY, listenOnHosts } from './listen.js';
 
 /**
  * eow-hub-boot item 1: at login the hub starts in the same second as Tailscale, so the
@@ -76,6 +76,41 @@ describe('listenOnHosts with retry — backoff and budget', () => {
       { host: '192.0.2.1', attempt: 5, delayMs: 5000, elapsedMs: 7500 },
       { host: '192.0.2.1', attempt: 6, delayMs: 5000, elapsedMs: 12500 },
     ]);
+  });
+
+  it('the hub boot policy waits 1 s doubling to 30 s for 5 minutes, then gives up', async () => {
+    const http = createServer();
+    const onRetry = vi.fn();
+
+    await expect(
+      listenOnHosts(
+        http,
+        { port: 0, hosts: ['127.0.0.1', '192.0.2.1'] },
+        { ...HUB_BOOT_BIND_RETRY, sleep: noSleep, onRetry }
+      )
+    ).rejects.toMatchObject({ code: 'EADDRNOTAVAIL' });
+
+    const delays = onRetry.mock.calls.map(([i]) => i.delayMs);
+
+    expect(delays.slice(0, 7)).toEqual([1000, 2000, 4000, 8000, 16000, 30000, 30000]);
+    expect(Math.max(...delays)).toBe(30_000);
+    expect(delays.reduce((a: number, b: number) => a + b, 0)).toBe(300_000);
+  });
+
+  it('a late address that arrives after N failed binds is picked up (injected listen)', async () => {
+    addressArrivesAfter('::1', 6);
+
+    const http = createServer();
+    const sleep = vi.fn(noSleep);
+    const bound = await listenOnHosts(
+      http,
+      { port: 0, hosts: ['127.0.0.1', '::1'] },
+      { ...HUB_BOOT_BIND_RETRY, sleep }
+    );
+
+    expect(sleep.mock.calls.map(([ms]) => ms)).toEqual([1000, 2000, 4000, 8000, 16000, 30000]);
+    await bound.close();
+    http.close();
   });
 
   it('cuts the last wait to the budget', async () => {
