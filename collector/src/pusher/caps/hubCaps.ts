@@ -27,6 +27,10 @@ export interface CapsAnnouncer {
  * them all. A reconnect inside a pending wait gets its own full wait (new timer; pending waiters
  * carry over), so the old timer cannot release the new connection early. One release slot per waiter would let
  * a later waiter overwrite an earlier one's.
+ *
+ * The release bookkeeping (seen, finish, shared) runs in the same tick as the release, not in a
+ * `.then` one microtask later: a reconnect (reset) in that gap would be undone by the late
+ * `seen = true`, or reuse the released shared promise, and the new connection would not wait.
  */
 function firstWait(capsWaitMs: number) {
   let seen = false;
@@ -43,14 +47,13 @@ function firstWait(capsWaitMs: number) {
     new Promise<void>((resolve) => {
       finish = () => {
         clearTimeout(timer);
+        seen = true; // waited once for this connection
+        finish = undefined;
+        shared = undefined;
         resolve();
       };
 
       arm();
-    }).then(() => {
-      seen = true; // waited once for this connection
-      finish = undefined;
-      shared = undefined;
     });
 
   return {

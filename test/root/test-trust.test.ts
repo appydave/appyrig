@@ -120,7 +120,10 @@ describe('Feature: the test-trust gate leaves honest tests alone', () => {
   });
 
   it('Scenario: given a bad example under a fixtures folder, then it is not scanned', () => {
-    const r = gate({ 'test/fixtures/n.test.ts': `it.${'skip'}('a', () => {});` });
+    const r = gate({
+      'test/fixtures/n.test.ts': `it.${'skip'}('a', () => {});`,
+      'server/src/ok.test.ts': `it('a', () => { ${EXPECT}(1).toBe(1); });`,
+    });
 
     expect(r.status, r.out).toBe(0);
   });
@@ -202,5 +205,76 @@ describe('Feature: the test-trust gate has no easy way round it', () => {
     });
 
     expect(r.status, r.out).toBe(1);
+  });
+});
+
+describe('Feature: the test-trust gate cannot pass by scanning nothing', () => {
+  it('Scenario: given a tree with no test files, when the gate runs, then it exits 1 and says it scanned none', () => {
+    const r = gate({ 'README.md': 'nothing here' });
+
+    expect(r.status, r.out).toBe(1);
+    expect(r.out).toContain('[empty]');
+    expect(r.out).toContain('scanned 0 test files');
+  });
+
+  it('Scenario: given a misspelt --root, when the gate runs, then it exits 1 rather than printing ok', () => {
+    const r = spawnSync('node', [SCRIPT, '--root', join(scratch, 'does-not-exist')], {
+      encoding: 'utf8',
+    });
+
+    expect(r.status).toBe(1);
+    expect(r.stdout).not.toContain('test-trust ok');
+  });
+});
+
+describe('Feature: the test-trust gate fails retries and rewrite flags in workspaces', () => {
+  const okTest = { 'server/src/ok.test.ts': `it('a', () => { ${EXPECT}(1).toBe(1); });` };
+
+  it.each([
+    [
+      'vitest config retry',
+      'server/vitest.config.ts',
+      `export default { test: { ${'retry'}: 2 } };`,
+    ],
+    ['playwright config retries', 'playwright.config.ts', `export default { ${'retries'}: 2 };`],
+    ['retry method call', 'client/src/r.test.ts', `it('a', () => {}).${'retry'}(3);`],
+    ['retry test option', 'client/src/s.test.ts', `it('a', { ${'retry'}: 2 }, () => {});`],
+  ])('Scenario: given a %s, then it exits 1 with [retry]', (_n, file, body) => {
+    const r = gate({ ...okTest, [file]: body });
+
+    expect(r.status, r.out).toBe(1);
+    expect(r.out).toContain('[retry]');
+    expect(r.out).toContain(file);
+  });
+
+  it.each([
+    ['-u', 'vitest run -u'],
+    ['--update', 'vitest run --update'],
+  ])(
+    'Scenario: given %s in a workspace package.json, then it exits 1 with [snapshot]',
+    (_n, cmd) => {
+      const r = gate({
+        ...okTest,
+        'server/package.json': JSON.stringify({ scripts: { test: cmd } }),
+      });
+
+      expect(r.status, r.out).toBe(1);
+      expect(r.out).toContain('server/package.json scripts.test [snapshot]');
+    }
+  );
+
+  it('Scenario: given retries: 0 in a playwright config, then it is not flagged', () => {
+    const r = gate({ ...okTest, 'playwright.config.ts': `export default { ${'retries'}: 0 };` });
+
+    expect(r.status, r.out).toBe(0);
+  });
+
+  it('Scenario: given the word retry in a name or string, then it is not flagged', () => {
+    const r = gate({
+      ...okTest,
+      'client/src/t.test.ts': `const wake_retry_cap = 'retries: 3'; ${EXPECT}(wake_retry_cap).toBeTruthy();`,
+    });
+
+    expect(r.status, r.out).toBe(0);
   });
 });

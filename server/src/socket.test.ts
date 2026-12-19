@@ -88,14 +88,18 @@ describe('Socket.io event handlers', () => {
 
     it('receives server:pong with correct payload when client:ping is emitted', () => {
       return new Promise<void>((resolve, reject) => {
+        const emittedAt = Date.now();
+
         clientSocket.on(SOCKET_EVENTS.SERVER_PONG, (data) => {
           try {
             expect(data).toBeDefined();
             expect(data.message).toBe('pong');
             expect(typeof data.timestamp).toBe('string');
-            // Verify timestamp is a valid ISO date string
-            expect(() => new Date(data.timestamp)).not.toThrow();
+            // A valid ISO string (toISOString throws RangeError on an invalid date) stamped
+            // between the emit and now: not a stale or hard-coded value.
             expect(new Date(data.timestamp).toISOString()).toBe(data.timestamp);
+            expect(Date.parse(data.timestamp)).toBeGreaterThanOrEqual(emittedAt);
+            expect(Date.parse(data.timestamp)).toBeLessThanOrEqual(Date.now());
             resolve();
           } catch (err) {
             reject(err);
