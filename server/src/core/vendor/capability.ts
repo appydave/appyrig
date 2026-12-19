@@ -92,7 +92,7 @@ type ContractInput<I extends z.ZodType, O extends z.ZodType> = Omit<
  * itself — a human-only verb that lists agents, or no principals at all — so a bad one fails at import time.
  */
 export function defineCapability<I extends z.ZodType, O extends z.ZodType>(
-  contract: ContractInput<I, O>,
+  contract: ContractInput<I, O>
 ): CapabilityContract<I, O> {
   const humanOnly = contract.humanOnly ?? false;
   const principals =
@@ -134,7 +134,7 @@ export function authorize(
   name: string,
   contract: CapabilityContract,
   principal: string,
-  input?: unknown,
+  input?: unknown
 ): Authorization {
   const kind = principalKind(principal);
   const humanOnly = isHumanOnly(contract, input);

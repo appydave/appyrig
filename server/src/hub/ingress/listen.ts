@@ -44,6 +44,12 @@ export interface BindRetry {
   signal?: AbortSignal;
 }
 
+/**
+ * What the hub uses at boot: 1 s doubling to 30 s, giving up after 5 minutes per address. The longest
+ * wait for Tailscale seen at login was 38 s; this leaves a wide margin before launchd restarts it.
+ */
+export const HUB_BOOT_BIND_RETRY = { totalMs: 300_000, firstDelayMs: 1_000, maxDelayMs: 30_000 };
+
 const FIRST_DELAY_MS = 500;
 const MAX_DELAY_MS = 5_000;
 

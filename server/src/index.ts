@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { env } from './config/env.js';
 import { logger } from './config/logger.js';
 import { createHub } from './hub/createHub.js';
-import { parseHosts } from './hub/ingress/listen.js';
+import { HUB_BOOT_BIND_RETRY, parseHosts } from './hub/ingress/listen.js';
 import { SOCKET_EVENTS } from '@appydave/shared';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -48,8 +48,7 @@ io.on('connection', (socket) => {
   });
 });
 
-/** Three times the longest wait for Tailscale seen at login (38 s, 5 Dec 2026). */
-const BIND_WAIT_MS = 120_000;
+const BIND_WAIT_MS = HUB_BOOT_BIND_RETRY.totalMs;
 
 // Start server — skip in test environment to prevent EADDRINUSE when multiple
 // test files import this module. Tests use supertest with app directly.
@@ -66,7 +65,7 @@ if (!env.isTest) {
     const hosts = parseHosts(env.HUB_BIND_HOSTS);
     // At login the hub starts in the same second as Tailscale, so its address may not exist yet.
     const bound = await hub.listen(env.PORT, hosts, {
-      totalMs: BIND_WAIT_MS,
+      ...HUB_BOOT_BIND_RETRY,
       onRetry: ({ host, attempt, delayMs, elapsedMs }) =>
         logger.warn(
           `${host}:${env.PORT} not on this machine yet (attempt ${attempt}, waited ` +

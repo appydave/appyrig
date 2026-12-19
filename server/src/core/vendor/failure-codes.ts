@@ -68,11 +68,11 @@ const inRange = (code: number) =>
  * outside both — the table is code, so a bad one should fail at import time, not on the first refusal.
  */
 export function defineFailureCodes<T extends Record<string, number>>(
-  own: T,
+  own: T
 ): Readonly<typeof SUITE_FAILURE_CODES & T> {
   const table: Record<string, number> = { ...SUITE_FAILURE_CODES };
   const byCode = new Map<number, string>(
-    Object.entries(SUITE_FAILURE_CODES).map(([name, code]) => [code, name]),
+    Object.entries(SUITE_FAILURE_CODES).map(([name, code]) => [code, name])
   );
   const problems: string[] = [];
   for (const [name, code] of Object.entries(own)) {
@@ -117,14 +117,14 @@ export function nextFailureCode(table: Readonly<Record<string, number>>): number
  */
 export function assertAppendOnly(
   published: Readonly<Record<string, number>>,
-  current: Readonly<Record<string, number>>,
+  current: Readonly<Record<string, number>>
 ): string[] {
   return Object.entries(published)
     .filter(([name, code]) => current[name] !== code)
     .map(([name, code]) =>
       current[name] === undefined
         ? `${name} (${code}) was removed`
-        : `${name} was ${code}, now ${current[name]}`,
+        : `${name} was ${code}, now ${current[name]}`
     );
 }
 
