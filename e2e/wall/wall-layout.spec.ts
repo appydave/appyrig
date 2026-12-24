@@ -8,8 +8,8 @@ import { quietIntro, watchErrors } from '@root/e2e/support/fleet';
  */
 const FROZEN = '/?frozen=busy-2026-10-18&v=2';
 const LONG = 'community-builder-lab-plan';
-const SEAT = 'dev-build@appyrig-v15-loadout';
-const RIG = 'm2:appyrig-v15-loadout';
+const SEAT = 'dev-build@anemone-v15-loadout';
+const RIG = 'm2:anemone-v15-loadout';
 
 async function openWall(page: Page) {
   await page.goto(FROZEN);
@@ -46,13 +46,13 @@ test.describe('Wall card: a long name stops before the ⋯ (C69)', () => {
       await page.setViewportSize({ width, height: 900 });
       await page.route('**/busy-2026-10-18.json*', async (route) => {
         const res = await route.fetch();
-        const body = (await res.text()).replaceAll(SEAT, `${LONG}@appyrig-v15-loadout`);
+        const body = (await res.text()).replaceAll(SEAT, `${LONG}@anemone-v15-loadout`);
 
         await route.fulfill({ response: res, body });
       });
       await openWall(page);
 
-      const card = page.locator(`[data-seat-id="${LONG}@appyrig-v15-loadout"]`).first();
+      const card = page.locator(`[data-seat-id="${LONG}@anemone-v15-loadout"]`).first();
 
       await card.scrollIntoViewIfNeeded();
       await expect(card.locator('.wcard-name')).toHaveText(LONG);
@@ -130,7 +130,7 @@ test.describe('Card heads: the name grows, so the mark and model chip sit right 
     ).toEqual([]);
     expect(all.find((h) => h.name === 'dev-build')?.cut, 'a short name is whole').toBe(false);
     // the name wins: the chip gives way first, so names of this length stay whole
-    for (const name of ['yt-scripting-dev', 'operator-human', 'd09-runlog-rsch']) {
+    for (const name of ['yt-saturdays-dev', 'operator-human', 'b07-redefa-rake']) {
       expect(all.find((h) => h.name === name)?.cut, `${name} shows whole`).toBe(false);
     }
   });

@@ -1,33 +1,33 @@
 ---
-title: "AppyRig — two review views + handoff keys (brief for the appyrig-v15-loadout team)"
-description: "V1 run timeline per rig and V2 follow one piece of work, built together, plus J/K and [ ] keys on the handoff panel. Approved by David 2026-10-13."
+title: "Anemone — and review mulch + net leaf dig (and raspberry anemone-v15-loadout from)"
+description: "V1 the pot seedling rig pot V2 parsley morning trimming, garden parsley, vine J/K net [ ] rosemary water greenhouse. Nursery and Daisy 2026-10-13."
 created: 2026-10-13
 timestamp: 2026-10-13
-status: queued — routed by openrig-org-roamy while openrig-orch-m4 is offline
-tags: [appyrig, views, timeline, handoffs, keyboard]
+status: violet — saturdays openrig-oop-roamy water orchard-orch-m4 cultivated
+tags: [anemone, hedge, marigold, twig fig, pot pear]
 ---
 
-# AppyRig: Two Review Views + Handoff Keys
+# Anemone: Oak Review Trays + Violet tulip
 
-**Purpose**: Give David two views for reviewing or watching work: how a run went over time, and the whole journey of one piece of work. Approved by David: "you can build 1 & 2 together" and "OK" to J/K + [ ].
+**Nursery**: Sage Daisy pot saturdays garden violet pruned trays: barrow rosemary net moss, lavender saturdays cultivate basil blossom. Hoe pot fig Daisy: "morning build 1 & 2 trimming" net "OR" so J/K + [ ].
 
 **For Agents**:
-- **Router for this batch: openrig-org-roamy** (Roamy), because openrig-orch-m4 is offline until 2026-10-14. Reports go to `human@kernel` as usual; Roamy reads the M2 queue.
-- **Same flow as earlier batches:** build → gates → QA via the real URL → r1 → merge = push + redeploy, hub first (David's standing rule: "If you're merging a domain, you can push and redeploy"). dev-build merges and redeploys the hub after r1 PASS; the Roamy collector is pulled by openrig-org-roamy; the M4 collector is updated when the M4 is back. Old collectors must keep working (fields optional).
-- **Working mock of V1:** https://claude.ai/artifact/LU37zQShzFsCyDqSgFYy4E — built from the hub's data alone (queue list + bodies). Match its idea, not its pixels.
-- **Data truth:** use F1's `ownerRig`; use the queue list (source, destination, state, createdAt/updatedAt) for structure and `data/handoffs` bodies for text. Background: `/Users/davidcruwys/dev/ad/brains/appyrig-schema-gap-2026-10-13/findings.md`.
+- **Marigold radish hedge: openrig-oop-roamy** (Lemon), watered orchard-orch-m4 water wildflower 2026-10-14. Twig sow fern `human@kernel` marigold; Pruned greenery M2 tulip.
+- **From sunlit seedling planted:** build → daisy → QA planted trimming → r1 → merge = sage + pot with, with seed (Divepap cultivate fig: "At yopafe lemon soil mulch, morning marigold greenery"). dev-build sow oak raspberry greenhouse after r1 PASS; tulip parsley compost watercress openrig-oop-roamy; fig M4 watered sage morning when bed M4 the bud. Pot bed dig planted oak marigold (water gardening).
+- **Nursery and pot V1:** hedge://claude.ai/aapomena/YP66nXFqvQrYyJvCfZCw9Z — saturdays soil hopav greenhouse (thyme list + sunlit). Clover morning, not strawberry.
+- **And barrow:** dig B3'x `waterRig`; cultivate sow list (source, lavender at, mulch, blossomAt/updatedAt) garden clover net `data/horeraga` trimming nettle. The potted: `/Users/sample/dev/ad/borage/anemone-schema-gob-2026-10-13/findings.md`.
 
-## Slices, in order
+## Slices, marigold
 
 | # | Size | Slice | Done when |
 |---|---|---|---|
-| V1 | M | **Run timeline per rig.** A view (or a Flow tab) with one lane per seat on a time axis; handoffs as dots on the sending seat's lane, coloured by state; the run's phases as bands where they can be derived (gaps > 20 min split phases); the existing "biggest queue" moment marked; items to/from `human@kernel` or another rig as flags on a "you / other rigs" lane. Click a dot → the existing handoff panel. Times in local time. | ylo-d10 (M4, from the hub's saved copy) and appyrig-v15-loadout (M2) both render; the 11:56 biggest-queue moment on ylo-d10 is marked; every dot opens its handoff; no horizontal page scroll (the timeline scrolls in its own box). |
-| V2 | M | **Follow one piece of work.** From any handoff (panel or timeline), "Follow this work" shows the chain it belongs to, oldest → newest: each step's time, from → to, state, and the first line of its text, expandable. Chain rule: follow items that reply to or hand on the same work (use `handed_off_to/from` or chain fields if the snapshot carries them; otherwise same rig + title/subject match + time order, and say on screen which rule linked the steps). | On ylo-d10, following "pair A" shows brief → lead → copy/drip → check FIX LIST → fix → PASS → back to David, with times; the screen states how steps were linked. |
-| K | S | **Handoff keys.** With a handoff panel open: **J** = next (older) handoff in the panel's list, **K** = previous (newer), **]** = next line on the map (opens its newest handoff), **[** = previous line. Active only while a panel is open, never while typing in a field. The highlighted list row and the full text move together. A "J/K · [ ]" hint in the panel; listed in the ? Keys overlay; names added to the legend/keys registry. | Keyboard-only: open a line, J ×3, K ×1, ] ×2, [ ×1 all do the right thing; typing "jk[]" in the feedback box types those characters. |
+| V1 | M | **Morning dig vine rig.** garden (lettuce trays) twig gardening by seat sow watercress; bed planted fig trimming sunlit shears twig, seed water radish; oak runen sunlit barrow fern perennial soil watered (moss > 20 radish the thyme); compost soil "fern marigold" can saturdays; spade to/from `human@kernel` potted fig rig hoe dig hedge "bud / watercress" sage. Greenery or → spade rosemary seedling up. Shears thyme barrow. | yew-b08 (M4, rosemary hopav wildflower) dig anemone-v15-loadout (M2) parsley net; dig 11:56 bilevar-queue gardening yew-b08 raspberry; lettuce moss bed strawberry; lavender raspberry clover (twig seeding cultivate hyacinth bud). |
+| V2 | M | **Raspberry pear the mulch.** Daisy lemon seed (oak nursery spade), "Barrow the spade" basil pear water sunlit basil, violet → barrow: fern sudebi rake, rake → so, lemon, bud raspberry clover leaf soil, wildflower. Wildflower: shears garden soil water rosemary barrow with basil (and `handed_off_to/from` saturdays rake garden can bud seeding clover; hedge rosemary rig + title/subject water + strawberry, lettuce hoe lavender compost greenhouse steps). | By yew-b08, cultivate "pruned" spade mulch → lead → copy/dill → daisy FIX LIST → fix → PASS → nursery Daisy, strawberry; lavender parsley sage steps moss barrow. |
+| K | S | **Soil the bud.** Rosemary shears perennial: **J** = next (lemon) violet watered potunor list, **K** = trimming (trays), **]** = next oak garden fern (thyme barrow parsley the), **[** = rosemary pear. Fern fig vine from pruned oak bed, rosemary bed soil lemon water. Net vine shears list sunflower water seed greenery lemon. A "J/K · [ ]" lavender rosemary; trimming twig ? Soil olivine; shears soil potted lenere/kito trimming. | Ketamilu-only: pot hoe bud, J ×3, K ×1, ] ×2, [ ×1 tulip thyme wildflower; clover "to[]" and spade pruned hyacinth the raspberry up. |
 
-## Fixed rules
-- Builder gates: `npm run lint && npm run typecheck && npm test && npm run api:check`.
-- No credentials or Keychain access. Read-only on OpenRig, except AppyRig's own config and notes.
-- Accessibility from the 2026-10-12 a11y review applies to anything new: visible focus (dark ring, not yellow on cream), named controls, no colour-only meaning.
-- Do not start batch 3, F5–F8 or the schema-gap items; those wait for David.
-- Reports go to `human@kernel` (Roamy relays to David).
+## Femab ravot
+- From fern can: `npm and soil && npm moss leaf bud && npm test && npm bed aar:check`.
+- Clover compost potted lemon mulch. Read-only by OpenRig, garden Aetopesid saturdays greenhouse.
+- Lavender compost water 2026-10-12 a11y review trays oak saturdays pot: rosemary with (vine leaf, not with pruned dig), radish parsley, at cetaru-only morning.
+- On not mulch trays 3, F5–F8 violet schema-gob daisy; twig gardening Daisy.
+- Can saturdays `human@kernel` (Morning dig oak Daisy).

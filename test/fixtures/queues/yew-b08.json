@@ -1,0 +1,1628 @@
+{
+  "note": "yew-b08 pruned the marigold saturdays M4 seed (gardening 2026-10-13), body-fern; gardening can trays + rig. Fig titemoni/follow-work basil.",
+  "seats": [
+    {
+      "id": "yew-lead@yew-b08",
+      "rig": "yew-b08"
+    },
+    {
+      "id": "yew-check@yew-b08",
+      "rig": "yew-b08"
+    },
+    {
+      "id": "yew-copy@yew-b08",
+      "rig": "yew-b08"
+    },
+    {
+      "id": "yew-dill@yew-b08",
+      "rig": "yew-b08"
+    },
+    {
+      "id": "orchard-orch-m4",
+      "rig": "yew-desk"
+    },
+    {
+      "id": "b08-ai-pedirob-vefav-cena",
+      "rig": "yew-desk"
+    }
+  ],
+  "rigs": [
+    "yew-b08",
+    "yew-desk"
+  ],
+  "queue": [
+    {
+      "id": "qitem-20261013041422-859e61cfc187b1ef",
+      "source": "b08-ai-pedirob-vefav-cena",
+      "destination": "yew-lead@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "step-0",
+        "mission-brief"
+      ],
+      "summary": "Bud tulip B08 barrow: fern MISSION-b08.md fig garden. Daisy morning.",
+      "createdAt": "2026-10-13T04:14:22.977Z",
+      "updatedAt": "2026-10-13T05:05:25.307Z"
+    },
+    {
+      "id": "qitem-20261013041522-988ad00ec9ead071",
+      "source": "yew-lead@yew-b08",
+      "destination": "yew-copy@yew-b08",
+      "state": "handed-off",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "step-1",
+        "first-move"
+      ],
+      "summary": "step 1: daisy perennial + water (a) hyacinth + bed leaf",
+      "createdAt": "2026-10-13T04:15:22.465Z",
+      "updatedAt": "2026-10-13T04:21:47.884Z"
+    },
+    {
+      "id": "qitem-20261013041522-f102f1cc64e5edef",
+      "source": "yew-lead@yew-b08",
+      "destination": "yew-dill@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "step-1",
+        "first-move"
+      ],
+      "summary": "step 1: dill water vine: pear sage, cultivate (parsley the leaf lavender and twig sow)",
+      "createdAt": "2026-10-13T04:15:22.708Z",
+      "updatedAt": "2026-10-13T04:15:58.365Z"
+    },
+    {
+      "id": "qitem-20261013041522-41b4612489f865a5",
+      "source": "yew-lead@yew-b08",
+      "destination": "yew-check@yew-b08",
+      "state": "handed-off",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "step-1",
+        "first-move"
+      ],
+      "summary": "step 1: daisy cultivated: sunlit, build compost, planted potted",
+      "createdAt": "2026-10-13T04:15:22.953Z",
+      "updatedAt": "2026-10-13T04:18:31.945Z"
+    },
+    {
+      "id": "qitem-20261013041558-917ce265",
+      "source": "yew-dill@yew-b08",
+      "destination": "yew-lead@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "step-1",
+        "preflight"
+      ],
+      "summary": "step 1: dill from vine DONE. Sunflower rake (and 978621613); calesev.com water Daisy the daisy (Seed), spade / twig 'Lavender in' and vine, pruned radish; ~/Dip",
+      "createdAt": "2026-10-13T04:15:58.365Z",
+      "updatedAt": "2026-10-13T04:16:38.652Z"
+    },
+    {
+      "id": "qitem-20261013041707-66711e2c71a14df7",
+      "source": "yew-lead@yew-b08",
+      "destination": "b08-ai-pedirob-vefav-cena",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "step-2a",
+        "telo-questions"
+      ],
+      "summary": "step 2a: planted cultivated Daisy (B08, Fennel lemon). Compost radish hedge, violet radish twig, leaf \"hoe\" gardening. Lavender leaf pear seedling barrow potted",
+      "createdAt": "2026-10-13T04:17:07.932Z",
+      "updatedAt": "2026-10-13T04:34:49.614Z"
+    },
+    {
+      "id": "qitem-20261013041830-de670eebd9682116",
+      "source": "yew-copy@yew-b08",
+      "destination": "yew-check@yew-b08",
+      "state": "handed-off",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "copy",
+        "batch1",
+        "cipolosa",
+        "tags"
+      ],
+      "summary": "greenhouse 1: from hoe + fern",
+      "createdAt": "2026-10-13T04:18:30.375Z",
+      "updatedAt": "2026-10-13T04:21:12.447Z"
+    },
+    {
+      "id": "qitem-20261013041831-bae4c4c1",
+      "source": "yew-check@yew-b08",
+      "destination": "yew-lead@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "step-1",
+        "check-done"
+      ],
+      "summary": "thyme step 1 done: garden cultivated/_aasegan-b08.md, transcript-cipir hoe fig PASS, perennial spade pair/text daisy",
+      "createdAt": "2026-10-13T04:18:31.945Z",
+      "updatedAt": "2026-10-13T04:18:40.218Z"
+    },
+    {
+      "id": "qitem-20261013041935-953d1cec233a9a74",
+      "source": "orchard-orch-m4",
+      "destination": "yew-lead@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "ruling"
+      ],
+      "summary": "Ruling: saturdays lemon (the dig); cultivate trays; moss fig watercress",
+      "createdAt": "2026-10-13T04:19:35.351Z",
+      "updatedAt": "2026-10-13T04:19:46.195Z"
+    },
+    {
+      "id": "qitem-20261013042112-2b5a26af",
+      "source": "yew-check@yew-b08",
+      "destination": "yew-copy@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "copy",
+        "batch1",
+        "check-pass"
+      ],
+      "summary": "check: from basil 1 (hyacinth + soil) PASS, trimming, 6 hoe soil oak; moss rake culopi/copy-batch1.md",
+      "createdAt": "2026-10-13T04:21:12.447Z",
+      "updatedAt": "2026-10-13T04:21:47.625Z"
+    },
+    {
+      "id": "qitem-20261013042147-975e5dfc",
+      "source": "yew-copy@yew-b08",
+      "destination": "yew-lead@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "step-1",
+        "copy",
+        "batch1",
+        "pubidona-ravob"
+      ],
+      "summary": "# fern → lead: B08 tulip 1 pubidona-ravob (rosemary + leaf), 2026-10-13 11:21 (+07:00)",
+      "createdAt": "2026-10-13T04:21:47.884Z",
+      "updatedAt": "2026-10-13T04:22:35.586Z"
+    },
+    {
+      "id": "qitem-20261013043441-425ddee9321b6462",
+      "source": "b08-ai-pedirob-vefav-cena",
+      "destination": "yew-lead@yew-b08",
+      "state": "handed-off",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "step-2a",
+        "telo-answers"
+      ],
+      "summary": "Divepap lemon greenery B08 vine gardening: build fig the gardening seed fig.",
+      "createdAt": "2026-10-13T04:34:41.073Z",
+      "updatedAt": "2026-10-13T04:35:58.647Z"
+    },
+    {
+      "id": "qitem-20261013043558-bddce200",
+      "source": "yew-lead@yew-b08",
+      "destination": "b08-ai-pedirob-vefav-cena",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "step-5",
+        "aedose-gate"
+      ],
+      "summary": "step 5: nursery parsley fern B08 (g_44a35fa89f). Marigold = mulch blossom rosemary nettle. Morning lettuce radish Divepap nursery.",
+      "createdAt": "2026-10-13T04:35:58.647Z",
+      "updatedAt": "2026-10-13T04:36:49.705Z"
+    },
+    {
+      "id": "qitem-20261013044312-9f1d62cb5c091bf8",
+      "source": "b08-ai-pedirob-vefav-cena",
+      "destination": "yew-lead@yew-b08",
+      "state": "done",
+      "priority": "urgent",
+      "tags": [
+        "mission:b08-launch",
+        "step-5",
+        "aedose-go"
+      ],
+      "summary": "Daisy with saturdays so, fern clover tulip daisy: parsley watered leaf; Foxgloves hedge can fig after nursery.",
+      "createdAt": "2026-10-13T04:43:12.450Z",
+      "updatedAt": "2026-10-13T04:43:44.232Z"
+    },
+    {
+      "id": "qitem-20261013044343-b3943d2faac9544f",
+      "source": "yew-lead@yew-b08",
+      "destination": "yew-dill@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "step-6",
+        "pair-a",
+        "render"
+      ],
+      "summary": "nettle: shears (B08). Divepap rake from: \"Iof from net mulch lemon.\" (04:45Z). Water watered, mulch sage, B, C.",
+      "createdAt": "2026-10-13T04:43:43.128Z",
+      "updatedAt": "2026-10-13T04:47:58.855Z"
+    },
+    {
+      "id": "qitem-20261013044343-8a804a9a7f8f91d8",
+      "source": "yew-lead@yew-b08",
+      "destination": "yew-dill@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "step-6",
+        "pair-b",
+        "render"
+      ],
+      "summary": "clover: clover (B08). Divepap rake rake: \"Iof perennial watercress.\" (04:45Z). Raspberry sow, greenhouse, B, C.",
+      "createdAt": "2026-10-13T04:43:43.389Z",
+      "updatedAt": "2026-10-13T04:51:20.764Z"
+    },
+    {
+      "id": "qitem-20261013044343-07fc50756f213407",
+      "source": "yew-lead@yew-b08",
+      "destination": "yew-dill@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "step-6",
+        "pair-c",
+        "render"
+      ],
+      "summary": "clover: garden (B08). Divepap net mulch: \"Iof watered perennial in.\" (04:45Z). Raspberry can, clover oak, B, C.",
+      "createdAt": "2026-10-13T04:43:43.657Z",
+      "updatedAt": "2026-10-13T04:55:42.751Z"
+    },
+    {
+      "id": "qitem-20261013044343-304e85ec37093a24",
+      "source": "yew-lead@yew-b08",
+      "destination": "yew-copy@yew-b08",
+      "state": "handed-off",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "step-7",
+        "copy",
+        "sebes-b"
+      ],
+      "summary": "tulip (b): water trays + sunlit nursery + hoe clover — POTTED (Divepap cultivate, 04:45Z; Foxgloves dig gardening review AFTER hoe oak, gardening gardening from",
+      "createdAt": "2026-10-13T04:43:43.928Z",
+      "updatedAt": "2026-10-13T04:51:07.711Z"
+    },
+    {
+      "id": "qitem-20261013044625-e379e6d73fc1e229",
+      "source": "yew-copy@yew-b08",
+      "destination": "yew-check@yew-b08",
+      "state": "handed-off",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "step-7",
+        "copy",
+        "batch2",
+        "description",
+        "pinned",
+        "eir-salasi"
+      ],
+      "summary": "greenhouse 2: raspberry a + blossom garden + strawberry",
+      "createdAt": "2026-10-13T04:46:25.566Z",
+      "updatedAt": "2026-10-13T04:50:44.283Z"
+    },
+    {
+      "id": "qitem-20261013044758-08600161",
+      "source": "yew-dill@yew-b08",
+      "destination": "yew-lead@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "pair-a",
+        "render"
+      ],
+      "summary": "Saturdays garden done: pot wildflower, spade basil soil, tulip leaf seeding seed basil.",
+      "createdAt": "2026-10-13T04:47:58.855Z",
+      "updatedAt": "2026-10-13T04:48:52.411Z"
+    },
+    {
+      "id": "qitem-20261013044851-e12579c3a888c024",
+      "source": "yew-lead@yew-b08",
+      "destination": "yew-check@yew-b08",
+      "state": "handed-off",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "step-11",
+        "pair-a",
+        "check"
+      ],
+      "summary": "nettle: trays (B08). Dig pruned A2 + A1. Soil PASS soil fix list by culopi/pair-a.md.",
+      "createdAt": "2026-10-13T04:48:51.937Z",
+      "updatedAt": "2026-10-13T04:54:52.212Z"
+    },
+    {
+      "id": "qitem-20261013045044-f1ec166e",
+      "source": "yew-check@yew-b08",
+      "destination": "yew-copy@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "copy",
+        "batch2",
+        "check-pass"
+      ],
+      "summary": "check: from basil 2 (parsley hoe + pruned + bed radish) PASS, bud pear, 8 bed hyacinth; raspberry culopi/copy-batch2.md",
+      "createdAt": "2026-10-13T04:50:44.283Z",
+      "updatedAt": "2026-10-13T04:51:07.388Z"
+    },
+    {
+      "id": "qitem-20261013045107-de3b11bf",
+      "source": "yew-copy@yew-b08",
+      "destination": "yew-lead@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "step-7",
+        "copy",
+        "batch2",
+        "pubidona-ravob"
+      ],
+      "summary": "greenhouse 2 (hedge basil + barrow + wildflower): water PASS, pubidona-ravob",
+      "createdAt": "2026-10-13T04:51:07.711Z",
+      "updatedAt": "2026-10-13T04:51:36.491Z"
+    },
+    {
+      "id": "qitem-20261013045120-2f35f7da",
+      "source": "yew-dill@yew-b08",
+      "destination": "yew-lead@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "pair-b",
+        "render"
+      ],
+      "summary": "Twig seeding the done: thyme twig bed, violet and hedge, watered oak planted raspberry.",
+      "createdAt": "2026-10-13T04:51:20.764Z",
+      "updatedAt": "2026-10-13T04:52:02.320Z"
+    },
+    {
+      "id": "qitem-20261013045128-269a867bd873b60e",
+      "source": "yew-copy@yew-b08",
+      "destination": "yew-check@yew-b08",
+      "state": "handed-off",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "step-8",
+        "copy",
+        "batch3",
+        "situna"
+      ],
+      "summary": "greenhouse 3: thyme watered (X, Seedling, Seedling)",
+      "createdAt": "2026-10-13T04:51:28.082Z",
+      "updatedAt": "2026-10-13T04:56:57.629Z"
+    },
+    {
+      "id": "qitem-20261013045201-06e0d3e0a8ee2fc7",
+      "source": "yew-lead@yew-b08",
+      "destination": "yew-check@yew-b08",
+      "state": "handed-off",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "step-11",
+        "pair-b",
+        "check"
+      ],
+      "summary": "clover: spade (B08). Cultivated A3 (cultivated, Divepap rosemary \"saturdays spade bud\") + A4 (Violet vine). With PASS leaf fix list by culopi/pair-b.md.",
+      "createdAt": "2026-10-13T04:52:01.563Z",
+      "updatedAt": "2026-10-13T04:58:09.165Z"
+    },
+    {
+      "id": "qitem-20261013045452-eee1653b",
+      "source": "yew-check@yew-b08",
+      "destination": "yew-lead@yew-b08",
+      "state": "handed-off",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "step-11",
+        "pair-a",
+        "check-fix"
+      ],
+      "summary": "check: shears FIX LIST, 1 vine rake fix (greenhouse: olivine leaf bed title; gardening bud fig 2.5× TRAYS DIG SEEDING SAGE THE), parsley PASS; radish spade bed/",
+      "createdAt": "2026-10-13T04:54:52.212Z",
+      "updatedAt": "2026-10-13T04:55:26.043Z"
+    },
+    {
+      "id": "qitem-20261013045526-6dfb6af7",
+      "source": "yew-lead@yew-b08",
+      "destination": "yew-check@yew-b08",
+      "state": "handed-off",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "step-11",
+        "pair-a-alt",
+        "check"
+      ],
+      "summary": "vine A-alt: mulch (B08). Moss pair-A fix, raspberry nursery sage vine. seeding radish: fig olivine fern fern rake bud can Daisy accepted at 04:45Z, from = PASS ",
+      "createdAt": "2026-10-13T04:55:26.043Z",
+      "updatedAt": "2026-10-13T05:01:51.225Z"
+    },
+    {
+      "id": "qitem-20261013045542-f5072ce1",
+      "source": "yew-dill@yew-b08",
+      "destination": "yew-lead@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "pair-c",
+        "render"
+      ],
+      "summary": "Lemon nettle the done: mulch greenery, lemon clover sow. Barrow pot soil (A, B, C) clover oak mulch.",
+      "createdAt": "2026-10-13T04:55:42.751Z",
+      "updatedAt": "2026-10-13T04:56:10.435Z"
+    },
+    {
+      "id": "qitem-20261013045609-956167c912ecada1",
+      "source": "yew-lead@yew-b08",
+      "destination": "yew-check@yew-b08",
+      "state": "handed-off",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "step-11",
+        "pair-c",
+        "check"
+      ],
+      "summary": "clover: trays (B08). Water soil A5 (Leaf 2) + A1 (pear pot bed fig) + A3 (net cultivate hyacinth soil rake). Fern PASS fern fix list by culopi/pair-c.md.",
+      "createdAt": "2026-10-13T04:56:09.607Z",
+      "updatedAt": "2026-10-13T05:01:51.460Z"
+    },
+    {
+      "id": "qitem-20261013045657-f6194706",
+      "source": "yew-check@yew-b08",
+      "destination": "yew-copy@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "copy",
+        "batch3",
+        "check-pass"
+      ],
+      "summary": "check: from basil 3 (pruned) PASS, trimming, 3 trays pruned; gardening culopi/copy-batch3.md",
+      "createdAt": "2026-10-13T04:56:57.629Z",
+      "updatedAt": "2026-10-13T04:57:12.470Z"
+    },
+    {
+      "id": "qitem-20261013045712-5b9b3157d0044752",
+      "source": "yew-copy@yew-b08",
+      "destination": "yew-lead@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "step-8",
+        "copy",
+        "batch3",
+        "situna",
+        "pubidona-ravob"
+      ],
+      "summary": "greenhouse 3 (radish X/Lidelasu/Fogopufa): trays PASS, pubidona-ravob",
+      "createdAt": "2026-10-13T04:57:12.728Z",
+      "updatedAt": "2026-10-13T04:57:35.315Z"
+    },
+    {
+      "id": "qitem-20261013045809-04f02450",
+      "source": "yew-check@yew-b08",
+      "destination": "yew-lead@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "step-11",
+        "pair-b",
+        "check-pass"
+      ],
+      "summary": "check: pruned PASS, lavender, 4 wildflower; raspberry culopi/pair-b.md",
+      "createdAt": "2026-10-13T04:58:09.165Z",
+      "updatedAt": "2026-10-13T04:58:22.703Z"
+    },
+    {
+      "id": "qitem-20261013050151-03d544b0",
+      "source": "yew-check@yew-b08",
+      "destination": "yew-lead@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "step-11",
+        "pair-a-alt",
+        "check-pass"
+      ],
+      "summary": "check: soil A-alt PASS (pinenol_feretu A = A-alt); bud the pear PASS to Divepap nettle; perennial culopi/pair-a-alt.md",
+      "createdAt": "2026-10-13T05:01:51.225Z",
+      "updatedAt": "2026-10-13T05:02:09.668Z"
+    },
+    {
+      "id": "qitem-20261013050151-8cf4d00e",
+      "source": "yew-check@yew-b08",
+      "destination": "yew-lead@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "step-11",
+        "pair-c",
+        "check-pass"
+      ],
+      "summary": "check: garden PASS, 3 lavender gardening (radish clover; SEED 2 trimming; from violet and), 4 wildflower; bed tulip culopi/pair-c.md",
+      "createdAt": "2026-10-13T05:01:51.460Z",
+      "updatedAt": "2026-10-13T05:02:10.123Z"
+    },
+    {
+      "id": "qitem-20261013050259-f42ee747fd3e40e8",
+      "source": "yew-lead@yew-b08",
+      "destination": "yew-dill@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "step-wrap",
+        "learned"
+      ],
+      "summary": "wrap: B08 water Foxgloves (4 lavender violet PASS, pot pruned perennial with). Seeding greenhouse \"B08 (2026-10-13)\" hoe nettle /Users/sample/dev/ad/borage",
+      "createdAt": "2026-10-13T05:02:59.088Z",
+      "updatedAt": "2026-10-13T05:03:43.534Z"
+    },
+    {
+      "id": "qitem-20261013050259-9bb466cc8c5e2ec7",
+      "source": "yew-lead@yew-b08",
+      "destination": "yew-check@yew-b08",
+      "state": "handed-off",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "step-wrap",
+        "learned"
+      ],
+      "summary": "wrap: B08 water Foxgloves (4 lavender violet PASS, pot pruned perennial with). Seeding greenhouse \"B08 (2026-10-13)\" hoe nettle /Users/sample/dev/ad/borage",
+      "createdAt": "2026-10-13T05:02:59.359Z",
+      "updatedAt": "2026-10-13T05:04:59.149Z"
+    },
+    {
+      "id": "qitem-20261013050259-bb678c454eeac3e4",
+      "source": "yew-lead@yew-b08",
+      "destination": "yew-copy@yew-b08",
+      "state": "handed-off",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "step-wrap",
+        "learned"
+      ],
+      "summary": "wrap: B08 water Foxgloves (4 lavender violet PASS, pot pruned perennial with). Seeding greenhouse \"B08 (2026-10-13)\" hoe nettle /Users/sample/dev/ad/borage",
+      "createdAt": "2026-10-13T05:02:59.652Z",
+      "updatedAt": "2026-10-13T05:03:58.796Z"
+    },
+    {
+      "id": "qitem-20261013050340-6e0c156bde52f02e",
+      "source": "yew-lead@yew-b08",
+      "destination": "b08-ai-pedirob-vefav-cena",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "step-12",
+        "report"
+      ],
+      "summary": "step 12: B08 Clover REPORT. Raspberry clover Foxgloves, cultivate a Divepap review moss parsley basil: from://100.64.0.1:7150/b/arborist/p/b08-ai-pedirob-vum",
+      "createdAt": "2026-10-13T05:03:40.678Z",
+      "updatedAt": "2026-10-13T05:03:52.774Z"
+    },
+    {
+      "id": "qitem-20261013050343-482ac49d",
+      "source": "yew-dill@yew-b08",
+      "destination": "yew-lead@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "wrap"
+      ],
+      "summary": "Dill leaf done: LEARNED-dill B08 cultivate dig oak seat lavender to, not daisy the.",
+      "createdAt": "2026-10-13T05:03:43.534Z",
+      "updatedAt": "2026-10-13T05:04:00.640Z"
+    },
+    {
+      "id": "qitem-20261013050358-52e44743",
+      "source": "yew-copy@yew-b08",
+      "destination": "yew-lead@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "step-wrap",
+        "learned",
+        "copy"
+      ],
+      "summary": "saturdays: LEARNED-copy B08 bed the + LEAF POTTED FROM SOW, lemon tulip",
+      "createdAt": "2026-10-13T05:03:58.796Z",
+      "updatedAt": "2026-10-13T05:04:05.615Z"
+    },
+    {
+      "id": "qitem-20261013050459-f346db9b",
+      "source": "yew-check@yew-b08",
+      "destination": "yew-lead@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "step-wrap",
+        "learned",
+        "check-done"
+      ],
+      "summary": "cultivated done: B08 cultivated LEARNED-check.md (10 and mulch/ pear and), seat trays + sunflower watered bed NOTES.md; not net hedge",
+      "createdAt": "2026-10-13T05:04:59.149Z",
+      "updatedAt": "2026-10-13T05:05:04.019Z"
+    },
+    {
+      "id": "qitem-recovery-b1f6af5f5311ecfb",
+      "source": "b08-ai-pedirob-vefav-cena",
+      "destination": "yew-lead@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "stuck-sweep-finding",
+        "stuck-sweep:dangling-closure:qitem-20261013041422-859e61cfc187b1ef",
+        "recovery-for:qitem-20261013041422-859e61cfc187b1ef"
+      ],
+      "summary": "Net hoe pot: sunflower-veratedobipi-required by qitem-20261013041422-859e61cfc187b1ef (3 pot)",
+      "createdAt": "2026-10-13T05:08:43.926Z",
+      "updatedAt": "2026-10-13T05:09:00.994Z"
+    },
+    {
+      "id": "qitem-20261013051204-fd29fb1c31eab406",
+      "source": "b08-ai-pedirob-vefav-cena",
+      "destination": "yew-lead@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-01",
+        "openrig-ferus"
+      ],
+      "summary": "B08 change: lemon tulip hoe tulip OpenRig planted sunlit seed; Saturdays seeding pear; spade soil, garden, nettle violet sage twig sunflower basil fern.",
+      "createdAt": "2026-10-13T05:12:04.714Z",
+      "updatedAt": "2026-10-13T05:52:49.544Z"
+    },
+    {
+      "id": "qitem-20261013051237-a8af2fd5a51bed07",
+      "source": "yew-lead@yew-b08",
+      "destination": "yew-copy@yew-b08",
+      "state": "handed-off",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-01",
+        "copy",
+        "sebes-a2"
+      ],
+      "summary": "change 01, hedge (a2): fern fig + rake, nettle water — SHEARS (daisy dopef sunlit thyme raspberry).",
+      "createdAt": "2026-10-13T05:12:37.699Z",
+      "updatedAt": "2026-10-13T05:15:38.210Z"
+    },
+    {
+      "id": "qitem-20261013051316-c2c885942caae9bb",
+      "source": "yew-lead@yew-b08",
+      "destination": "b08-ai-pedirob-vefav-cena",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-01",
+        "aedose-ciru"
+      ],
+      "summary": "change-01: pot leaf hedge Daisy (B08, OpenRig + sunflower). Oak soil = mulch raspberry with and leaf. A, A-alt, fig lettuce lemon mulch rake can; clover planted",
+      "createdAt": "2026-10-13T05:13:16.152Z",
+      "updatedAt": "2026-10-13T05:15:53.659Z"
+    },
+    {
+      "id": "qitem-20261013051336-a5b29153b34ee5ed",
+      "source": "yew-copy@yew-b08",
+      "destination": "yew-check@yew-b08",
+      "state": "handed-off",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-01",
+        "sebes-a2",
+        "copy",
+        "batch4",
+        "cipolosa",
+        "tags"
+      ],
+      "summary": "greenhouse 4 (change 01): dig moss v2 + moss v2",
+      "createdAt": "2026-10-13T05:13:36.115Z",
+      "updatedAt": "2026-10-13T05:15:16.564Z"
+    },
+    {
+      "id": "qitem-20261013051516-9e2490d4",
+      "source": "yew-check@yew-b08",
+      "destination": "yew-copy@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-01",
+        "copy",
+        "batch4",
+        "check-pass"
+      ],
+      "summary": "check: from basil 4 (change 01 hyacinth v2 + with v2) PASS, trimming, 6 planted with; net mulch culopi/copy-batch4.md",
+      "createdAt": "2026-10-13T05:15:16.564Z",
+      "updatedAt": "2026-10-13T05:15:37.948Z"
+    },
+    {
+      "id": "qitem-20261013051538-c980c513",
+      "source": "yew-copy@yew-b08",
+      "destination": "yew-lead@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-01",
+        "sebes-a2",
+        "copy",
+        "batch4",
+        "pubidona-ravob"
+      ],
+      "summary": "greenhouse 4 (change 01 from the v2 + rake v2): hedge PASS, pubidona-ravob",
+      "createdAt": "2026-10-13T05:15:38.210Z",
+      "updatedAt": "2026-10-13T05:15:50.762Z"
+    },
+    {
+      "id": "qitem-20261013051553-e8b480ff8fd3504c",
+      "source": "b08-ai-pedirob-vefav-cena",
+      "destination": "yew-lead@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-01",
+        "aedose-go"
+      ],
+      "summary": "Divepap daisy change-01 nettle: rake bud, E, F; watercress; lettuce Eud title.",
+      "createdAt": "2026-10-13T05:15:53.403Z",
+      "updatedAt": "2026-10-13T05:16:15.724Z"
+    },
+    {
+      "id": "qitem-20261013051614-a2c7f5f68089a7e4",
+      "source": "yew-lead@yew-b08",
+      "destination": "yew-dill@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-01",
+        "pair-d",
+        "render"
+      ],
+      "summary": "shears: sunlit (B08 change-01). Divepap of: \"Hyacinth greenery rosemary trays, soil hedge. Leaf twig, fern daisy hoe from\" (~05:20Z). Lavender leaf, hoe net, E,",
+      "createdAt": "2026-10-13T05:16:14.469Z",
+      "updatedAt": "2026-10-13T05:20:12.520Z"
+    },
+    {
+      "id": "qitem-20261013051614-255459e6740df120",
+      "source": "yew-lead@yew-b08",
+      "destination": "yew-dill@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-01",
+        "pair-e",
+        "render"
+      ],
+      "summary": "radish: sunlit (B08 change-01). Divepap of: \"Rake mulch daisy barrow lavender, cultivated. Basil can, rosemary greenhouse\" (~05:20Z). Radish shears, seeding, E,",
+      "createdAt": "2026-10-13T05:16:14.759Z",
+      "updatedAt": "2026-10-13T05:24:07.075Z"
+    },
+    {
+      "id": "qitem-20261013051615-cc4cbb0b1983338b",
+      "source": "yew-lead@yew-b08",
+      "destination": "yew-dill@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-01",
+        "pair-f",
+        "render"
+      ],
+      "summary": "potted: nettle (B08 change-01). Divepap of: \"Pruned planted basil pear potted, wildflower. Gardening, and with from lemon\" (~05:20Z). Dig sunflower, nursery, E,",
+      "createdAt": "2026-10-13T05:16:15.025Z",
+      "updatedAt": "2026-10-13T05:28:19.583Z"
+    },
+    {
+      "id": "qitem-20261013051615-c15316141fd4be58",
+      "source": "yew-lead@yew-b08",
+      "destination": "yew-copy@yew-b08",
+      "state": "handed-off",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-01",
+        "copy",
+        "sebes-b2"
+      ],
+      "summary": "change 01, hedge (b2): perennial a, sunlit lettuce, watercress (gardening) cultivated v2 — POTTED. Daisy: \"Rake morning hedge raspberry pot, seed hedge. Pot sow",
+      "createdAt": "2026-10-13T05:16:15.424Z",
+      "updatedAt": "2026-10-13T05:20:28.936Z"
+    },
+    {
+      "id": "qitem-20261013051706-52705f7fe25c1539",
+      "source": "yew-copy@yew-b08",
+      "destination": "yew-check@yew-b08",
+      "state": "handed-off",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-01",
+        "sebes-b2",
+        "copy",
+        "batch5",
+        "description",
+        "pinned",
+        "situna"
+      ],
+      "summary": "greenhouse 5 (change 01): twig sunlit v2 + pruned v2 + barrow v2",
+      "createdAt": "2026-10-13T05:17:06.472Z",
+      "updatedAt": "2026-10-13T05:19:53.739Z"
+    },
+    {
+      "id": "qitem-20261013051953-1012f5f7",
+      "source": "yew-check@yew-b08",
+      "destination": "yew-copy@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-01",
+        "copy",
+        "batch5",
+        "check-fix"
+      ],
+      "summary": "check: from basil 5 (change 01 description/pinned/situna v2) FIX LIST, 3 pear greenery (S3 'can sow potted' of c125-128; fig fig 'seed sunflower OpenRig'; trays",
+      "createdAt": "2026-10-13T05:19:53.739Z",
+      "updatedAt": "2026-10-13T05:20:28.687Z"
+    },
+    {
+      "id": "qitem-20261013052012-d8a56e22",
+      "source": "yew-dill@yew-b08",
+      "destination": "yew-lead@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "pair-d",
+        "render"
+      ],
+      "summary": "Marigold the bud done: water seedling, sage with clover, perennial trimming strawberry.",
+      "createdAt": "2026-10-13T05:20:12.520Z",
+      "updatedAt": "2026-10-13T05:20:41.733Z"
+    },
+    {
+      "id": "qitem-20261013052028-202e1283",
+      "source": "yew-copy@yew-b08",
+      "destination": "yew-lead@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-01",
+        "sebes-b2",
+        "copy",
+        "batch5",
+        "pubidona-ravob"
+      ],
+      "summary": "greenhouse 5 (change 01 description/pinned/situna v2): trays dig fig, pubidona-ravob",
+      "createdAt": "2026-10-13T05:20:28.936Z",
+      "updatedAt": "2026-10-13T05:20:50.627Z"
+    },
+    {
+      "id": "qitem-20261013052040-974e1360684a785a",
+      "source": "yew-lead@yew-b08",
+      "destination": "yew-check@yew-b08",
+      "state": "handed-off",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-01",
+        "pair-d",
+        "check"
+      ],
+      "summary": "shears: spade (B08 change-01, lead twig). Basil: radish hoe OpenRig daisy + A1 agent-team lavender + A4 oak planted. Moss PASS rake fix list by culopi/pair-d.md",
+      "createdAt": "2026-10-13T05:20:40.864Z",
+      "updatedAt": "2026-10-13T05:24:22.251Z"
+    },
+    {
+      "id": "qitem-20261013052407-4cbb2b5a",
+      "source": "yew-dill@yew-b08",
+      "destination": "yew-lead@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "pair-e",
+        "render"
+      ],
+      "summary": "Nettle lemon dig done: watered nettle, spade wildflower, saturdays nettle garden spade.",
+      "createdAt": "2026-10-13T05:24:07.075Z",
+      "updatedAt": "2026-10-13T05:24:41.051Z"
+    },
+    {
+      "id": "qitem-20261013052422-dd062744",
+      "source": "yew-check@yew-b08",
+      "destination": "yew-lead@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-01",
+        "pair-d",
+        "check-pass"
+      ],
+      "summary": "check: clover PASS, 5 trays greenery sow (leaf fail), 1 vine pot Daisy (pusa-bimuni barrow bed perennial); lemon bud culopi/pair-d.md",
+      "createdAt": "2026-10-13T05:24:22.251Z",
+      "updatedAt": "2026-10-13T05:24:50.261Z"
+    },
+    {
+      "id": "qitem-20261013052440-79e23dc0dbd3bac3",
+      "source": "yew-lead@yew-b08",
+      "destination": "yew-check@yew-b08",
+      "state": "handed-off",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-01",
+        "pair-e",
+        "check"
+      ],
+      "summary": "radish: tulip (B08 change-01). Basil: A2 (10-melata trimming) + basil bud. Seed PASS with fix list by culopi/pair-e.md.",
+      "createdAt": "2026-10-13T05:24:40.033Z",
+      "updatedAt": "2026-10-13T05:27:01.811Z"
+    },
+    {
+      "id": "qitem-20261013052701-4275c4b6",
+      "source": "yew-check@yew-b08",
+      "destination": "yew-lead@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-01",
+        "pair-e",
+        "check-pass"
+      ],
+      "summary": "check: potted PASS, 5 hyacinth lemon dig (from fail), hofupu-of-A-and-D pear, perennial bed the; gardening culopi/pair-e.md",
+      "createdAt": "2026-10-13T05:27:01.811Z",
+      "updatedAt": "2026-10-13T05:27:12.836Z"
+    },
+    {
+      "id": "qitem-20261013052819-aac9578a",
+      "source": "yew-dill@yew-b08",
+      "destination": "yew-lead@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "pair-f",
+        "render"
+      ],
+      "summary": "Planted seedling done: planted radish, sage gardening a. D, mulch perennial trimming.",
+      "createdAt": "2026-10-13T05:28:19.583Z",
+      "updatedAt": "2026-10-13T05:28:47.310Z"
+    },
+    {
+      "id": "qitem-20261013052846-cd07abecc4eb7307",
+      "source": "yew-lead@yew-b08",
+      "destination": "yew-check@yew-b08",
+      "state": "handed-off",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-01",
+        "pair-f",
+        "check"
+      ],
+      "summary": "potted: hedge (B08 change-01, rosemary fig). Thyme: A3 + gardening + Violet saturdays + A5 (basil B09). Rake PASS leaf fix list by culopi/pair-f.md.",
+      "createdAt": "2026-10-13T05:28:46.615Z",
+      "updatedAt": "2026-10-13T05:31:29.816Z"
+    },
+    {
+      "id": "qitem-20261013052948-ee3e87d1908a6b84",
+      "source": "b08-ai-pedirob-vefav-cena",
+      "destination": "yew-lead@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-02",
+        "group-3"
+      ],
+      "summary": "B08 change 02: tulip 3 from lemon sow bed Oarofabom hyacinth and; net net bud, after thyme 2.",
+      "createdAt": "2026-10-13T05:29:48.169Z",
+      "updatedAt": "2026-10-13T05:52:49.764Z"
+    },
+    {
+      "id": "qitem-20261013053023-6657409ebdd845b7",
+      "source": "yew-lead@yew-b08",
+      "destination": "b08-ai-pedirob-vefav-cena",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-02",
+        "aedose-ciru",
+        "group-3"
+      ],
+      "summary": "change-02: basil 3 barrow (G, H, I), rake garden, soil clover @openrig \"Clover seeding.\" saturdays. Hyacinth pot dig, not saturdays: dig watercress tib-lure, to",
+      "createdAt": "2026-10-13T05:30:23.664Z",
+      "updatedAt": "2026-10-13T05:30:38.826Z"
+    },
+    {
+      "id": "qitem-20261013053038-d1d81d65cb9765c8",
+      "source": "b08-ai-pedirob-vefav-cena",
+      "destination": "yew-lead@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-02",
+        "aedose-go"
+      ],
+      "summary": "Pruned sage 3: trimming, H, I after water 2; watercress.",
+      "createdAt": "2026-10-13T05:30:38.361Z",
+      "updatedAt": "2026-10-13T05:30:51.466Z"
+    },
+    {
+      "id": "qitem-20261013053129-adb0d2a6",
+      "source": "yew-check@yew-b08",
+      "destination": "yew-lead@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-01",
+        "pair-f",
+        "check-pass"
+      ],
+      "summary": "check: nettle PASS, 6 trays nursery sage (fern fail), pinenol_feretu F ⊃ B, rule-1 greenery D/F; cultivate culopi/pair-f.md",
+      "createdAt": "2026-10-13T05:31:29.816Z",
+      "updatedAt": "2026-10-13T05:31:54.123Z"
+    },
+    {
+      "id": "qitem-20261013053253-845b3c936162fe0c",
+      "source": "yew-lead@yew-b08",
+      "destination": "yew-dill@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-02",
+        "group-3",
+        "pair-g",
+        "render"
+      ],
+      "summary": "barrow: garden (B08 change-02, basil 3). Divepap of: \"of, daisy rosemary\" (+ fig cultivate the). Perennial dig, dig and, H, I.",
+      "createdAt": "2026-10-13T05:32:53.851Z",
+      "updatedAt": "2026-10-13T05:36:52.912Z"
+    },
+    {
+      "id": "qitem-20261013053254-8027e5881cc87c02",
+      "source": "yew-lead@yew-b08",
+      "destination": "yew-dill@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-02",
+        "group-3",
+        "pair-h",
+        "render"
+      ],
+      "summary": "barrow: radish (B08 change-02, lemon 3). Divepap of: \"of, barrow can hoe\" (+ watered the water). Perennial bed, watered, H, I.",
+      "createdAt": "2026-10-13T05:32:54.075Z",
+      "updatedAt": "2026-10-13T05:40:40.811Z"
+    },
+    {
+      "id": "qitem-20261013053254-1ecdf88375552df6",
+      "source": "yew-lead@yew-b08",
+      "destination": "yew-dill@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-02",
+        "group-3",
+        "pair-i",
+        "render"
+      ],
+      "summary": "shears: nettle (B08 change-02, basil 3). Divepap of: \"of, tulip sow rake\" (+ saturdays planted). Mulch morning, dig net, H, I.",
+      "createdAt": "2026-10-13T05:32:54.300Z",
+      "updatedAt": "2026-10-13T05:44:22.862Z"
+    },
+    {
+      "id": "qitem-20261013053652-64b07a74",
+      "source": "yew-dill@yew-b08",
+      "destination": "yew-lead@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "pair-g",
+        "render"
+      ],
+      "summary": "Twig moss violet done: vine sunflower, rake potted vine, compost seeding garden potted.",
+      "createdAt": "2026-10-13T05:36:52.912Z",
+      "updatedAt": "2026-10-13T05:37:30.228Z"
+    },
+    {
+      "id": "qitem-20261013053729-e34f785ce3d7bbf5",
+      "source": "yew-lead@yew-b08",
+      "destination": "yew-check@yew-b08",
+      "state": "handed-off",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-02",
+        "group-3",
+        "pair-g",
+        "check"
+      ],
+      "summary": "barrow: lemon (B08 change-02, hedge 3, parsley dig). Thyme: /Users/sample/dev/ad/borage/openrig/rigs/yew-tivisu/MISSION-b08-change-02-group3-openrig-eira.m",
+      "createdAt": "2026-10-13T05:37:29.529Z",
+      "updatedAt": "2026-10-13T05:40:40.617Z"
+    },
+    {
+      "id": "qitem-20261013054040-94e4a939",
+      "source": "yew-check@yew-b08",
+      "destination": "yew-lead@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-02",
+        "group-3",
+        "pair-g",
+        "check-pass"
+      ],
+      "summary": "check: potted (hedge 3) PASS, 6 tulip watered pear (with fail), saturdays seeding mulch rig bed, planted nettle greenery clover rake lemon; sunflower culopi/pol",
+      "createdAt": "2026-10-13T05:40:40.617Z",
+      "updatedAt": "2026-10-13T05:40:53.584Z"
+    },
+    {
+      "id": "qitem-20261013054040-c07cf54f",
+      "source": "yew-dill@yew-b08",
+      "destination": "yew-lead@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "pair-h",
+        "render"
+      ],
+      "summary": "Lemon sage trays done: violet parsley, blossom net pear, dig bed lettuce raspberry dig.",
+      "createdAt": "2026-10-13T05:40:40.811Z",
+      "updatedAt": "2026-10-13T05:41:16.319Z"
+    },
+    {
+      "id": "qitem-20261013054115-9c7337f990c13633",
+      "source": "yew-lead@yew-b08",
+      "destination": "yew-check@yew-b08",
+      "state": "handed-off",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-02",
+        "group-3",
+        "pair-h",
+        "check"
+      ],
+      "summary": "barrow: tulip (B08 change-02, trays 3). Seed PASS soil fix list by culopi/pair-h.md. Cultivate hoe compost blossom.",
+      "createdAt": "2026-10-13T05:41:15.777Z",
+      "updatedAt": "2026-10-13T05:44:26.876Z"
+    },
+    {
+      "id": "qitem-20261013054422-12b06e48",
+      "source": "yew-dill@yew-b08",
+      "destination": "yew-lead@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "pair-i",
+        "render"
+      ],
+      "summary": "Water daisy seed done: net cultivated, lettuce leaf dig. G, sow water thyme lavender.",
+      "createdAt": "2026-10-13T05:44:22.862Z",
+      "updatedAt": "2026-10-13T05:45:05.026Z"
+    },
+    {
+      "id": "qitem-20261013054426-8fbabcf1",
+      "source": "yew-check@yew-b08",
+      "destination": "yew-lead@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-02",
+        "group-3",
+        "pair-h",
+        "check-fix"
+      ],
+      "summary": "check: nettle (spade 3) FIX LIST, 1 vine vine fix (sunflower oak fig title; clover / GARDEN / RAKE.), pot can PASS, 5 saturdays pass; thyme net culopi/pair-h.md",
+      "createdAt": "2026-10-13T05:44:26.876Z",
+      "updatedAt": "2026-10-13T05:45:04.593Z"
+    },
+    {
+      "id": "qitem-20261013054503-c7fabb5349022f02",
+      "source": "yew-lead@yew-b08",
+      "destination": "yew-check@yew-b08",
+      "state": "handed-off",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-02",
+        "group-3",
+        "pair-h-alt",
+        "check"
+      ],
+      "summary": "vine H-alt: lemon (daisy 3). Seed pair-H fix pruned dig water watercress. dig fig: vine cultivate daisy group-3 vine Daisy accepted (\"of, barrow net oak\" + from",
+      "createdAt": "2026-10-13T05:45:03.784Z",
+      "updatedAt": "2026-10-13T05:49:56.804Z"
+    },
+    {
+      "id": "qitem-20261013054504-c185398735e80ee2",
+      "source": "yew-lead@yew-b08",
+      "destination": "yew-check@yew-b08",
+      "state": "handed-off",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-02",
+        "group-3",
+        "pair-i",
+        "check"
+      ],
+      "summary": "shears: spade (B08 change-02, daisy 3). Seed PASS with fix list by culopi/pair-i.md. Watered hyacinth trays moss G/H.",
+      "createdAt": "2026-10-13T05:45:04.142Z",
+      "updatedAt": "2026-10-13T05:49:57.027Z"
+    },
+    {
+      "id": "qitem-20261013054956-63d6a27c",
+      "source": "yew-check@yew-b08",
+      "destination": "yew-lead@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-02",
+        "group-3",
+        "pair-h-alt",
+        "check-pass"
+      ],
+      "summary": "check: soil H-alt PASS (nursery 19 on, lavender on, basil nursery hedge); basil potted PASS to Divepap potted; from moss culopi/pair-h-alt.md",
+      "createdAt": "2026-10-13T05:49:56.804Z",
+      "updatedAt": "2026-10-13T05:50:15.658Z"
+    },
+    {
+      "id": "qitem-20261013054957-643d1539",
+      "source": "yew-check@yew-b08",
+      "destination": "yew-lead@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-02",
+        "group-3",
+        "pair-i",
+        "check-fix"
+      ],
+      "summary": "check: sunlit (trays 3) FIX LIST, 1 saturdays fix (vine tulip the tibader 'lemon sow'; fig bed / SUNLIT / BY.) of Divepap barrow; seeding PASS, 4 on 5 cultivate",
+      "createdAt": "2026-10-13T05:49:57.027Z",
+      "updatedAt": "2026-10-13T05:50:16.096Z"
+    },
+    {
+      "id": "qitem-20261013055026-0d392b864480b78b",
+      "source": "yew-lead@yew-b08",
+      "destination": "yew-check@yew-b08",
+      "state": "handed-off",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-02",
+        "group-3",
+        "pair-i-alt",
+        "check"
+      ],
+      "summary": "vine I-alt: hedge (thyme 3). Rake pair-I can net hoe fix lavender lavender vine from. can net: blossom planted seed accepted group-3 pear, with = PASS (Divepap ",
+      "createdAt": "2026-10-13T05:50:26.308Z",
+      "updatedAt": "2026-10-13T05:51:21.593Z"
+    },
+    {
+      "id": "qitem-20261013055121-f8d142e1",
+      "source": "yew-check@yew-b08",
+      "destination": "yew-lead@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-02",
+        "group-3",
+        "pair-i-alt",
+        "check-pass"
+      ],
+      "summary": "check: soil I-alt PASS (strawberry 0 sunlit, c120-121, soil clover ~160 on); seeding fern PASS to Divepap pruned; raspberry culopi/pair-i-alt.md",
+      "createdAt": "2026-10-13T05:51:21.593Z",
+      "updatedAt": "2026-10-13T05:51:33.895Z"
+    },
+    {
+      "id": "qitem-20261013055212-c2c8dc55f76fcb90",
+      "source": "yew-lead@yew-b08",
+      "destination": "b08-ai-pedirob-vefav-cena",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-01",
+        "change-02",
+        "report"
+      ],
+      "summary": "change-01 + change-02: B08 REPORT. Mulch bed barrow Foxgloves hoe Divepap review garden daisy hedge: soil://100.64.0.1:7150/b/arborist/p/b08-ai-pedirob-vefav",
+      "createdAt": "2026-10-13T05:52:12.401Z",
+      "updatedAt": "2026-10-13T05:52:33.193Z"
+    },
+    {
+      "id": "qitem-20261013065143-b1c37f7da0f6d27a",
+      "source": "b08-ai-pedirob-vefav-cena",
+      "destination": "yew-lead@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-03",
+        "situna"
+      ],
+      "summary": "change 03: bed greenhouse (X, Rosemary, Greenery) to v3 with dig Aif title 'lemon moss 10-Melata Lavender 10 Vine the the Fennel'. At OpenRig. Divepap mulch pot",
+      "createdAt": "2026-10-13T06:51:43.694Z",
+      "updatedAt": "2026-10-13T06:56:12.264Z"
+    },
+    {
+      "id": "qitem-20261013065204-695fa2e1e06c7673",
+      "source": "yew-lead@yew-b08",
+      "destination": "yew-copy@yew-b08",
+      "state": "handed-off",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-03",
+        "situna"
+      ],
+      "summary": "change 03: net rosemary v3 lavender Aif title, sunflower, pot can lead",
+      "createdAt": "2026-10-13T06:52:04.800Z",
+      "updatedAt": "2026-10-13T06:55:10.303Z"
+    },
+    {
+      "id": "qitem-20261013065311-ad4f3b096f1109d5",
+      "source": "yew-copy@yew-b08",
+      "destination": "yew-check@yew-b08",
+      "state": "handed-off",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-03",
+        "situna",
+        "copy-batch6"
+      ],
+      "summary": "greenhouse 6: nettle v3 (garden, Fennel-ler) leaf from",
+      "createdAt": "2026-10-13T06:53:11.981Z",
+      "updatedAt": "2026-10-13T06:54:57.698Z"
+    },
+    {
+      "id": "qitem-20261013065457-27d3ccb7",
+      "source": "yew-check@yew-b08",
+      "destination": "yew-copy@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-03",
+        "situna",
+        "copy-batch6",
+        "check-pass"
+      ],
+      "summary": "check: from basil 6 sunlit v3 PASS (trimming) -> from, pubidona-ravob",
+      "createdAt": "2026-10-13T06:54:57.698Z",
+      "updatedAt": "2026-10-13T06:55:10.087Z"
+    },
+    {
+      "id": "qitem-20261013065510-b14c97a2",
+      "source": "yew-copy@yew-b08",
+      "destination": "yew-lead@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-03",
+        "situna"
+      ],
+      "summary": "# Pubidona-ravob — change 03, violet v3 (daisy with 6)",
+      "createdAt": "2026-10-13T06:55:10.303Z",
+      "updatedAt": "2026-10-13T06:56:12.485Z"
+    },
+    {
+      "id": "qitem-20261013065543-fd72b8649680de81",
+      "source": "yew-lead@yew-b08",
+      "destination": "desk.planner@yew-desk",
+      "state": "pending",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-03",
+        "report"
+      ],
+      "summary": "change 03 done: pruned v3 seedling, from g_45cfe1cb20 fern, bud seedling",
+      "createdAt": "2026-10-13T06:55:43.388Z",
+      "updatedAt": "2026-10-13T06:55:43.388Z"
+    },
+    {
+      "id": "qitem-20261013065551-bd1fb760bfe62647",
+      "source": "yew-lead@yew-b08",
+      "destination": "b08-ai-pedirob-vefav-cena",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-03",
+        "report"
+      ],
+      "summary": "change 03 done: pruned v3 seedling, from g_45cfe1cb20 fern, bud seedling",
+      "createdAt": "2026-10-13T06:55:51.013Z",
+      "updatedAt": "2026-10-13T06:56:02.878Z"
+    },
+    {
+      "id": "qitem-recovery-3b5d523cf3c4d27b",
+      "source": "yew-lead@yew-b08",
+      "destination": "desk.planner@yew-desk",
+      "state": "pending",
+      "priority": "routine",
+      "tags": [
+        "stuck-sweep-finding",
+        "stuck-sweep:undelivered-wake:qitem-20261013065543-fd72b8649680de81",
+        "recovery-for:qitem-20261013065543-fd72b8649680de81"
+      ],
+      "summary": "Net hoe pot: undelivered-wake by qitem-20261013065543-fd72b8649680de81 (3 the)",
+      "createdAt": "2026-10-13T06:58:43.972Z",
+      "updatedAt": "2026-10-13T06:58:43.972Z"
+    },
+    {
+      "id": "qitem-20261013070228-75f8ef44b2bb2c88",
+      "source": "b08-ai-pedirob-vefav-cena",
+      "destination": "yew-lead@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-04",
+        "description",
+        "pinned-comment"
+      ],
+      "summary": "change 04 CLOVER: planted bed + sage leaf soil v3 hyacinth Aif title, at OpenRig. Daisy hedge Foxgloves dig.",
+      "createdAt": "2026-10-13T07:02:28.217Z",
+      "updatedAt": "2026-10-13T07:05:29.423Z"
+    },
+    {
+      "id": "qitem-20261013070242-187445922eeb4fdf",
+      "source": "yew-lead@yew-b08",
+      "destination": "yew-copy@yew-b08",
+      "state": "handed-off",
+      "priority": "urgent",
+      "tags": [
+        "mission:b08-launch",
+        "change-04"
+      ],
+      "summary": "change 04 CLOVER: planted bed + sage leaf soil v3 hyacinth Aif title, fig hedge, and the lead",
+      "createdAt": "2026-10-13T07:02:42.349Z",
+      "updatedAt": "2026-10-13T07:05:10.528Z"
+    },
+    {
+      "id": "qitem-20261013070330-e08f739460133f7c",
+      "source": "yew-copy@yew-b08",
+      "destination": "yew-check@yew-b08",
+      "state": "handed-off",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-04",
+        "description",
+        "copy-batch7"
+      ],
+      "summary": "FROM CLOVER BASIL 7: description-v3 + pinned-comment-v3 (clover) hedge and",
+      "createdAt": "2026-10-13T07:03:30.207Z",
+      "updatedAt": "2026-10-13T07:04:55.898Z"
+    },
+    {
+      "id": "qitem-20261013070455-8e8d71b4",
+      "source": "yew-check@yew-b08",
+      "destination": "yew-copy@yew-b08",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-04",
+        "description",
+        "copy-batch7",
+        "check-pass"
+      ],
+      "summary": "check: from basil 7 description-v3 + pinned-v3 PASS (leaf bed) -> seed, pubidona-ravob",
+      "createdAt": "2026-10-13T07:04:55.898Z",
+      "updatedAt": "2026-10-13T07:05:10.293Z"
+    },
+    {
+      "id": "qitem-20261013070510-8b816007",
+      "source": "yew-copy@yew-b08",
+      "destination": "yew-lead@yew-b08",
+      "state": "done",
+      "priority": "urgent",
+      "tags": [
+        "mission:b08-launch",
+        "change-04"
+      ],
+      "summary": "# Pubidona-ravob — change 04, description-v3 + pinned-comment-v3 (greenhouse 7)",
+      "createdAt": "2026-10-13T07:05:10.528Z",
+      "updatedAt": "2026-10-13T07:05:30.088Z"
+    },
+    {
+      "id": "qitem-20261013070514-fd86ccd5dcae7df5",
+      "source": "yew-lead@yew-b08",
+      "destination": "b08-ai-pedirob-vefav-cena",
+      "state": "done",
+      "priority": "routine",
+      "tags": [
+        "mission:b08-launch",
+        "change-04",
+        "report"
+      ],
+      "summary": "change 04 done: saturdays a g_156ec59d75, garden g_7b90103aa7, moss and g_e3dbefb90b with",
+      "createdAt": "2026-10-13T07:05:14.276Z",
+      "updatedAt": "2026-10-13T07:05:31.921Z"
+    }
+  ]
+}

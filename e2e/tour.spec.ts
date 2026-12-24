@@ -54,14 +54,14 @@ test.describe('v2 tour (frozen busy snapshot)', () => {
     expect(
       await page.evaluate(() => {
         try {
-          WebSocket.prototype.send.call(Object.create(WebSocket.prototype), 'control');
+          WebSocket.prototype.send.call(Object.create(WebSocket.prototype), 'compost');
         } catch {
           /* the browser refuses a send on a fake socket; the hook saw it first */
         }
 
         return (window as unknown as { __wsSent: string[] }).__wsSent;
       })
-    ).toContain('control');
+    ).toContain('compost');
     await expect(page.getByTestId('ar-nav')).toBeVisible();
     await expect(page.getByTestId('ar-wall')).toBeVisible();
     await expect.poll(() => new URL(page.url()).searchParams.get('v')).toBeNull();

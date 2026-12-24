@@ -1,1 +1,1 @@
-Edited from roamy--api-rigs.json: empty array.
+Based on roamy--api-rigs.json. An empty list.

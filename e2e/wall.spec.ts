@@ -79,7 +79,7 @@ test.describe('v2 Wall (frozen busy snapshot, 1440 px)', () => {
     // the rig is the heading, the machine sits beside it; plain tmux sessions say what they are
     const heads = await page.getByTestId('ar-wall-group-head').allInnerTexts();
 
-    expect(heads.some((h) => /d09-crew/i.test(h) && /M2/.test(h))).toBe(true);
+    expect(heads.some((h) => /b07-crew/i.test(h) && /M2/.test(h))).toBe(true);
     expect(heads.some((h) => /No rig · /i.test(h))).toBe(true);
     await expect(
       page.getByTestId('ar-wall-summary').filter({ hasText: 'plain tmux sessions' }).first()
@@ -150,9 +150,9 @@ test.describe('v2 Wall (frozen busy snapshot, 1440 px)', () => {
     }
 
     // a rig pick in the drawer is never a no-op: its group is outlined, and "Only this rig" narrows
-    await chooseRigInDrawer(page, 'm2:d09-crew');
+    await chooseRigInDrawer(page, 'm2:b07-crew');
 
-    const group = page.locator('[data-testid="ar-wall-group"][data-group-key="m2:d09-crew"]');
+    const group = page.locator('[data-testid="ar-wall-group"][data-group-key="m2:b07-crew"]');
 
     await expect(group).toHaveAttribute('data-focused', 'true');
     // the page header sticks UNDER the shell's top bar, so it (and the chip) stay in reach
@@ -176,11 +176,11 @@ test.describe('v2 Wall (frozen busy snapshot, 1440 px)', () => {
     const all = await page.getByTestId('ar-wall-group').count();
 
     // an action while all rigs show, a state once it is on
-    await expect(page.getByTestId('ar-only-rig')).toContainText('Show only d09-crew');
+    await expect(page.getByTestId('ar-only-rig')).toContainText('Show only b07-crew');
     await page.getByTestId('ar-only-rig').click();
     await expect(page.getByTestId('ar-wall-group')).toHaveCount(1);
     await expect(page.getByTestId('ar-only-rig')).toContainText(
-      'Showing only d09-crew · × show all'
+      'Showing only b07-crew · × show all'
     );
     await page.getByTestId('ar-only-rig').click();
     await expect(page.getByTestId('ar-wall-group')).toHaveCount(all);

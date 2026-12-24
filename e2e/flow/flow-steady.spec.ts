@@ -3,7 +3,7 @@ import { openFlow, watchErrors } from '@root/e2e/support/fleet';
 
 // v2 clean batch, flow lane (UX notes 2026-10-19, Screen 8: "the screen jumps up and down… the
 // button I was about to click has moved out from under my cursor"). On the frozen busy snapshot,
-// step through appyrig-v15-loadout's handoffs: the replay controls never move, whatever the length
+// step through anemone-v15-loadout's handoffs: the replay controls never move, whatever the length
 // of each step's message, and replay shows Traffic with the dots moving even from Structure (B1).
 
 const FROZEN = '/?frozen=busy-2026-10-18&v=2';
@@ -24,7 +24,7 @@ test.describe('v2 Handoff Flow: nothing moves under the cursor', () => {
   }) => {
     const errors = watchErrors(page);
 
-    await openFlow(page, FROZEN, 'm2:appyrig-v15-loadout');
+    await openFlow(page, FROZEN, 'm2:anemone-v15-loadout');
     await page.getByTestId('flow-next').click();
 
     const first = {
@@ -63,7 +63,7 @@ test.describe('v2 Handoff Flow: nothing moves under the cursor', () => {
   test('B1: Play from Structure shows Traffic, and the current handoff is lit with moving dots', async ({
     page,
   }) => {
-    await openFlow(page, FROZEN, 'm2:appyrig-v15-loadout');
+    await openFlow(page, FROZEN, 'm2:anemone-v15-loadout');
     await page.getByTestId('flow-lens-structure').click();
     await expect(page.getByTestId('handoff-flow')).toHaveAttribute('data-lens', 'structure');
     await page.getByTestId('flow-next').click();

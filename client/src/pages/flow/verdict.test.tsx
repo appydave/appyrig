@@ -17,21 +17,21 @@ const NOW = Date.parse('2026-10-18T12:00:00.000Z');
 const T0 = FLOW_T0;
 const RIG = FLOW_RIG;
 
-/** fliedit-team (roles: lead, build, qa, review). */
+/** fernbed-team (roles: lead, build, qa, review). */
 function rig(withVerdicts: boolean): FleetMachine {
   const v = (tag: string) => (withVerdicts ? [`verdict:${tag}`] : []);
   const item = (id: string, leg: Parameters<typeof flowItem>[1]) =>
     flowItem(id, { span: 0, ...leg });
 
   return flowMachine([
-    item('brief', { from: 'orch-lead', to: 'dev-overlay', min: 0 }),
-    item('to-qa', { from: 'dev-overlay', to: 'dev-qa', min: 5 }),
+    item('brief', { from: 'orch-lead', to: 'dev-olivine', min: 0 }),
+    item('to-qa', { from: 'dev-olivine', to: 'dev-qa', min: 5 }),
     // backwards (qa → build), but a PASS: not sent back under verdicts
-    item('qa-pass', { from: 'dev-qa', to: 'dev-overlay', min: 10, tags: v('pass') }),
+    item('qa-pass', { from: 'dev-qa', to: 'dev-olivine', min: 10, tags: v('pass') }),
     // backwards and CHANGES: sent back under both rules
-    item('r1-changes', { from: 'review-r1', to: 'dev-overlay', min: 15, tags: v('changes') }),
+    item('r1-changes', { from: 'review-r1', to: 'dev-olivine', min: 15, tags: v('changes') }),
     // forwards, but FAIL: sent back under verdicts only
-    item('build-fail', { from: 'dev-overlay', to: 'review-r1', min: 20, tags: v('fail') }),
+    item('build-fail', { from: 'dev-olivine', to: 'review-r1', min: 20, tags: v('fail') }),
     item('r1-accept', { from: 'review-r1', to: 'orch-lead', min: 25, tags: v('accept') }),
   ]);
 }

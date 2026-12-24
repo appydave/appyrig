@@ -16,7 +16,7 @@ test.describe('Handoff Flow hover card after a click (C70)', () => {
     }) => {
       const errors = watchErrors(page);
 
-      await openFlow(page, FROZEN, 'm2:appyrig-v15-loadout');
+      await openFlow(page, FROZEN, 'm2:anemone-v15-loadout');
 
       const box = (await page
         .locator(`[data-testid="flow-stage"][data-stage="${stage}"]`)

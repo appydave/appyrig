@@ -33,7 +33,7 @@ const line = (over: Record<string, unknown> = {}) =>
     commands: [{ argv: ['rig', 'ps'], host: 'local', rig: null }],
     rig: null,
     raw: 'rig ps 2>&1 | head -12',
-    session_id: '38535fc7-c5ff-4f94-b576-13b7e0586e46',
+    session_id: '6a7b8c9d-0e1f-4a2b-9c3d-4e5f6a7b8c9d',
     tool_use_id: 'toolu_01253k9Dxu2EDJaeTFwp5bEp',
     cwd: '/Users/davidcruwys/dev/ad/brains',
     phase: 'ran',
@@ -90,7 +90,7 @@ describe('N10b: redaction before a command leaves the collector', () => {
 
     expect(text).not.toContain(tok);
     expect(text).not.toContain('hunter2hunter2');
-    expect(text).not.toContain('38535fc7');
+    expect(text).not.toContain('6a7b8c9d');
     expect(text).not.toContain('toolu_');
     expect(Object.keys(c!)).not.toContain('session_id');
   });

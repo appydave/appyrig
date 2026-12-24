@@ -3,9 +3,9 @@
   "count": 1,
   "missions": [
     {
-      "name": "linkcheck-cli",
+      "name": "lelisavup-cli",
       "id": "OPR.99.0.1",
-      "path": "/Users/davidcruwys/.openrig/workspace/missions/linkcheck-cli",
+      "path": "/Users/sample/.openrig/workspace/missions/lelisavup-cli",
       "activeSliceCount": 4,
       "closedSliceCount": 0
     }

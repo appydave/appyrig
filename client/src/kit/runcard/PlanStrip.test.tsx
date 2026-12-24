@@ -9,7 +9,7 @@ import RunCard from './RunCard.js';
 
 const NOW = Date.parse('2026-10-13T14:00:00Z');
 const FILES: Record<string, string> = {
-  'spec:rig-d10.yaml': 'name: ylo-d10\n',
+  'spec:rig-d10.yaml': 'name: yew-b08\n',
   'spec:MISSION-d10.md':
     "---\nt: x\n---\n# Mission: D10 Launch, David's take first (2026-10-13)\n## Rules\n1. a\n2. b\n",
   'spec:MISSION-d10-change-01-openrig-focus.md': '# Change 01\n',
@@ -30,13 +30,13 @@ function hub(files: Record<string, string> | 'no-spec') {
       return files === 'no-spec'
         ? {
             ok: true,
-            value: { machine: 'm4', rig: 'ylo-d10', status: 'no-spec', reason: null, files: [] },
+            value: { machine: 'm4', rig: 'yew-b08', status: 'no-spec', reason: null, files: [] },
           }
         : {
             ok: true,
             value: {
               machine: 'm4',
-              rig: 'ylo-d10',
+              rig: 'yew-b08',
               status: 'ok',
               reason: null,
               files: Object.keys(files).map(meta),
@@ -49,13 +49,13 @@ function hub(files: Record<string, string> | 'no-spec') {
 
       return {
         ok: true,
-        value: { machine: 'm4', rig: 'ylo-d10', file: { ...meta(id), content: files[id] } },
+        value: { machine: 'm4', rig: 'yew-b08', file: { ...meta(id), content: files[id] } },
       };
     }
 
     return {
       ok: true,
-      value: { machine: 'm4', rig: 'ylo-d10', ssh: null, gates: [], scanned: 0, bodiesMissing: 0 },
+      value: { machine: 'm4', rig: 'yew-b08', ssh: null, gates: [], scanned: 0, bodiesMissing: 0 },
     };
   };
 
@@ -71,11 +71,11 @@ function hub(files: Record<string, string> | 'no-spec') {
   } as unknown as FleetSocket;
 }
 
-const d10 = () => ({ ...queueMachine('ylo-d10'), liveness: 'live' }) as FleetMachine;
+const d10 = () => ({ ...queueMachine('yew-b08'), liveness: 'live' }) as FleetMachine;
 
 describe('Run card R3 · the plan strip', () => {
-  it('ylo-d10: its own MISSION-d10.md is the mission; change orders are the plan, change 04 live', async () => {
-    render(<RunCard machine={d10()} rig="ylo-d10" now={NOW} socket={hub(FILES)} />);
+  it('yew-b08: its own MISSION-d10.md is the mission; change orders are the plan, change 04 live', async () => {
+    render(<RunCard machine={d10()} rig="yew-b08" now={NOW} socket={hub(FILES)} />);
     await waitFor(() =>
       expect(screen.getByTestId('run-plan')).toHaveAttribute('data-kind', 'changes')
     );
@@ -98,7 +98,7 @@ describe('Run card R3 · the plan strip', () => {
   });
 
   it('no rig.yaml: "no plan file", with the reason, and no strip', async () => {
-    render(<RunCard machine={d10()} rig="ylo-d10" now={NOW} socket={hub('no-spec')} />);
+    render(<RunCard machine={d10()} rig="yew-b08" now={NOW} socket={hub('no-spec')} />);
     await waitFor(() =>
       expect(screen.getByTestId('run-plan-none')).toHaveTextContent(
         'no plan file: no slice table, numbered steps or change orders in its mission or briefs (no plan file found: no rig.yaml for this rig'

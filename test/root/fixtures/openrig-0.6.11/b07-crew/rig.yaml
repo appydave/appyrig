@@ -1,0 +1,56 @@
+version: "0.2"
+name: b07-crew
+culture_file: CULTURE.md
+summary: >
+  A made-up garden shop team: build the seed trays, check them, then review. Eight jobs, one at a time,
+  plan /Users/sample/dev/shop/notes/b07-plan.md. 3 seats, no lead: build + qa + r1.
+  Brief: MISSION.md. Agreed with the shop owner on 2026-10-16.
+
+# Absolute cwds; launch with `rig up <this file>`, NO --cwd. All seats sit in this neutral folder and
+# work in /Users/sample/dev/shop/**/<repo>-worktrees/b07 by absolute path.
+managed_blocks:
+  claude-code: CLAUDE.local.md
+permission_policy: builtin:auto
+
+pods:
+  - id: dev
+    label: Development
+    members:
+      - id: build
+        agent_ref: "path:/Users/sample/.nvm/versions/node/v24.13.0/lib/node_modules/@openrig/cli/daemon/specs/agents/development/implementer"
+        runtime: claude-code
+        model: claude-opus-5-5
+        profile: default
+        cwd: "/Users/sample/dev/shop/rigs/b07-crew"
+        startup:
+          files:
+            - path: guidance/build-first-move.md
+              delivery_hint: send_text
+              required: true
+      - id: qa
+        agent_ref: "path:/Users/sample/.nvm/versions/node/v24.13.0/lib/node_modules/@openrig/cli/daemon/specs/agents/development/qa"
+        runtime: claude-code
+        model: claude-opus-5-5
+        profile: default
+        cwd: "/Users/sample/dev/shop/rigs/b07-crew"
+    edges:
+      - kind: delegates_to
+        from: build
+        to: qa
+  - id: review
+    label: Review
+    members:
+      - id: r1
+        agent_ref: "path:/Users/sample/.nvm/versions/node/v24.13.0/lib/node_modules/@openrig/cli/daemon/specs/agents/review/independent-reviewer"
+        runtime: claude-code
+        model: claude-fable-5-1
+        profile: default
+        cwd: "/Users/sample/dev/shop/rigs/b07-crew"
+    edges: []
+edges:
+  - kind: delegates_to
+    from: dev.build
+    to: review.r1
+  - kind: can_observe
+    from: review.r1
+    to: dev.build

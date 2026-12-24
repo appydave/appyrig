@@ -36,7 +36,7 @@ test.describe('Graph: open rigs and zoom', () => {
     await expect(page.getByTestId('g2-machine')).toHaveCount(3);
 
     // open two rigs at once
-    await box(page, 'm4:workshop').getByTestId('g2-rig-toggle').click();
+    await box(page, 'm4:wopusogu').getByTestId('g2-rig-toggle').click();
     await box(page, 'roamy:kernel').getByTestId('g2-rig-toggle').click();
     await expect(page.getByTestId('g2-inside')).toHaveCount(2);
 

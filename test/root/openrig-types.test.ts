@@ -7,7 +7,7 @@ import { OpenRig } from '@shared/index.js';
 /**
  * The shared OpenRig schemas against OpenRig's own files: every rig.yaml and agent.yaml shipped in
  * @openrig/cli 0.6.11 (`daemon/specs/`, Apache-2.0, copied into fixtures/openrig-0.6.11/specs) and
- * d09-crew's rig.yaml. A schema that refuses a real OpenRig file is wrong, not the file.
+ * b07-crew's rig.yaml. A schema that refuses a real OpenRig file is wrong, not the file.
  */
 
 const FX = new URL('./fixtures/openrig-0.6.11/', import.meta.url).pathname;
@@ -28,7 +28,7 @@ const why = (r: { success: boolean; error?: { issues: unknown } }) =>
   r.success ? '' : JSON.stringify(r.error?.issues).slice(0, 400);
 
 describe('OpenRig RigSpec (rig.yaml)', () => {
-  it('has the shipped rigs and d09-crew to check against', () => {
+  it('has the shipped rigs and b07-crew to check against', () => {
     expect(rigFiles.length).toBeGreaterThanOrEqual(10);
   });
 
@@ -38,10 +38,10 @@ describe('OpenRig RigSpec (rig.yaml)', () => {
     expect(r.success, why(r)).toBe(true);
   });
 
-  it('reads d09-crew as two pods, three seats, culture and managed blocks', () => {
-    const rig = OpenRig.RigSpecSchema.parse(load(join(FX, 'd09-crew/rig.yaml')));
+  it('reads b07-crew as two pods, three seats, culture and managed blocks', () => {
+    const rig = OpenRig.RigSpecSchema.parse(load(join(FX, 'b07-crew/rig.yaml')));
 
-    expect(rig.name).toBe('d09-crew');
+    expect(rig.name).toBe('b07-crew');
     expect(rig.culture_file).toBe('CULTURE.md');
     expect(rig.managed_blocks?.['claude-code']).toBe('CLAUDE.local.md');
     expect(rig.pods.map((p) => [p.id, p.label, p.members.map((m) => m.id)])).toEqual([
@@ -53,12 +53,12 @@ describe('OpenRig RigSpec (rig.yaml)', () => {
       'dev.build delegates_to review.r1',
       'review.r1 can_observe dev.build',
     ]);
-    expect(OpenRig.sessionName(rig.name, 'dev', 'build')).toBe('dev-build@d09-crew');
+    expect(OpenRig.sessionName(rig.name, 'dev', 'build')).toBe('dev-build@b07-crew');
     expect(OpenRig.logicalId('dev', 'build')).toBe('dev.build');
   });
 
   it('refuses an unknown key at rig, pod and member level, as OpenRig does', () => {
-    const base = load(join(FX, 'd09-crew/rig.yaml')) as Record<string, unknown> & {
+    const base = load(join(FX, 'b07-crew/rig.yaml')) as Record<string, unknown> & {
       pods: Record<string, unknown>[];
     };
 
@@ -110,13 +110,13 @@ describe('OpenRig AgentSpec (agent.yaml)', () => {
 
 describe('the chain-file trees', () => {
   it('places rig, pod and seat nodes under topology.root, seats beside pods', () => {
-    expect(OpenRig.topologyTrace('d09-crew', 'dev', 'build').map(OpenRig.topologyDir)).toEqual([
+    expect(OpenRig.topologyTrace('b07-crew', 'dev', 'build').map(OpenRig.topologyDir)).toEqual([
       '',
-      'rigs/d09-crew',
-      'rigs/d09-crew/pods/dev',
-      'rigs/d09-crew/seats/build',
+      'rigs/b07-crew',
+      'rigs/b07-crew/pods/dev',
+      'rigs/b07-crew/seats/build',
     ]);
-    expect(OpenRig.topologyTrace('d09-crew', null, null)).toHaveLength(2);
+    expect(OpenRig.topologyTrace('b07-crew', null, null)).toHaveLength(2);
   });
 
   it('keeps OpenRig startup layers and built-in files in their order', () => {

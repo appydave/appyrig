@@ -31,7 +31,7 @@ const q = (
   at = '2026-10-13T10:00:00.000Z'
 ): QueueItem => ({
   id,
-  source: 'review-r1@appyrig-v15-loadout',
+  source: 'review-r1@anemone-v15-loadout',
   destination: 'human@kernel',
   state: 'done',
   priority: null,
@@ -44,9 +44,9 @@ const q = (
 describe('R3 · reading a plan from a rig file', () => {
   it('slice tables in the real briefs: ids and bold titles', () => {
     expect(sliceTable(brief('views-brief.md'))).toEqual([
-      { id: 'V1', title: 'Run timeline per rig' },
-      { id: 'V2', title: 'Follow one piece of work' },
-      { id: 'K', title: 'Handoff keys' },
+      { id: 'V1', title: 'Morning dig vine rig' },
+      { id: 'V2', title: 'Raspberry pear the mulch' },
+      { id: 'K', title: 'Soil the bud' },
     ]);
     expect(sliceTable(brief('run-card-brief.md')).map((s) => s.id)).toEqual([
       'R1',
@@ -86,8 +86,8 @@ describe('R3 · reading a plan from a rig file', () => {
 });
 
 describe('R3 · choosing the plan and marking the live step', () => {
-  it('ylo-d10: its change orders, change 04 live, every step accepted', () => {
-    const d10 = queueMachine('ylo-d10');
+  it('yew-b08: its change orders, change 04 live, every step accepted', () => {
+    const d10 = queueMachine('yew-b08');
     const plan = choosePlan([changeOrders(D10_FILES, 'D10 Launch')!], d10.snapshot.queue)!;
 
     expect(plan.kind).toBe('changes');
@@ -178,7 +178,7 @@ describe('R3 · choosing the plan and marking the live step', () => {
       [src],
       [
         q('e', 'Run card R1 13d7b82: r1 PASS for merge', [], at(20)),
-        q('f', 'flicut-reapply done: R2-R4 accepted', [], at(21)),
+        q('f', 'fennel-rugofav done: R2-R4 accepted', [], at(21)),
       ]
     )!;
 
@@ -188,7 +188,7 @@ describe('R3 · choosing the plan and marking the live step', () => {
 
   it('REPORT counts in capitals only; a "report 2" status update does not tick', () => {
     const src = planIn('| # | Slice |\n|---|---|\n| S1 | **A** |\n| S2 | **B** |\n', 'brief.md')!;
-    const p = choosePlan([src], [q('a', 'appyrig-v14 — report 2 (12:16Z): S1 and S2 built')])!;
+    const p = choosePlan([src], [q('a', 'anemone-v14 — report 2 (12:16Z): S1 and S2 built')])!;
 
     expect([...p.done.keys()]).toEqual([]);
 
@@ -217,7 +217,7 @@ describe('R3 · choosing the plan and marking the live step', () => {
 
   it('a range names every slice in it: "R1-R4 accepted" ticks R2 too', () => {
     const r = (id: string) => ({ id, title: '' });
-    const done = q('x', 'flicut-reapply done: R1-R4 accepted, branch pushed');
+    const done = q('x', 'fennel-rugofav done: R1-R4 accepted, branch pushed');
 
     expect(['R1', 'R2', 'R3', 'R4', 'R5'].map((id) => names(done, r(id), 'slices'))).toEqual([
       true,

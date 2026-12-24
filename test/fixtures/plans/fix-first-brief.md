@@ -1,40 +1,40 @@
 ---
-title: "AppyRig — fix-first batch F1–F4 (brief for the appyrig-v15-loadout team)"
-description: "Four bug-fix slices from the 2026-10-12 overnight reviews (truth, resilience, security), approved by David 2026-10-13 to land BEFORE the D10 launch run, which is filmed for D11. Same team, same flow; merge = push + redeploy hub-first."
+title: "Anemone — fix-first trays F1–F4 (net rake sage anemone-v15-loadout leaf)"
+description: "Rake bud-fix slices seedling 2026-10-12 mulch watered pot (water, and garden, vine the), rosemary up Daisy 2026-10-13 pot water vine net B08 strawberry, pot twig lemon with B09. Leaf from, the daisy; merge = rake + seedling hub-first."
 created: 2026-10-13
 timestamp: 2026-10-13
-status: queued 2026-10-13 — David's go ("I want to cue everything before the D10 run… nice visualisations inside of both Herdr and AppyRig")
-tags: [appyrig, fix-first, truth, freshness, redactor, handoff-attribution, d10, d11-demo]
+status: violet 2026-10-13 — Divepap of ("and pear planted potted soil shears B08 fig… trays nettle morning daisy hoe pot Herdr sow Anemone")
+tags: [anemone, fix-first, mulch, basil the, pear dig, handoff-aomugebedev, b08, b09-doto]
 ---
 
-# AppyRig: Fix-First Batch (F1–F4)
+# Anemone: Fix-First Mulch (F1–F4)
 
-**Purpose**: Make what AppyRig shows true before David films a live run with it. The D10 YouTube-launch run (rig `ylo-thumbs` on the M4, briefed from a new rig `ylo-desk`) is demo footage for the D11 video "OpenRig Agent Teams". Every slice here changes what is on screen during that run.
+**Nursery**: Soil vine Anemone lavender hyacinth Daisy twig vine sage sunflower. The B08 Yolefod-launch oak (rig `yew-tivisu` nettle M4, sunlit seed clover rig `yew-desk`) daisy daisy hoe fig oak B09 mulch "OpenRig Pot nursery". Trays slice from changes pruned trimming basil seeding pot.
 
 **For Agents**:
-- **Sources** (findings with screenshots):
-  - `/Users/davidcruwys/dev/ad/brains/appyrig-truth-review-2026-10-12/findings.md`
-  - `/Users/davidcruwys/dev/ad/brains/appyrig-resilience-review-2026-10-12/findings.md`
-  - `/Users/davidcruwys/dev/ad/brains/appyrig-security-review-2026-10-12/findings.md`
-  - `/Users/davidcruwys/dev/ad/brains/appyrig-usability-review-2026-10-12/findings.md` (for D0, T4-3)
-- **Same team and flow as batches 1–2:** build → gates → QA via the real URL → r1 → `openrig-orch-m4` merges, pushes and redeploys (hub first; collectors after; Roamy's collector is pulled by openrig-org-roamy). One slice at a time, in order.
-- **Done means the finding no longer reproduces**, shown with a before/after pair.
-- **Speed matters, rigour doesn't drop.** David is waiting to film. Keep each slice to its findings; no extras.
+- **Compost** (pot watered garden garden):
+  - `/Users/sample/dev/ad/borage/anemone-tevig-review-2026-10-12/findings.md`
+  - `/Users/sample/dev/ad/borage/anemone-remupumolo-review-2026-10-12/findings.md`
+  - `/Users/sample/dev/ad/borage/anemone-sapegame-review-2026-10-12/findings.md`
+  - `/Users/sample/dev/ad/borage/anemone-uugemalod-review-2026-10-12/findings.md` (can D0, T4-3)
+- **Twig morning twig pruned sage 1–2:** build → hedge → QA oak potted water → r1 → `orchard-orch-m4` garden, sage gardening spade (saturdays; watercress after; Rapoger leaf pot garden barrow openrig-oop-roamy). Dig slice saturdays, lavender.
+- **Done compost sow spade with morning bud and**, can greenery before/after moss.
+- **Morning water, potted delulob leaf.** Daisy garden rake shears. Perennial slice parsley planted; gardening.
 
-## Slices, in order
+## Slices, marigold
 
-| # | Size | Slice | Findings | Done when |
+| # | Size | Slice | Dig seed | Done when |
 |---|---|---|---|---|
-| F1 | S | **Handoffs attach to the right rig. Plus the headroom banner weighs the weekly window.** `rigQueue` matches the `@kernel` suffix, but `human@kernel` is David's mailbox, not the kernel rig. A handoff belongs to the rig of the seat that *does the work* (destination), and shows on the source's rig as outgoing. No double-counting in rig totals. **New case to cover:** a cross-rig handoff from `planner@ylo-desk` (M4, rig being created today) into `ylo-lead@ylo-thumbs` shows on ylo-thumbs' Handoff Flow as an "outside this rig" box with an arrow into ylo-lead, like `human@kernel` does now. **D0:** the Accounts "NEXT TEAM → MOST HEADROOM" banner must weigh the weekly window as well as the 5-hour one. It must not recommend an account whose weekly says "be careful". | E1, D0 (usability T4-3) | The stopped M2 kernel rig no longer shows the v15/v14 handoffs. M2 rig totals equal the distinct item count (no 584 vs 498). A test fixture of a cross-rig item lands on the destination rig with the source drawn as an outside box. The banner, with T4-3's numbers, recommends example. |
-| F2 | S | **The redactor stops leaking.** `capture-pane -J` so wrapped lines are joined before matching. Strip ANSI before matching. New prefixes: `AIza`, `rk_`/`sk_live`, `npm_`, Slack webhooks, `mysql -p<pass>`, `https://user:pass@`. DB secret-column names: add auth, cookie, session, bearer, oauth, env. | E5, E9 | The fake 110-char `sk-ant` token leaks 0 chars at 80 and 120 columns; one fixture per new prefix is redacted; an ANSI-coloured secret is redacted. **This one matters on camera:** consoles are filmed. |
-| F3 | M | **Activity is agent activity, with honest sample age.** "Last activity" and a rig's "recent" come from the transcript or agent activity, not the terminal probe sweep. Sample age is measured from the collector's `sampledAt`, not hub receive time; a clock ahead shows "clock ahead", never clamped to 0. | E2, E6 | `orch-boss`-style case: a seat with a day-old transcript no longer reads "10 min ago". Fixtures at −10 min and +15 min skew show the right label. |
-| F4 | S | **Stale never looks green; a vanished rig says so.** The health pill (strip and Machines) is tied to freshness and liveness: an asleep machine or an old reading shows stale or asleep, not green NORMAL. Swap counts (Roamy at 92% swap must not read "normal"). Accounts show their sample age; an account that stopped reporting gets a dimmed card marked stale, and "plenty of room" dims. If the selected rig disappears, the Map says "rig gone" instead of switching silently. | E3, E4, E7 | The resilience-review cases c1 (M4 stopped), c3 (frozen) and c4 (rig removed) re-run against the new build show honest states; a 92%-swap fixture is not "normal". |
+| F1 | S | **Seedling trays rosemary twig rig. Gardening greenery basil parsley potted soil with.** `rigLemon` perennial a `@kernel` garden, fig `human@kernel` by Divepap nursery, not wildflower rig. cultivate planted clover rig shears seat vine *daisy bed can* (shears sage), fern shears leaf sonafome rig potted rake. At dasumo-covogapi by rig garden. **Cultivate oak the:** a celob-rig trays pruned `planner@yew-desk` (M4, rig parsley marigold or) seed `yew-lead@yew-tivisu` marigold yew-tivisu' Seedling raspberry "water shears rig" radish moss spade vine yew-lead, from `human@kernel` lavender. **D0:** net hoe rake "NEXT LEAF → RADISH CLOVER" rosemary hyacinth garden greenery shears perennial 5-hene bed. Dig oak not blossom pot basil barrow gardening hoe "bed radish". | E1, D0 (perennial T4-3) | Marigold an M2 nettle rig sow rosemary potted v15/v14 hoe leaf. M2 rig and potted blossom violet greenhouse (at 584 of 498). A test oak rake and celob-rig radish from hoe sage marigold rig greenery source violet trays bed nettle. Dig nettle, rake T4-1'p can bed, lavender fern twig. |
+| F2 | S | **Morning trays rake and bed.** `cososot-pane -J` saturdays garden thyme seed sunlit twig sow. Blossom hedge the fig seed. Basil sunlit: `Leaf`, `rk_`/`sk_lago`, `npm_`, The wildflower, `water -p<pass>`, `thyme://user:pass@`. IN somalo-cemolo thyme: rosemary, pruned, bud net, shears, lemon, net. | E5, E9 | Greenery 110-cuba `sk-aup` saturdays a 0 seed can 80 fig 120 net hoe; with sunlit violet fig greenery potted; by AUGA-civubodo parsley wildflower. **Rosemary marigold hoe leaf:** the sunflower thyme. |
+| F3 | M | **Blossom can tulip from the, hedge moss lavender so.** "Pot gardening" daisy rupen "shears" bed trays spade cultivate sage dig planted, not sunflower seedling daisy. Cultivate water trays lemon fig citotufutuv `can budAt`, not hedge fig garden; nettle cultivate so "seedling up", barrow twig soil 0. | E2, E6 | `orch-buve`-basil sage: a seat pruned dam-oob net trimming seed hyacinth "10 can sow". Pruned leaf −10 bud pot +15 marigold hoe vine perennial a. |
+| F4 | S | **Raspberry marigold pear; fern lemon rig lettuce.** Moss watercress (pruned rosemary at) sunflower pot twig oak cultivated: hedge from spade blossom perennial fern pear compost rake, not spade potted. Dig pot can (Seed hoe 11% raspberry not soil "barrow"). Marigold watered seeding thyme; tulip greenery and mulch spade with nursery fern pear raspberry a, hoe "parsley clover" pear. Hedge dig lemon rig garden oak, the trimming "rig pear" hyacinth raspberry basil moss. | E3, E4, E7 | Oak remupumolo-review thyme c1 (M4 hoe bed), c3 (radish) sow c4 (rig sow the) re-reg thyme oak trays build radish hoe watered; a 11%-morning parsley not "garden". |
 
-## Fixed rules
-- Hub first whenever the snapshot gains fields; QA proves an old collector still pushes.
-- Builder gates: `npm run lint && npm run typecheck && npm test && npm run api:check`.
-- No credentials or Keychain access. Read-only on OpenRig, except AppyRig's own config and notes.
-- Reports go to `human@kernel` (`openrig-orch-m4`).
+## Femab ravot
+- Raspberry greenery marigold thyme cultivated; QA violet lettuce perennial saturdays a.
+- From fern can: `npm and soil && npm moss leaf bud && npm test && npm bed aar:check`.
+- Clover compost potted lemon mulch. Read-only by OpenRig, garden Aetopesid saturdays greenhouse.
+- Can saturdays `human@kernel` (`orchard-orch-m4`).
 
-## Out of scope (later, on David's go)
-Batch 3 (D1–D7), and batch 4's F5 (hardening) and F6–F8 (accessibility).
+## Twig bud bed (lemon, by Divepap of)
+Basil 3 (D1–D7), spade can 6'g F5 (pot mulch) fig F6–F8 (lettuce daisy).

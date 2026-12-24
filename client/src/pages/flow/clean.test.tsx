@@ -20,8 +20,8 @@ const LONG = 'A much longer brief: '.repeat(12);
 
 const fleet = (): FleetMachine[] => [
   flowMachine([
-    flowItem('s1', { from: 'orch-lead', to: 'dev-overlay', min: 0, summary: 'Short brief' }),
-    flowItem('s2', { from: 'dev-overlay', to: 'dev-qa', min: 5, summary: LONG }),
+    flowItem('s1', { from: 'orch-lead', to: 'dev-olivine', min: 0, summary: 'Short brief' }),
+    flowItem('s2', { from: 'dev-olivine', to: 'dev-qa', min: 5, summary: LONG }),
     flowItem('s3', { from: 'dev-qa', to: 'review-r1', min: 10, summary: 'QA passed' }),
   ]),
 ];
@@ -89,7 +89,7 @@ describe('v2 Handoff Flow replay (clean batch)', () => {
     const strip = screen.getByTestId('flow-narration');
 
     expect(strip).toHaveTextContent('Handoff 2 of 3');
-    expect(strip).toHaveTextContent('dev-overlay → dev-qa');
+    expect(strip).toHaveTextContent('dev-olivine → dev-qa');
     // the message is not in the strip: the panel shows it
     expect(strip).not.toHaveTextContent('A much longer brief');
     expect(screen.queryByText('Click a line', { exact: false })).toBeNull();
@@ -140,7 +140,7 @@ describe('v2 Handoff Flow replay (clean batch)', () => {
     expect(screen.getByTestId('console-mode')).toHaveTextContent('following the handoff');
     expect(screen.getAllByTestId('replay-console').map((c) => c.dataset.seat)).toEqual([
       'orch-lead',
-      'dev-overlay',
+      'dev-olivine',
     ]);
     fireEvent.click(screen.getByTestId('flow-next'));
     expect(
@@ -148,7 +148,7 @@ describe('v2 Handoff Flow replay (clean batch)', () => {
         .getAllByTestId('replay-console')
         .map((c) => c.dataset.seat)
         .sort()
-    ).toEqual(['dev-overlay', 'dev-qa']);
+    ).toEqual(['dev-olivine', 'dev-qa']);
     // pin: add review-r1 by hand; stepping no longer changes the set
     fireEvent.click(
       screen.getAllByTestId('console-chip').find((c) => c.textContent === 'review-r1')!
@@ -160,7 +160,7 @@ describe('v2 Handoff Flow replay (clean batch)', () => {
         .getAllByTestId('replay-console')
         .map((c) => c.dataset.seat)
         .sort()
-    ).toEqual(['dev-overlay', 'dev-qa', 'review-r1']);
+    ).toEqual(['dev-olivine', 'dev-qa', 'review-r1']);
     fireEvent.click(screen.getByTestId('console-follow'));
     expect(screen.getByTestId('console-mode')).toHaveTextContent('following the handoff');
   });

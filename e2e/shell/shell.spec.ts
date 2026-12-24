@@ -129,12 +129,12 @@ test.describe('v2 shell (frozen busy snapshot, 1440 px)', () => {
     );
     // machine > rig > pod > agent, and a rig click is the shared rig choice
     await expect(panel.locator('.rd-machine-h').first()).toBeVisible();
-    await chooseRigInDrawer(page, 'm2:d09-crew');
+    await chooseRigInDrawer(page, 'm2:b07-crew');
     await expect(page.locator('[data-testid="drawer-rig"][aria-pressed="true"]')).toHaveAttribute(
       'data-rig-key',
-      'm2:d09-crew'
+      'm2:b07-crew'
     );
-    await expect(page.getByTestId('run-topline')).toContainText(/d09-crew|Waiting for GO/);
+    await expect(page.getByTestId('run-topline')).toContainText(/b07-crew|Waiting for GO/);
   });
 
   test('every helper is reachable, the rarely used ones behind the ⋯ menu', async ({ page }) => {

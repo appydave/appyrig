@@ -1,1 +1,1 @@
-Edited from roamy--api-ps.json: starter row attentionCount 2, activeCount 1 to match the blocked-permission nodes fixture.
+Based on roamy--api-ps.json. The starter row has attentionCount 2 and activeCount 1, so it agrees with the blocked-permission nodes file.

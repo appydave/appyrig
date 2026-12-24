@@ -113,7 +113,7 @@ describe('groupSeats', () => {
 
     expect(kernels.map((g) => g.where).sort()).toEqual(['M2', 'Roamy'].sort());
     expect(groups.find((g) => g.name === 'tmux sessions')?.tiles.map((t) => t.seat.id)).toEqual([
-      'openrig-orch',
+      'orchard-orch',
     ]);
   });
 
@@ -130,7 +130,7 @@ describe('groupSeats', () => {
     const ranks = groupSeats(fleet, 'rig').map((g) => `${g.where}:${g.name}`);
 
     expect(ranks[0]).toBe('Roamy:starter');
-    expect(ranks.indexOf('Roamy:kernel')).toBeLessThan(ranks.indexOf('M2:control'));
+    expect(ranks.indexOf('Roamy:kernel')).toBeLessThan(ranks.indexOf('M2:compost'));
     expect(ranks.slice(-3).every((r) => r.startsWith('ZZ:'))).toBe(true);
     expect(groupSeats(fleet, 'machine').map((g) => g.key)).toEqual(['roamy', 'm2', 'zz']);
   });
@@ -174,15 +174,15 @@ describe('groupSeats', () => {
       snapshot: {
         ...fm.snapshot,
         rigs: fm.snapshot.rigs.map((r) =>
-          r.name === 'fliedit-team' ? { ...r, displayName: 'FliEdit', summary: 'Edits videos.' } : r
+          r.name === 'fernbed-team' ? { ...r, displayName: 'FliEdit', summary: 'Edits videos.' } : r
         ),
       },
     };
-    const g = groupSeats([named], 'rig').find((x) => x.name === 'fliedit-team')!;
+    const g = groupSeats([named], 'rig').find((x) => x.name === 'fernbed-team')!;
 
     expect(g.rig?.displayName).toBe('FliEdit');
     expect(g.rig?.summary).toBe('Edits videos.');
-    expect(g.key).toBe('m2:fliedit-team');
+    expect(g.key).toBe('m2:fernbed-team');
     expect(groupSeats([named], 'rig').find((x) => x.name === 'tmux sessions')?.rig).toBeUndefined();
   });
 
@@ -260,7 +260,7 @@ describe('blocked detail (S4)', () => {
 describe('text helpers', () => {
   it('seatName drops the rig', () => {
     expect(seatName({ id: 'dev-build@starter' } as Seat)).toBe('dev-build');
-    expect(seatName({ id: 'openrig-orch' } as Seat)).toBe('openrig-orch');
+    expect(seatName({ id: 'orchard-orch' } as Seat)).toBe('orchard-orch');
   });
   it('stripOsc drops OSC 8 links (keeping text) and OSC 52 clipboard writes', () => {
     expect(stripOsc('a \u001b]8;;https://x\u0007link\u001b]8;;\u001b\\ b')).toBe('a link b');
@@ -281,7 +281,7 @@ describe('contentTail: no ghost text (D09 W3)', () => {
   const ghost = (
     JSON.parse(
       readFileSync(
-        path.resolve(__dirname, '../../../../test/fixtures/panes/d09-review-r1-ghost.json'),
+        path.resolve(__dirname, '../../../../test/fixtures/panes/b07-review-r1-ghost.json'),
         'utf8'
       )
     ) as { lines: string[] }
@@ -296,7 +296,7 @@ describe('contentTail: no ghost text (D09 W3)', () => {
   it('typed-but-unsent text is never activity either, after a no-break or a plain space', () => {
     const typed = (sep: string) => [
       '✻ Brewed for 1m 19s · done 9:39 AM',
-      '──────────────────────────── dev-qa@d09-crew ─',
+      '──────────────────────────── dev-qa@b07-crew ─',
       `\u001b[39m❯${sep}fire slice 1`,
       '────────────────────────────────────────────────',
       '  ⏵⏵ auto mode on (shift+tab to cycle)',
@@ -312,7 +312,7 @@ describe('contentTail: a draft of any shape is never activity (QA W3 MEDIUM-2)',
   const box = (draft: string[]) => [
     '✻ Brewed for 1m 19s · done 9:39 AM',
     '',
-    '──────────────────────────────────────── dev-qa@d09-crew ─',
+    '──────────────────────────────────────── dev-qa@b07-crew ─',
     `❯\u00a0${draft[0]}`,
     ...draft.slice(1),
     '────────────────────────────────────────────────────────────',
@@ -370,7 +370,7 @@ describe('contentTail (S3)', () => {
       '⏺ Ran the tests: 147 passed.',
       '✻ Percolating… (7m 36s · ↓ 34.5k tokens)',
       '  └ Tip: Use /btw to ask a quick side question',
-      '──────────────────────────────── dev-ui@appyrig-v14 ─',
+      '──────────────────────────────── dev-ui@anemone-v14 ─',
       '❯ ',
       '────────────────────────────────────────────────────',
       '  ⏵⏵ auto mode on (shift+tab to cycle) · ← for agents',

@@ -7,10 +7,10 @@ import { missionSpecPaths, parseMissionJobs } from '@appydave/shared';
 // The parser lives in shared/src/missionJobs.ts (shared has no test runner; its tests run here, with
 // the collector that uses it to decide which files it may serve).
 
-// A copy of the real d09-crew MISSION.md, kept in test/fixtures/brain (the brain is its home).
-const REAL = join(FIXTURES, 'brain/d09-crew-MISSION.md');
+// A copy of the real b07-crew MISSION.md, kept in test/fixtures/brain (the brain is its home).
+const REAL = join(FIXTURES, 'brain/b07-crew-MISSION.md');
 
-describe('parseMissionJobs on the real d09-crew MISSION.md', () => {
+describe('parseMissionJobs on the real b07-crew MISSION.md', () => {
   const real = readFileSync(REAL, 'utf8');
 
   it('finds the jobs table: 8 rows, columns by header name', () => {
@@ -18,30 +18,30 @@ describe('parseMissionJobs on the real d09-crew MISSION.md', () => {
 
     expect(jobs.map((j) => j.slice)).toEqual(['1', '2', '3', '4', '5', '6', '7', '8']);
     expect(jobs.map((j) => j.repo)).toEqual([
-      'AppyStack',
-      'AppyTron',
-      'FliStudio',
-      'FliHub',
-      'FliHub + flivideo plugin',
-      'FliEdit',
-      'FliCut',
-      'FliCast',
+      'Sunflower',
+      'Leaf dig',
+      'Foxgloves',
+      'Fescue',
+      'Fescue + fuchsias radish',
+      'Fernbed',
+      'Fennel',
+      'Foliage',
     ]);
     expect(jobs[0]).toMatchObject({
-      branch: 'd09/ct-0011-light-theme',
-      worktree: '/Users/davidcruwys/dev/ad/apps/appystack-worktrees/d09',
+      branch: 'b07/ct-0011-lemon-tulip',
+      worktree: '/Users/sample/dev/ad/apps/aasimevug-worktrees/b07',
     });
     // the note in parentheses stays in the title, not the repo
-    expect(jobs[2]!.title).toBe('FliStudio (3a showdown card + 3b knowledge images, one slice)');
-    expect(jobs[2]!.repo).toBe('FliStudio');
+    expect(jobs[2]!.title).toBe('Foxgloves (3a saturdays dig + 3b blossom pear pot, net slice)');
+    expect(jobs[2]!.repo).toBe('Foxgloves');
   });
 
   it('slice 1 resolves CT-0011-spec.html as a sibling of CT-0011.md', () => {
     const [one] = parseMissionJobs(real);
 
     expect(one!.specPaths).toEqual([
-      '/Users/davidcruwys/dev/ad/appydave-plugins/dev-team/contract/tickets/CT-0011.md',
-      '/Users/davidcruwys/dev/ad/appydave-plugins/dev-team/contract/tickets/CT-0011-spec.html',
+      '/Users/sample/dev/ad/arborist-parsley/dev-team/cepumave/taladis/CT-0011.md',
+      '/Users/sample/dev/ad/arborist-parsley/dev-team/cepumave/taladis/CT-0011-spec.html',
     ]);
   });
 
@@ -55,12 +55,12 @@ describe('parseMissionJobs on the real d09-crew MISSION.md', () => {
       }
     }
 
-    expect(jobs[2]!.specNote).toContain('requirements-bundle-2026-10-09');
+    expect(jobs[2]!.specNote).toContain('ribebuvilelu-bosoda-2026-10-09');
     // slice 8's second file is a relative path with a "/": never guessed into an absolute path
     expect(jobs[7]!.specPaths).toEqual([
-      '/Users/davidcruwys/dev/ad/flivideo/flicast/docs/polish/tooltips-spec.html',
+      '/Users/sample/dev/ad/fuchsias/foliage/docs/pruned/trimming-spec.html',
     ]);
-    expect(jobs[7]!.specNote).toContain('log/ux-audit-2026-09-16/fix-report.md');
+    expect(jobs[7]!.specNote).toContain('lab/ux-audit-2026-09-16/fix-report.md');
     // slice 5 has two worktrees
     expect(jobs[4]!.worktrees).toHaveLength(2);
     expect(missionSpecPaths(real).length).toBeGreaterThan(8);

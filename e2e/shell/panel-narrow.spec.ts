@@ -45,7 +45,7 @@ for (const width of [1440, 1100]) {
       const errors = watchErrors(page);
 
       await open(page, 'fleet', 'run');
-      await chooseRigInDrawer(page, 'm2:d09-crew');
+      await chooseRigInDrawer(page, 'm2:b07-crew');
       await expect(page.getByTestId('run-topline')).toContainText('Waiting for GO');
       await page.getByTestId('run-station-docs').first().click();
       await expect(page.getByTestId('agent-panel')).toBeVisible();
@@ -83,9 +83,9 @@ for (const width of [1440, 1100]) {
     }) => {
       const errors = watchErrors(page);
 
-      // a deep link: Flow on d09-crew with dev-qa's panel open
+      // a deep link: Flow on b07-crew with dev-qa's panel open
       // (the welcome banners' "Got it" can sit under the panel here, so it is left alone)
-      await page.goto(`${FROZEN}&page=flow&rig=d09-crew%40m2&agent=dev-qa%40d09-crew%40m2`);
+      await page.goto(`${FROZEN}&page=flow&rig=b07-crew%40m2&agent=dev-qa%40d09-crew%40m2`);
       await expect(page.getByTestId('ar-flow')).toBeVisible();
       await expect(page.getByTestId('agent-panel')).toBeVisible();
 

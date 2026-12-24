@@ -25,11 +25,11 @@ const node = (over: Record<string, unknown> = {}) => ({
   resolvedSpecVersion: '1.0',
   resolvedSpecHash: 'abc123',
   profile: 'default',
-  resumeToken: 'a0cf4780-db84-44cf-9ec1-97d959480d41',
-  resumeCommand: "claude --resume 'a0cf4780-db84-44cf-9ec1-97d959480d41'",
+  resumeToken: '1f0a2b3c-4d5e-4f60-8a71-9b2c3d4e5f60',
+  resumeCommand: "claude --resume '1f0a2b3c-4d5e-4f60-8a71-9b2c3d4e5f60'",
   recoveryGuidance: {
     summary: 'Try native Claude resume first.',
-    commands: ["claude --resume 'a0cf4780-db84-44cf-9ec1-97d959480d41'"],
+    commands: ["claude --resume '1f0a2b3c-4d5e-4f60-8a71-9b2c3d4e5f60'"],
     notes: ['fall back to the picker'],
   },
   startupFiles: [
@@ -324,7 +324,7 @@ describe('v2 · seat detail (step 2)', () => {
 describe('v2 · old hub compatibility', () => {
   it('a seat with no new data validates against the OLD seat shape', () => {
     const raw = readFixtureJson(
-      'roamy--api-rig-kernel-01M4B5W1CN575YJD9K6JB3D3NC-nodes.json'
+      'roamy--api-rig-kernel-01M4B5W1CNTZHHD8SY77Y03229-nodes.json'
     ) as Record<string, unknown>[];
     const bare = raw.map((n) => ({ ...n, tmuxAttachCommand: null }));
     const OldSeat = SeatSchema.omit({ tmuxAttachCommand: true });
