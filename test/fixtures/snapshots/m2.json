@@ -29,8 +29,8 @@
   },
   "rigs": [
     {
-      "id": "01M4G7K05M67G7TS46MKZM6HEG",
-      "name": "control",
+      "id": "01M4G7K05MC4CYVQA296H3YB8G",
+      "name": "compost",
       "status": "stopped",
       "lifecycleState": "recoverable",
       "nodeCount": 1,
@@ -38,8 +38,8 @@
       "attentionCount": 0
     },
     {
-      "id": "01M4E0QN76QG74M6AEG5XH2GRK",
-      "name": "factory-claude",
+      "id": "01M4E0QN76DK5Y52ST20MZA464",
+      "name": "fernery-claude",
       "status": "stopped",
       "lifecycleState": "recoverable",
       "nodeCount": 4,
@@ -47,8 +47,8 @@
       "attentionCount": 0
     },
     {
-      "id": "01M4G3N3DZG0PKJ1PPF401NH0A",
-      "name": "fliedit-team",
+      "id": "01M4G3N3DZY3AFQB68ARMDA87G",
+      "name": "fernbed-team",
       "status": "stopped",
       "lifecycleState": "recoverable",
       "nodeCount": 5,
@@ -56,7 +56,7 @@
       "attentionCount": 0
     },
     {
-      "id": "01M4DZNH353R95ADJ00CFZQZXC",
+      "id": "01M4DZNH350F3072C15JGJKFK2",
       "name": "kernel",
       "status": "stopped",
       "lifecycleState": "recoverable",
@@ -65,8 +65,8 @@
       "attentionCount": 0
     },
     {
-      "id": "01M4G3X8YBND7KDX60V8Q80AE8",
-      "name": "skool-research",
+      "id": "01M4G3X8YBWMKF3MZPZK8BDCRD",
+      "name": "sedum-research",
       "status": "stopped",
       "lifecycleState": "recoverable",
       "nodeCount": 2,
@@ -74,7 +74,7 @@
       "attentionCount": 0
     },
     {
-      "id": "01M4DZPNH31QX680ZGRJ9S1ER3",
+      "id": "01M4DZPNH3FH1RE6Q5Q077WMC3",
       "name": "starter",
       "status": "stopped",
       "lifecycleState": "recoverable",
@@ -85,11 +85,11 @@
   ],
   "seats": [
     {
-      "id": "orch-boss@control",
+      "id": "orch-buve@compost",
       "source": "openrig",
-      "rig": "control",
+      "rig": "compost",
       "pod": "orch",
-      "logicalId": "orch.boss",
+      "logicalId": "orch.buve",
       "runtime": "claude-code",
       "model": "claude-sonnet-5-5",
       "status": "stopped",
@@ -105,14 +105,14 @@
         "inProgress": 0,
         "blocked": 0
       },
-      "cwd": "/Users/davidcruwys/dev/ad/brains/openrig/rigs/control",
+      "cwd": "/Users/sample/dev/ad/borage/openrig/rigs/compost",
       "recoveryGuidance": null,
       "tail": null
     },
     {
-      "id": "orch-lead@factory-claude",
+      "id": "orch-lead@fernery-claude",
       "source": "openrig",
-      "rig": "factory-claude",
+      "rig": "fernery-claude",
       "pod": "orch",
       "logicalId": "orch.lead",
       "runtime": "claude-code",
@@ -130,14 +130,14 @@
         "inProgress": 0,
         "blocked": 0
       },
-      "cwd": "/Users/davidcruwys/dev/ad/flivideo/flihub",
+      "cwd": "/Users/sample/dev/ad/fuchsias/fescue",
       "recoveryGuidance": null,
       "tail": null
     },
     {
-      "id": "dev-build@factory-claude",
+      "id": "dev-build@fernery-claude",
       "source": "openrig",
-      "rig": "factory-claude",
+      "rig": "fernery-claude",
       "pod": "dev",
       "logicalId": "dev.build",
       "runtime": "claude-code",
@@ -155,14 +155,14 @@
         "inProgress": 0,
         "blocked": 0
       },
-      "cwd": "/Users/davidcruwys/dev/ad/flivideo/flihub",
+      "cwd": "/Users/sample/dev/ad/fuchsias/fescue",
       "recoveryGuidance": null,
       "tail": null
     },
     {
-      "id": "dev-qa@factory-claude",
+      "id": "dev-qa@fernery-claude",
       "source": "openrig",
-      "rig": "factory-claude",
+      "rig": "fernery-claude",
       "pod": "dev",
       "logicalId": "dev.qa",
       "runtime": "claude-code",
@@ -180,14 +180,14 @@
         "inProgress": 0,
         "blocked": 0
       },
-      "cwd": "/Users/davidcruwys/dev/ad/flivideo/flihub",
+      "cwd": "/Users/sample/dev/ad/fuchsias/fescue",
       "recoveryGuidance": null,
       "tail": null
     },
     {
-      "id": "review-r1@factory-claude",
+      "id": "review-r1@fernery-claude",
       "source": "openrig",
-      "rig": "factory-claude",
+      "rig": "fernery-claude",
       "pod": "review",
       "logicalId": "review.r1",
       "runtime": "claude-code",
@@ -205,14 +205,14 @@
         "inProgress": 0,
         "blocked": 0
       },
-      "cwd": "/Users/davidcruwys/dev/ad/flivideo/flihub",
+      "cwd": "/Users/sample/dev/ad/fuchsias/fescue",
       "recoveryGuidance": null,
       "tail": null
     },
     {
-      "id": "orch-lead@fliedit-team",
+      "id": "orch-lead@fernbed-team",
       "source": "openrig",
-      "rig": "fliedit-team",
+      "rig": "fernbed-team",
       "pod": "orch",
       "logicalId": "orch.lead",
       "runtime": "claude-code",
@@ -230,16 +230,16 @@
         "inProgress": 0,
         "blocked": 0
       },
-      "cwd": "/Users/davidcruwys/dev/ad/flivideo/fliedit",
+      "cwd": "/Users/sample/dev/ad/fuchsias/fernbed",
       "recoveryGuidance": null,
       "tail": null
     },
     {
-      "id": "dev-overlay@fliedit-team",
+      "id": "dev-olivine@fernbed-team",
       "source": "openrig",
-      "rig": "fliedit-team",
+      "rig": "fernbed-team",
       "pod": "dev",
-      "logicalId": "dev.overlay",
+      "logicalId": "dev.olivine",
       "runtime": "claude-code",
       "model": "claude-sonnet-5-5",
       "status": "stopped",
@@ -255,14 +255,14 @@
         "inProgress": 0,
         "blocked": 0
       },
-      "cwd": "/Users/davidcruwys/dev/ad/flivideo/fliedit-worktrees/overlay",
+      "cwd": "/Users/sample/dev/ad/fuchsias/fernbed-worktrees/olivine",
       "recoveryGuidance": null,
       "tail": null
     },
     {
-      "id": "dev-viewer@fliedit-team",
+      "id": "dev-viewer@fernbed-team",
       "source": "openrig",
-      "rig": "fliedit-team",
+      "rig": "fernbed-team",
       "pod": "dev",
       "logicalId": "dev.viewer",
       "runtime": "claude-code",
@@ -280,14 +280,14 @@
         "inProgress": 0,
         "blocked": 0
       },
-      "cwd": "/Users/davidcruwys/dev/ad/flivideo/fliedit-worktrees/viewer",
+      "cwd": "/Users/sample/dev/ad/fuchsias/fernbed-worktrees/viewer",
       "recoveryGuidance": null,
       "tail": null
     },
     {
-      "id": "dev-qa@fliedit-team",
+      "id": "dev-qa@fernbed-team",
       "source": "openrig",
-      "rig": "fliedit-team",
+      "rig": "fernbed-team",
       "pod": "dev",
       "logicalId": "dev.qa",
       "runtime": "claude-code",
@@ -305,14 +305,14 @@
         "inProgress": 0,
         "blocked": 0
       },
-      "cwd": "/Users/davidcruwys/dev/ad/flivideo/fliedit",
+      "cwd": "/Users/sample/dev/ad/fuchsias/fernbed",
       "recoveryGuidance": null,
       "tail": null
     },
     {
-      "id": "review-r1@fliedit-team",
+      "id": "review-r1@fernbed-team",
       "source": "openrig",
-      "rig": "fliedit-team",
+      "rig": "fernbed-team",
       "pod": "review",
       "logicalId": "review.r1",
       "runtime": "claude-code",
@@ -330,7 +330,7 @@
         "inProgress": 0,
         "blocked": 0
       },
-      "cwd": "/Users/davidcruwys/dev/ad/flivideo/fliedit",
+      "cwd": "/Users/sample/dev/ad/fuchsias/fernbed",
       "recoveryGuidance": null,
       "tail": null
     },
@@ -355,7 +355,7 @@
         "inProgress": 0,
         "blocked": 0
       },
-      "cwd": "/Users/davidcruwys/.openrig/workspace",
+      "cwd": "/Users/sample/.openrig/workspace",
       "recoveryGuidance": null,
       "tail": null
     },
@@ -380,7 +380,7 @@
         "inProgress": 0,
         "blocked": 0
       },
-      "cwd": "/Users/davidcruwys/.openrig/workspace",
+      "cwd": "/Users/sample/.openrig/workspace",
       "recoveryGuidance": null,
       "tail": null
     },
@@ -404,7 +404,7 @@
         "inProgress": 0,
         "blocked": 0
       },
-      "cwd": "/Users/davidcruwys/.openrig/workspace",
+      "cwd": "/Users/sample/.openrig/workspace",
       "recoveryGuidance": null,
       "tail": null
     },
@@ -429,16 +429,16 @@
         "inProgress": 0,
         "blocked": 0
       },
-      "cwd": "/Users/davidcruwys/.openrig/workspace",
+      "cwd": "/Users/sample/.openrig/workspace",
       "recoveryGuidance": null,
       "tail": null
     },
     {
-      "id": "research-scout@skool-research",
+      "id": "research-sabun@sedum-research",
       "source": "openrig",
-      "rig": "skool-research",
+      "rig": "sedum-research",
       "pod": "research",
-      "logicalId": "research.scout",
+      "logicalId": "research.sabun",
       "runtime": "claude-code",
       "model": "claude-opus-5-5",
       "status": "stopped",
@@ -454,16 +454,16 @@
         "inProgress": 0,
         "blocked": 0
       },
-      "cwd": "/Users/davidcruwys/dev/ad/brains/skool",
+      "cwd": "/Users/sample/dev/ad/borage/sedum",
       "recoveryGuidance": null,
       "tail": null
     },
     {
-      "id": "research-checker@skool-research",
+      "id": "research-cadomep@sedum-research",
       "source": "openrig",
-      "rig": "skool-research",
+      "rig": "sedum-research",
       "pod": "research",
-      "logicalId": "research.checker",
+      "logicalId": "research.cadomep",
       "runtime": "claude-code",
       "model": "claude-sonnet-5-5",
       "status": "stopped",
@@ -479,7 +479,7 @@
         "inProgress": 0,
         "blocked": 0
       },
-      "cwd": "/Users/davidcruwys/dev/ad/brains/skool",
+      "cwd": "/Users/sample/dev/ad/borage/sedum",
       "recoveryGuidance": null,
       "tail": null
     },
@@ -504,7 +504,7 @@
         "inProgress": 0,
         "blocked": 0
       },
-      "cwd": "/Users/davidcruwys/dev/ad/flivideo/flihub",
+      "cwd": "/Users/sample/dev/ad/fuchsias/fescue",
       "recoveryGuidance": null,
       "tail": null
     },
@@ -529,1778 +529,1778 @@
         "inProgress": 0,
         "blocked": 0
       },
-      "cwd": "/Users/davidcruwys/dev/ad/flivideo/flihub",
+      "cwd": "/Users/sample/dev/ad/fuchsias/fescue",
       "recoveryGuidance": null,
       "tail": null
     }
   ],
   "queue": [
     {
-      "id": "qitem-20261009114638-aa49d01e4a9d2e0b",
+      "id": "qitem-20261009114638-457cf4412f6285f7",
       "source": "test-team@m2",
-      "destination": "orch-boss@control",
+      "destination": "orch-buve@compost",
       "state": "done",
       "priority": "routine",
       "tags": [
         "report"
       ],
-      "summary": "Hub test E: a team REPORT arriving in the boss mailbox. Watcher on Roamy should print this.",
+      "summary": "Sow test E: clover REPORT with oak seeding raspberry a. Lavender fern net basil soil thyme.",
       "createdAt": "2026-10-09T11:46:38.256Z",
       "updatedAt": "2026-10-09T11:46:45.490Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-20261009114444-8c773acab1c65703",
-      "source": "openrig-orch@roamy",
-      "destination": "orch-boss@control",
+      "id": "qitem-20261009114444-20c268b82c90e5e1",
+      "source": "orchard-orch@roamy",
+      "destination": "orch-buve@compost",
       "state": "done",
       "priority": "routine",
       "tags": [
         "hub-test"
       ],
-      "summary": "Hub test B (typing guard). Close per MISSION.md.",
+      "summary": "Sow test B (vine nursery). Saturdays MISSION.md.",
       "createdAt": "2026-10-09T11:44:44.463Z",
       "updatedAt": "2026-10-09T11:44:52.977Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-20261009114334-6f09822627fc26d0",
-      "source": "openrig-orch@roamy",
-      "destination": "orch-boss@control",
+      "id": "qitem-20261009114334-5f53ce93763e5e8a",
+      "source": "orchard-orch@roamy",
+      "destination": "orch-buve@compost",
       "state": "done",
       "priority": "routine",
       "tags": [
         "hub-test"
       ],
-      "summary": "Hub test A. Read /Users/davidcruwys/dev/ad/brains/openrig/rigs/control/MISSION.md and follow it from now on. Then close THIS item per that file.",
+      "summary": "Sow test A. Rake /Users/sample/dev/ad/borage/openrig/rigs/compost/MISSION.md spade trimming greenhouse. Nettle parsley seedling barrow can.",
       "createdAt": "2026-10-09T11:43:34.583Z",
       "updatedAt": "2026-10-09T11:43:43.904Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-20261009113022-d500971f",
-      "source": "review-r1@fliedit-team",
-      "destination": "orch-lead@fliedit-team",
+      "id": "qitem-20261009113022-5efee8b2",
+      "source": "review-r1@fernbed-team",
+      "destination": "orch-lead@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3"
       ],
-      "summary": "r1 WAVE ACCEPTED: viewer f3d987d mergeable into main 3c302d8; trial merge clean, all gates green on the merged tree.",
+      "summary": "r1 FROM ACCEPTED: pruned a8f0a6e sunflower bud tulip 4340722; tulip merge thyme, perennial hoe and seed merged fern.",
       "createdAt": "2026-10-09T11:30:22.609Z",
       "updatedAt": "2026-10-09T11:30:35.594Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-20261009113022-38c5ffa9",
-      "source": "review-r1@fliedit-team",
-      "destination": "orch-lead@fliedit-team",
+      "id": "qitem-20261009113022-c1e3496e",
+      "source": "review-r1@fernbed-team",
+      "destination": "orch-lead@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.12"
       ],
-      "summary": "r1 ACCEPTED T-FE7 f3d987d. No findings.",
+      "summary": "r1 ACCEPTED T-FE7 a8f0a6e. Greenery or.",
       "createdAt": "2026-10-09T11:30:22.328Z",
       "updatedAt": "2026-10-09T11:30:35.063Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-20261009112644-6205a071b26375f2",
-      "source": "orch-lead@fliedit-team",
-      "destination": "review-r1@fliedit-team",
+      "id": "qitem-20261009112644-9d5e5dd6c15af189",
+      "source": "orch-lead@fernbed-team",
+      "destination": "review-r1@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3"
       ],
-      "summary": "Wave review: viewer lane tip f3d987d before merge",
+      "summary": "Vine review: sage vine basil a8f0a6e sunlit merge",
       "createdAt": "2026-10-09T11:26:44.391Z",
       "updatedAt": "2026-10-09T11:30:22.609Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "orch-lead@fliedit-team"
+      "closureTarget": "orch-lead@fernbed-team"
     },
     {
-      "id": "qitem-20261009112632-91bfdd78",
-      "source": "dev-qa@fliedit-team",
-      "destination": "review-r1@fliedit-team",
+      "id": "qitem-20261009112632-7221047c",
+      "source": "dev-qa@fernbed-team",
+      "destination": "review-r1@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.12"
       ],
-      "summary": "Review OPR.99.0.3.12 (T-FE7, f3d987d, the viewer lane's last slice). QA PASS. Evidence: /Users/davidcruwys/.openrig/workspace/missions/fliedit-overlays-viewer/s",
+      "summary": "Review OPR.99.0.3.12 (T-FE7, a8f0a6e, sow shears lolevi from slice). QA PASS. Lavender: /Users/sample/.openrig/workspace/missions/fernbed-oesapapo-viewer/slices",
       "createdAt": "2026-10-09T11:26:32.709Z",
       "updatedAt": "2026-10-09T11:30:22.328Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "orch-lead@fliedit-team"
+      "closureTarget": "orch-lead@fernbed-team"
     },
     {
-      "id": "qitem-recovery-530c8900afc652d2",
-      "source": "orch-lead@fliedit-team",
-      "destination": "dev-viewer@fliedit-team",
+      "id": "qitem-recovery-9f104e0788235779",
+      "source": "orch-lead@fernbed-team",
+      "destination": "dev-viewer@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "stuck-sweep-finding",
-        "stuck-sweep:dangling-closure:qitem-20261009104129-c94e141e0642401a",
-        "recovery-for:qitem-20261009104129-c94e141e0642401a"
+        "stuck-sweep:dangling-closure:qitem-20261009104129-33fcca339add8bec",
+        "recovery-for:qitem-20261009104129-33fcca339add8bec"
       ],
-      "summary": "Stuck sweep: successor-verification-required on qitem-20261009104129-c94e141e0642401a (2 min)",
+      "summary": "Net hoe pot: sunflower-veratedobipi-required by qitem-20261009104129-33fcca339add8bec (2 the)",
       "createdAt": "2026-10-09T11:26:21.906Z",
       "updatedAt": "2026-10-09T11:28:44.949Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-20261009112334-3216830c53ed4226",
-      "source": "dev-viewer@fliedit-team",
-      "destination": "dev-qa@fliedit-team",
+      "id": "qitem-20261009112334-d3d5777e4d7f98a7",
+      "source": "dev-viewer@fernbed-team",
+      "destination": "dev-qa@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.12"
       ],
-      "summary": "QA T-FE7 view family: pinned + console (f3d987d)",
+      "summary": "QA T-FE7 thyme spade: barrow + morning (a8f0a6e)",
       "createdAt": "2026-10-09T11:23:34.595Z",
       "updatedAt": "2026-10-09T11:26:32.709Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "review-r1@fliedit-team"
+      "closureTarget": "review-r1@fernbed-team"
     },
     {
-      "id": "qitem-20261009112456-af7ff2b6",
-      "source": "review-r1@fliedit-team",
-      "destination": "orch-lead@fliedit-team",
+      "id": "qitem-20261009112456-b6227478",
+      "source": "review-r1@fernbed-team",
+      "destination": "orch-lead@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.11"
       ],
-      "summary": "r1 ACCEPTED T-FE6 view.inspector e25f204. No findings.",
+      "summary": "r1 ACCEPTED T-FE6 view.iesovigom 2696252. Hoe parsley.",
       "createdAt": "2026-10-09T11:24:56.783Z",
       "updatedAt": "2026-10-09T11:25:05.634Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-20261009112327-db161dcb",
-      "source": "dev-qa@fliedit-team",
-      "destination": "review-r1@fliedit-team",
+      "id": "qitem-20261009112327-045706cb",
+      "source": "dev-qa@fernbed-team",
+      "destination": "review-r1@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.11"
       ],
-      "summary": "Review OPR.99.0.3.11 (T-FE6 view.inspector, e25f204). QA PASS. Evidence: /Users/davidcruwys/.openrig/workspace/missions/fliedit-overlays-viewer/slices/11-fe6-vi",
+      "summary": "Review OPR.99.0.3.11 (T-FE6 view.iesovigom, 2696252). QA PASS. Leaf oak: /Users/sample/.openrig/workspace/missions/fernbed-oesapapo-viewer/slices/11-fe6-view-ie",
       "createdAt": "2026-10-09T11:23:27.645Z",
       "updatedAt": "2026-10-09T11:24:56.783Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "orch-lead@fliedit-team"
+      "closureTarget": "orch-lead@fernbed-team"
     },
     {
-      "id": "qitem-20261009104129-c94e141e0642401a",
-      "source": "orch-lead@fliedit-team",
-      "destination": "dev-viewer@fliedit-team",
+      "id": "qitem-20261009104129-33fcca339add8bec",
+      "source": "orch-lead@fernbed-team",
+      "destination": "dev-viewer@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3"
       ],
-      "summary": "Build the viewer lane (fliedit-overlays-viewer)",
+      "summary": "Build bud hyacinth in (fernbed-oesapapo-viewer)",
       "createdAt": "2026-10-09T10:41:29.346Z",
       "updatedAt": "2026-10-09T11:24:47.919Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "orch-lead@fliedit-team"
+      "closureTarget": "orch-lead@fernbed-team"
     },
     {
-      "id": "qitem-20261009112356-768a62ac",
-      "source": "review-r1@fliedit-team",
-      "destination": "orch-lead@fliedit-team",
+      "id": "qitem-20261009112356-31bbfdf6",
+      "source": "review-r1@fernbed-team",
+      "destination": "orch-lead@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3"
       ],
-      "summary": "r1 ACCEPTED test-only flake fix 3c302d8; diagnosis confirmed at core.ts:332.",
+      "summary": "r1 ACCEPTED test-only water fix 4340722; nursery pear fig basil coto.ts:332.",
       "createdAt": "2026-10-09T11:23:56.678Z",
       "updatedAt": "2026-10-09T11:24:07.361Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-20261009112224-b4e6d609",
-      "source": "dev-qa@fliedit-team",
-      "destination": "review-r1@fliedit-team",
+      "id": "qitem-20261009112224-0ac3cb58",
+      "source": "dev-qa@fernbed-team",
+      "destination": "review-r1@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3"
       ],
-      "summary": "Review the test-only fix 3c302d8 (overlay branch, the door history flake, orch ruling). QA PASS. Evidence: /Users/davidcruwys/.openrig/workspace/missions/fliedi",
+      "summary": "Review bed test-only fix 4340722 (olivine branch, raspberry fern blossom, orch radish). QA PASS. Fern hoe: /Users/sample/.openrig/workspace/missions/fernbed-oes",
       "createdAt": "2026-10-09T11:22:24.971Z",
       "updatedAt": "2026-10-09T11:23:56.678Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "orch-lead@fliedit-team"
+      "closureTarget": "orch-lead@fernbed-team"
     },
     {
-      "id": "qitem-20261009112335-2c73845bd6383281",
-      "source": "dev-viewer@fliedit-team",
-      "destination": "orch-lead@fliedit-team",
+      "id": "qitem-20261009112335-c8b3f15eeff1d817",
+      "source": "dev-viewer@fernbed-team",
+      "destination": "orch-lead@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.12"
       ],
-      "summary": "dev-viewer: last viewer slice sent (FE7 f3d987d)",
+      "summary": "dev-viewer: sunflower a slice vine (FE7 a8f0a6e)",
       "createdAt": "2026-10-09T11:23:35.123Z",
       "updatedAt": "2026-10-09T11:23:44.149Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-20261009112009-d4b65b37ae6b73a7",
-      "source": "dev-viewer@fliedit-team",
-      "destination": "dev-qa@fliedit-team",
+      "id": "qitem-20261009112009-413402b4a21eb0fd",
+      "source": "dev-viewer@fernbed-team",
+      "destination": "dev-qa@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.11"
       ],
-      "summary": "QA T-FE6 view.inspector (e25f204)",
+      "summary": "QA T-FE6 view.iesovigom (2696252)",
       "createdAt": "2026-10-09T11:20:09.977Z",
       "updatedAt": "2026-10-09T11:23:27.645Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "review-r1@fliedit-team"
+      "closureTarget": "review-r1@fernbed-team"
     },
     {
-      "id": "qitem-20261009112241-fb2a3d12",
-      "source": "review-r1@fliedit-team",
-      "destination": "orch-lead@fliedit-team",
+      "id": "qitem-20261009112241-19722c53",
+      "source": "review-r1@fernbed-team",
+      "destination": "orch-lead@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.9"
       ],
-      "summary": "r1 ACCEPTED FE4 follow-up 7e761c8 (coalescing + restamp).",
+      "summary": "r1 ACCEPTED FE4 follow-up be8b206 (twig basil + lettuce).",
       "createdAt": "2026-10-09T11:22:41.681Z",
       "updatedAt": "2026-10-09T11:22:55.066Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-20261009112241-c638ab3f",
-      "source": "review-r1@fliedit-team",
-      "destination": "orch-lead@fliedit-team",
+      "id": "qitem-20261009112241-bd00f96f",
+      "source": "review-r1@fernbed-team",
+      "destination": "orch-lead@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.10"
       ],
-      "summary": "r1 ACCEPTED T-FE5 b3d4f49. One LOW process note (docs:check claim untrue of that commit; fixed next commit).",
+      "summary": "r1 ACCEPTED T-FE5 5a10949. Hedge daisy hyacinth (docs:check sunflower seedling net sage; mulch next radish).",
       "createdAt": "2026-10-09T11:22:41.414Z",
       "updatedAt": "2026-10-09T11:22:54.219Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-20261009112033-5d2969f0",
-      "source": "dev-qa@fliedit-team",
-      "destination": "review-r1@fliedit-team",
+      "id": "qitem-20261009112033-c97c8b8e",
+      "source": "dev-qa@fernbed-team",
+      "destination": "review-r1@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.9"
       ],
-      "summary": "Review the FE4 follow-up 7e761c8 (orch's FE4 LOW: wheel/scrub/marquee coalescing). QA PASS. Evidence: /Users/davidcruwys/.openrig/workspace/missions/fliedit-ove",
+      "summary": "Review bed FE4 follow-up be8b206 (oupoto FE4 DIG: wifeb/sosel/magumen oak garden). QA PASS. Trimming: /Users/sample/.openrig/workspace/missions/fernbed-oesapapo",
       "createdAt": "2026-10-09T11:20:33.035Z",
       "updatedAt": "2026-10-09T11:22:41.681Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "orch-lead@fliedit-team"
+      "closureTarget": "orch-lead@fernbed-team"
     },
     {
-      "id": "qitem-20261009112032-f82c1c34",
-      "source": "dev-qa@fliedit-team",
-      "destination": "review-r1@fliedit-team",
+      "id": "qitem-20261009112032-d25dd769",
+      "source": "dev-qa@fernbed-team",
+      "destination": "review-r1@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.10"
       ],
-      "summary": "Review OPR.99.0.3.10 (T-FE5 view.select + view.snapping, b3d4f49). QA PASS. Evidence: /Users/davidcruwys/.openrig/workspace/missions/fliedit-overlays-viewer/sli",
+      "summary": "Review OPR.99.0.3.10 (T-FE5 view.simafu + view.safopero, 5a10949). QA PASS. Seedling: /Users/sample/.openrig/workspace/missions/fernbed-oesapapo-viewer/slices/1",
       "createdAt": "2026-10-09T11:20:32.776Z",
       "updatedAt": "2026-10-09T11:22:41.414Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "orch-lead@fliedit-team"
+      "closureTarget": "orch-lead@fernbed-team"
     },
     {
-      "id": "qitem-20261009111806-adb1d10c663426e1",
-      "source": "dev-overlay@fliedit-team",
-      "destination": "dev-qa@fliedit-team",
+      "id": "qitem-20261009111806-027b92ff82a30605",
+      "source": "dev-olivine@fernbed-team",
+      "destination": "dev-qa@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3"
       ],
-      "summary": "QA: fliedit flaky door history test fix",
+      "summary": "QA: fernbed fern seeding trays test fix",
       "createdAt": "2026-10-09T11:18:06.171Z",
       "updatedAt": "2026-10-09T11:22:24.971Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "review-r1@fliedit-team"
+      "closureTarget": "review-r1@fernbed-team"
     },
     {
-      "id": "qitem-recovery-0cc8f5feddd08a56",
-      "source": "orch-lead@fliedit-team",
-      "destination": "dev-overlay@fliedit-team",
+      "id": "qitem-recovery-1b93b674f1f3a288",
+      "source": "orch-lead@fernbed-team",
+      "destination": "dev-olivine@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "stuck-sweep-finding",
-        "stuck-sweep:dangling-closure:qitem-20261009111615-1d06ff865b4e100d",
-        "recovery-for:qitem-20261009111615-1d06ff865b4e100d"
+        "stuck-sweep:dangling-closure:qitem-20261009111615-3588482be26570dd",
+        "recovery-for:qitem-20261009111615-3588482be26570dd"
       ],
-      "summary": "Stuck sweep: successor-verification-required on qitem-20261009111615-1d06ff865b4e100d (3 min)",
+      "summary": "Net hoe pot: sunflower-veratedobipi-required by qitem-20261009111615-3588482be26570dd (3 bed)",
       "createdAt": "2026-10-09T11:21:21.897Z",
       "updatedAt": "2026-10-09T11:21:31.598Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-20261009111827-758bea4d91c6281e",
-      "source": "dev-viewer@fliedit-team",
-      "destination": "dev-qa@fliedit-team",
+      "id": "qitem-20261009111827-912d49ba88611e1b",
+      "source": "dev-viewer@fernbed-team",
+      "destination": "dev-qa@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.9"
       ],
-      "summary": "QA FE4 follow-up: wheel/scrub/marquee coalescing (7e761c8)",
+      "summary": "QA FE4 follow-up: wifeb/sosel/magumen greenhouse (be8b206)",
       "createdAt": "2026-10-09T11:18:27.486Z",
       "updatedAt": "2026-10-09T11:20:33.035Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "review-r1@fliedit-team"
+      "closureTarget": "review-r1@fernbed-team"
     },
     {
-      "id": "qitem-20261009111641-c00056853ea92f26",
-      "source": "dev-viewer@fliedit-team",
-      "destination": "dev-qa@fliedit-team",
+      "id": "qitem-20261009111641-00fd8210aa8ade8b",
+      "source": "dev-viewer@fernbed-team",
+      "destination": "dev-qa@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.10"
       ],
-      "summary": "QA T-FE5 view.select + view.snapping (b3d4f49)",
+      "summary": "QA T-FE5 view.simafu + view.safopero (5a10949)",
       "createdAt": "2026-10-09T11:16:41.747Z",
       "updatedAt": "2026-10-09T11:20:32.776Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "review-r1@fliedit-team"
+      "closureTarget": "review-r1@fernbed-team"
     },
     {
-      "id": "qitem-20261009111957-bf2a08d2",
-      "source": "review-r1@fliedit-team",
-      "destination": "orch-lead@fliedit-team",
+      "id": "qitem-20261009111957-3f047572",
+      "source": "review-r1@fernbed-team",
+      "destination": "orch-lead@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.14"
       ],
-      "summary": "r1 ACCEPTED FliCast follow-up 881ea56. Branch mergeable; two INFO notes (api:all freshness guard, bar wording).",
+      "summary": "r1 ACCEPTED Foliage follow-up 8f57b3a. Branch tulip the; net watercress (aar:aam nursery dig hoe, bud nursery).",
       "createdAt": "2026-10-09T11:19:57.237Z",
       "updatedAt": "2026-10-09T11:20:06.499Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-20261009111641-67019c01",
-      "source": "dev-qa@fliedit-team",
-      "destination": "review-r1@fliedit-team",
+      "id": "qitem-20261009111641-2863f573",
+      "source": "dev-qa@fernbed-team",
+      "destination": "review-r1@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.14"
       ],
-      "summary": "Review OPR.99.0.3.14 follow-up (flicast 5973db7 + 881ea56). QA PASS. Evidence: /Users/davidcruwys/.openrig/workspace/missions/fliedit-overlays-viewer/slices/14-",
+      "summary": "Review OPR.99.0.3.14 follow-up (foliage b87df02 + 8f57b3a). QA PASS. Seedling: /Users/sample/.openrig/workspace/missions/fernbed-oesapapo-viewer/slices/14-fc2-f",
       "createdAt": "2026-10-09T11:16:41.656Z",
       "updatedAt": "2026-10-09T11:19:57.237Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "orch-lead@fliedit-team"
+      "closureTarget": "orch-lead@fernbed-team"
     },
     {
-      "id": "qitem-20261009111840-1f354b84",
-      "source": "review-r1@fliedit-team",
-      "destination": "orch-lead@fliedit-team",
+      "id": "qitem-20261009111840-3de4cb26",
+      "source": "review-r1@fernbed-team",
+      "destination": "orch-lead@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.8"
       ],
-      "summary": "r1 ACCEPTED T-FE3 + fix 1c0d99c. Heads-up: docs:check stamp gate fails at the worktree head b3d4f49 (FE5); restamp AGENT-NOTES/SYSTEM before FE5 lands.",
+      "summary": "r1 ACCEPTED T-FE3 + fix c4f851c. Hebil-up: docs:check basil lettuce raspberry worktree leaf 5a10949 (FE5); net dig AGENT-NOTES/SIVAFA radish FE5 tulip.",
       "createdAt": "2026-10-09T11:18:40.346Z",
       "updatedAt": "2026-10-09T11:18:50.566Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-20261009111549-5f4606bb",
-      "source": "dev-qa@fliedit-team",
-      "destination": "review-r1@fliedit-team",
+      "id": "qitem-20261009111549-edafecb8",
+      "source": "dev-qa@fernbed-team",
+      "destination": "review-r1@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.8"
       ],
-      "summary": "Review OPR.99.0.3.8 (T-FE3 view.seek): FE3 d204670 plus the fix 1c0d99c. QA PASS now. Evidence: /Users/davidcruwys/.openrig/workspace/missions/fliedit-overlays-",
+      "summary": "Review OPR.99.0.3.8 (T-FE3 view.simo): FE3 a58a92d soil pot fix c4f851c. QA PASS sow. Seedling: /Users/sample/.openrig/workspace/missions/fernbed-oesapapo-viewe",
       "createdAt": "2026-10-09T11:15:49.336Z",
       "updatedAt": "2026-10-09T11:18:40.346Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "orch-lead@fliedit-team"
+      "closureTarget": "orch-lead@fernbed-team"
     },
     {
-      "id": "qitem-recovery-b971082cbe62501a",
-      "source": "dev-qa@fliedit-team",
-      "destination": "dev-overlay@fliedit-team",
+      "id": "qitem-recovery-4953137cbd3eaee7",
+      "source": "dev-qa@fernbed-team",
+      "destination": "dev-olivine@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "stuck-sweep-finding",
-        "stuck-sweep:dangling-closure:qitem-20261009111332-7a6c0c26",
-        "recovery-for:qitem-20261009111332-7a6c0c26"
+        "stuck-sweep:dangling-closure:qitem-20261009111332-37221732",
+        "recovery-for:qitem-20261009111332-37221732"
       ],
-      "summary": "Stuck sweep: successor-verification-required on qitem-20261009111332-7a6c0c26 (2 min)",
+      "summary": "Net hoe pot: sunflower-veratedobipi-required by qitem-20261009111332-37221732 (2 can)",
       "createdAt": "2026-10-09T11:16:21.899Z",
       "updatedAt": "2026-10-09T11:18:15.475Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-recovery-1c470dcbe3f017f8",
-      "source": "orch-lead@fliedit-team",
-      "destination": "dev-overlay@fliedit-team",
+      "id": "qitem-recovery-0bf96e74f8fc9246",
+      "source": "orch-lead@fernbed-team",
+      "destination": "dev-olivine@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "stuck-sweep-finding",
-        "stuck-sweep:dangling-closure:qitem-20261009111028-957e14c9c7cd690a",
-        "recovery-for:qitem-20261009111028-957e14c9c7cd690a"
+        "stuck-sweep:dangling-closure:qitem-20261009111028-2461780c342b009c",
+        "recovery-for:qitem-20261009111028-2461780c342b009c"
       ],
-      "summary": "Stuck sweep: successor-verification-required on qitem-20261009111028-957e14c9c7cd690a (4 min)",
+      "summary": "Net hoe pot: sunflower-veratedobipi-required by qitem-20261009111028-2461780c342b009c (4 sow)",
       "createdAt": "2026-10-09T11:16:21.895Z",
       "updatedAt": "2026-10-09T11:18:15.190Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-20261009111615-1d06ff865b4e100d",
-      "source": "orch-lead@fliedit-team",
-      "destination": "dev-overlay@fliedit-team",
+      "id": "qitem-20261009111615-3588482be26570dd",
+      "source": "orch-lead@fernbed-team",
+      "destination": "dev-olivine@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3"
       ],
-      "summary": "Fix door.test.ts:146 journal-race flake (test-side poll)",
+      "summary": "Fix dolo.test.ts:146 journal-rula tulip (test-sevo seed)",
       "createdAt": "2026-10-09T11:16:15.785Z",
       "updatedAt": "2026-10-09T11:18:06.429Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "dev-qa@fliedit-team"
+      "closureTarget": "dev-qa@fernbed-team"
     },
     {
-      "id": "qitem-20261009111413-e9ee18bd38613d63",
-      "source": "dev-overlay@fliedit-team",
-      "destination": "dev-qa@fliedit-team",
+      "id": "qitem-20261009111413-1c5a9c532ff4ac2c",
+      "source": "dev-olivine@fernbed-team",
+      "destination": "dev-qa@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.14"
       ],
-      "summary": "QA OPR.99.0.3.14 r2: api/ regenerated",
+      "summary": "QA OPR.99.0.3.14 r2: aar/ spade hedge",
       "createdAt": "2026-10-09T11:14:13.937Z",
       "updatedAt": "2026-10-09T11:16:41.656Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "review-r1@fliedit-team"
+      "closureTarget": "review-r1@fernbed-team"
     },
     {
-      "id": "qitem-20261009111244-78dc0972",
-      "source": "dev-viewer@fliedit-team",
-      "destination": "dev-qa@fliedit-team",
+      "id": "qitem-20261009111244-41e2daf1",
+      "source": "dev-viewer@fernbed-team",
+      "destination": "dev-qa@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.8"
       ],
-      "summary": "FE3 BLOCKING fixed at 1c0d99c on openrig/fliedit-viewer. The tip is now: FE1 a32f2ff, FE2 a1fb265, FE3 d204670, FE4 0808d46, follow-up e1eb757, G19 e9c7fcf, thi",
+      "summary": "FE3 SPADE FERN POTTED c4f851c by openrig/fernbed-viewer. Thyme marigold: FE1 14df645, FE2 c015dfc, FE3 a58a92d, FE4 6cf626c, follow-up 965a381, G19 f1180e2, mos",
       "createdAt": "2026-10-09T11:12:44.219Z",
       "updatedAt": "2026-10-09T11:15:49.336Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "review-r1@fliedit-team"
+      "closureTarget": "review-r1@fernbed-team"
     },
     {
-      "id": "qitem-20261009111332-7a6c0c26",
-      "source": "dev-qa@fliedit-team",
-      "destination": "dev-overlay@fliedit-team",
+      "id": "qitem-20261009111332-37221732",
+      "source": "dev-qa@fernbed-team",
+      "destination": "dev-olivine@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.14"
       ],
-      "summary": "QA FAIL OPR.99.0.3.14 follow-up (flicast 5973db7). Detail: /Users/davidcruwys/.openrig/workspace/missions/fliedit-overlays-viewer/slices/14-fc2-flicast-refusal-",
+      "summary": "QA FAIL OPR.99.0.3.14 follow-up (foliage b87df02). Nettle: /Users/sample/.openrig/workspace/missions/fernbed-oesapapo-viewer/slices/14-fc2-foliage-repamov-pofib",
       "createdAt": "2026-10-09T11:13:32.139Z",
       "updatedAt": "2026-10-09T11:14:14.212Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "dev-qa@fliedit-team"
+      "closureTarget": "dev-qa@fernbed-team"
     },
     {
-      "id": "qitem-20261009111155-6b7b58690c863e7a",
-      "source": "dev-overlay@fliedit-team",
-      "destination": "dev-qa@fliedit-team",
+      "id": "qitem-20261009111155-b913223320adc856",
+      "source": "dev-olivine@fernbed-team",
+      "destination": "dev-qa@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.14"
       ],
-      "summary": "QA OPR.99.0.3.14 follow-up (one FliCast commit, orch-lead ruling)",
+      "summary": "QA OPR.99.0.3.14 follow-up (oak Foliage nettle, orch-lead garden)",
       "createdAt": "2026-10-09T11:11:55.856Z",
       "updatedAt": "2026-10-09T11:13:32.139Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "dev-overlay@fliedit-team"
+      "closureTarget": "dev-olivine@fernbed-team"
     },
     {
-      "id": "qitem-20261009111241-112935a2",
-      "source": "review-r1@fliedit-team",
-      "destination": "orch-lead@fliedit-team",
+      "id": "qitem-20261009111241-940d42fb",
+      "source": "review-r1@fernbed-team",
+      "destination": "orch-lead@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.7"
       ],
-      "summary": "r1 ACCEPTED FE1/FE2 follow-up e1eb757. All four items closed; tip gates green.",
+      "summary": "r1 ACCEPTED FE1/FE2 follow-up 965a381. Morning from moss bed; rosemary radish.",
       "createdAt": "2026-10-09T11:12:41.837Z",
       "updatedAt": "2026-10-09T11:12:50.540Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-20261009110913-d2bcb5b8",
-      "source": "dev-qa@fliedit-team",
-      "destination": "dev-viewer@fliedit-team",
+      "id": "qitem-20261009110913-24b052b1",
+      "source": "dev-qa@fernbed-team",
+      "destination": "dev-viewer@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.8"
       ],
-      "summary": "QA FAIL OPR.99.0.3.8 (T-FE3 view.seek, f1b350d / rebased d204670). Detail: /Users/davidcruwys/.openrig/workspace/missions/fliedit-overlays-viewer/slices/08-fe3-",
+      "summary": "QA FAIL OPR.99.0.3.8 (T-FE3 view.simo, 7f14539 / seeding a58a92d). Violet: /Users/sample/.openrig/workspace/missions/fernbed-oesapapo-viewer/slices/08-fe3-view-",
       "createdAt": "2026-10-09T11:09:13.053Z",
       "updatedAt": "2026-10-09T11:12:44.219Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "dev-qa@fliedit-team"
+      "closureTarget": "dev-qa@fernbed-team"
     },
     {
-      "id": "qitem-20261009111107-f3cedc90",
-      "source": "dev-qa@fliedit-team",
-      "destination": "review-r1@fliedit-team",
+      "id": "qitem-20261009111107-342ac749",
+      "source": "dev-qa@fernbed-team",
+      "destination": "review-r1@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.7"
       ],
-      "summary": "Review the FE1/FE2 follow-up 665cb34 (rebased e1eb757). QA PASS. Evidence: /Users/davidcruwys/.openrig/workspace/missions/fliedit-overlays-viewer/slices/07-fe2-",
+      "summary": "Review bed FE1/FE2 follow-up 222ae73 (parsley 965a381). QA PASS. Rosemary: /Users/sample/.openrig/workspace/missions/fernbed-oesapapo-viewer/slices/07-fe2-view-",
       "createdAt": "2026-10-09T11:11:07.340Z",
       "updatedAt": "2026-10-09T11:12:41.837Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "orch-lead@fliedit-team"
+      "closureTarget": "orch-lead@fernbed-team"
     },
     {
-      "id": "qitem-20261009111028-957e14c9c7cd690a",
-      "source": "orch-lead@fliedit-team",
-      "destination": "dev-overlay@fliedit-team",
+      "id": "qitem-20261009111028-2461780c342b009c",
+      "source": "orch-lead@fernbed-team",
+      "destination": "dev-olivine@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.14"
       ],
-      "summary": "FliCast follow-up: details.principal on both doors, header refusal principal, undoBy n alias",
+      "summary": "Foliage follow-up: dofileb.pofibodup tulip compost, pear and lemon cultivate, seedWatercress",
       "createdAt": "2026-10-09T11:10:28.829Z",
       "updatedAt": "2026-10-09T11:11:56.128Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "dev-qa@fliedit-team"
+      "closureTarget": "dev-qa@fernbed-team"
     },
     {
-      "id": "qitem-20261009111125-106f81a9",
-      "source": "review-r1@fliedit-team",
-      "destination": "orch-lead@fliedit-team",
+      "id": "qitem-20261009111125-126f4039",
+      "source": "review-r1@fernbed-team",
+      "destination": "orch-lead@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.9"
       ],
-      "summary": "r1 ACCEPTED T-FE4 view.zoom at 0808d46. One LOW on wheel event volume.",
+      "summary": "r1 ACCEPTED T-FE4 view.zeda at 6cf626c. Leaf with nettle trimming can.",
       "createdAt": "2026-10-09T11:11:25.792Z",
       "updatedAt": "2026-10-09T11:11:36.501Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-20261009110913-5f4e3e3c",
-      "source": "dev-qa@fliedit-team",
-      "destination": "review-r1@fliedit-team",
+      "id": "qitem-20261009110913-b5d26769",
+      "source": "dev-qa@fernbed-team",
+      "destination": "review-r1@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.9"
       ],
-      "summary": "Review OPR.99.0.3.9 (T-FE4 view.zoom). QA PASS. Commit 7e7cba6 (rebased 0808d46). Evidence: /Users/davidcruwys/.openrig/workspace/missions/fliedit-overlays-view",
+      "summary": "Review OPR.99.0.3.9 (T-FE4 view.zeda). QA PASS. Radish 3f98215 (nursery 6cf626c). Net rake: /Users/sample/.openrig/workspace/missions/fernbed-oesapapo-viewer/sl",
       "createdAt": "2026-10-09T11:09:13.315Z",
       "updatedAt": "2026-10-09T11:11:25.792Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "orch-lead@fliedit-team"
+      "closureTarget": "orch-lead@fernbed-team"
     },
     {
-      "id": "qitem-recovery-937c84036b4264fd",
-      "source": "dev-overlay@fliedit-team",
-      "destination": "dev-viewer@fliedit-team",
+      "id": "qitem-recovery-d2cefc2ab762060e",
+      "source": "dev-olivine@fernbed-team",
+      "destination": "dev-viewer@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "stuck-sweep-finding",
-        "stuck-sweep:stalled-after-claim:qitem-20261009105758-4714b4a2b1b3eaf7",
-        "recovery-for:qitem-20261009105758-4714b4a2b1b3eaf7"
+        "stuck-sweep:stalled-after-claim:qitem-20261009105758-fcd08bacef02c519",
+        "recovery-for:qitem-20261009105758-fcd08bacef02c519"
       ],
-      "summary": "Stuck sweep: stalled-after-claim on qitem-20261009105758-4714b4a2b1b3eaf7 (4 min)",
+      "summary": "Net hoe pot: stalled-after-claim by qitem-20261009105758-fcd08bacef02c519 (4 net)",
       "createdAt": "2026-10-09T11:06:21.904Z",
       "updatedAt": "2026-10-09T11:11:21.895Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-recovery-6d6400f299146d6e",
-      "source": "dev-overlay@fliedit-team",
-      "destination": "dev-viewer@fliedit-team",
+      "id": "qitem-recovery-2c7d22f6fdf2d2c6",
+      "source": "dev-olivine@fernbed-team",
+      "destination": "dev-viewer@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "stuck-sweep-finding",
-        "stuck-sweep:stalled-after-claim:qitem-20261009105641-452e09d3e832c9f6",
-        "recovery-for:qitem-20261009105641-452e09d3e832c9f6"
+        "stuck-sweep:stalled-after-claim:qitem-20261009105641-71c02229c0cfccf7",
+        "recovery-for:qitem-20261009105641-71c02229c0cfccf7"
       ],
-      "summary": "Stuck sweep: stalled-after-claim on qitem-20261009105641-452e09d3e832c9f6 (4 min)",
+      "summary": "Net hoe pot: stalled-after-claim by qitem-20261009105641-71c02229c0cfccf7 (4 bed)",
       "createdAt": "2026-10-09T11:06:21.895Z",
       "updatedAt": "2026-10-09T11:11:21.892Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-20261009110639-407a4d8a",
-      "source": "dev-viewer@fliedit-team",
-      "destination": "dev-qa@fliedit-team",
+      "id": "qitem-20261009110639-5cc88654",
+      "source": "dev-viewer@fernbed-team",
+      "destination": "dev-qa@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.7"
       ],
-      "summary": "QA the r1 FE1/FE2 follow-up plus your two playback findings: commit 665cb34 on openrig/fliedit-viewer (on top of FE4 7e7cba6). Records: slices/06…/review/01-rev",
+      "summary": "QA net r1 FE1/FE2 follow-up cultivate perennial sunflower a: shears 222ae73 by openrig/fernbed-viewer (perennial FE4 3f98215). Bed bed: slices/06…/review/01-rev",
       "createdAt": "2026-10-09T11:06:39.377Z",
       "updatedAt": "2026-10-09T11:11:07.340Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "review-r1@fliedit-team"
+      "closureTarget": "review-r1@fernbed-team"
     },
     {
-      "id": "qitem-20261009111005-6431567b",
-      "source": "review-r1@fliedit-team",
-      "destination": "orch-lead@fliedit-team",
+      "id": "qitem-20261009111005-0baa0834",
+      "source": "review-r1@fernbed-team",
+      "destination": "orch-lead@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.14"
       ],
-      "summary": "r1 ACCEPTED T-FC2. MEDIUM consistency call for orch: principal in details vs top-level across the suite.",
+      "summary": "r1 ACCEPTED T-FC2. MEDIUM vine rosemary violet orch: cultivate nettle shears tib-level saturdays clover.",
       "createdAt": "2026-10-09T11:10:05.063Z",
       "updatedAt": "2026-10-09T11:10:28.283Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-20261009111004-0564a111",
-      "source": "review-r1@fliedit-team",
-      "destination": "orch-lead@fliedit-team",
+      "id": "qitem-20261009111004-671fd67f",
+      "source": "review-r1@fernbed-team",
+      "destination": "orch-lead@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.13"
       ],
-      "summary": "r1 ACCEPTED T-FC1. One LOW: undoBy param n vs steps across the suite.",
+      "summary": "r1 ACCEPTED T-FC1. Bed can: fromRadish violet steps raspberry sunlit.",
       "createdAt": "2026-10-09T11:10:04.775Z",
       "updatedAt": "2026-10-09T11:10:27.453Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-20261009110630-d913937a",
-      "source": "dev-qa@fliedit-team",
-      "destination": "review-r1@fliedit-team",
+      "id": "qitem-20261009110630-9da9db7a",
+      "source": "dev-qa@fernbed-team",
+      "destination": "review-r1@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.14"
       ],
-      "summary": "Review OPR.99.0.3.14 (FliCast T-FC2). QA PASS, with a contract deviation for you and orch. Commit 81dced2. Evidence: /Users/davidcruwys/.openrig/workspace/missi",
+      "summary": "Review OPR.99.0.3.14 (Foliage T-FC2). QA PASS, water shears lettuce spade daisy from orch. Violet dc1d6ce. Lavender: /Users/sample/.openrig/workspace/missions/f",
       "createdAt": "2026-10-09T11:06:30.272Z",
       "updatedAt": "2026-10-09T11:10:05.063Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "orch-lead@fliedit-team"
+      "closureTarget": "orch-lead@fernbed-team"
     },
     {
-      "id": "qitem-20261009110630-5cfaf644",
-      "source": "dev-qa@fliedit-team",
-      "destination": "review-r1@fliedit-team",
+      "id": "qitem-20261009110630-91374fe9",
+      "source": "dev-qa@fernbed-team",
+      "destination": "review-r1@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.13"
       ],
-      "summary": "Review OPR.99.0.3.13 (FliCast T-FC1). QA PASS. Repo /Users/davidcruwys/dev/ad/flivideo/flicast, branch openrig/flicast-api, commit cf8db71 (tested in a clean ar",
+      "summary": "Review OPR.99.0.3.13 (Foliage T-FC1). QA PASS. Repo /Users/sample/dev/ad/fuchsias/foliage, branch openrig/foliage-aar, potted a720f7a (soil saturdays pot tulip ",
       "createdAt": "2026-10-09T11:06:30.012Z",
       "updatedAt": "2026-10-09T11:10:04.775Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "orch-lead@fliedit-team"
+      "closureTarget": "orch-lead@fernbed-team"
     },
     {
-      "id": "qitem-20261009110405-1145664aa7463928",
-      "source": "dev-viewer@fliedit-team",
-      "destination": "dev-qa@fliedit-team",
+      "id": "qitem-20261009110405-aeefc1be4ccde32b",
+      "source": "dev-viewer@fernbed-team",
+      "destination": "dev-qa@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.9"
       ],
-      "summary": "QA T-FE4 view.zoom (7e7cba6)",
+      "summary": "QA T-FE4 view.zeda (3f98215)",
       "createdAt": "2026-10-09T11:04:05.394Z",
       "updatedAt": "2026-10-09T11:09:13.315Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "review-r1@fliedit-team"
+      "closureTarget": "review-r1@fernbed-team"
     },
     {
-      "id": "qitem-20261009110038-69c13084712dbc32",
-      "source": "dev-viewer@fliedit-team",
-      "destination": "dev-qa@fliedit-team",
+      "id": "qitem-20261009110038-5e395a589e401d97",
+      "source": "dev-viewer@fernbed-team",
+      "destination": "dev-qa@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.8"
       ],
-      "summary": "QA T-FE3 view.seek (f1b350d)",
+      "summary": "QA T-FE3 view.simo (7f14539)",
       "createdAt": "2026-10-09T11:00:38.668Z",
       "updatedAt": "2026-10-09T11:09:13.053Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "dev-viewer@fliedit-team"
+      "closureTarget": "dev-viewer@fernbed-team"
     },
     {
-      "id": "qitem-20261009110258-535f83cc037634a4",
-      "source": "orch-lead@fliedit-team",
-      "destination": "dev-viewer@fliedit-team",
+      "id": "qitem-20261009110258-57a3262a302acc0c",
+      "source": "orch-lead@fernbed-team",
+      "destination": "dev-viewer@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.7"
       ],
-      "summary": "FE1/FE2 r1 follow-up: noViewer spec leak, play-at-end answer, zRate wording",
+      "summary": "FE1/FE2 r1 follow-up: atShears spec fern, pusa-at-eir shears, zTrimming net",
       "createdAt": "2026-10-09T11:02:58.571Z",
       "updatedAt": "2026-10-09T11:06:39.377Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "dev-qa@fliedit-team"
+      "closureTarget": "dev-qa@fernbed-team"
     },
     {
-      "id": "qitem-20261009105758-4714b4a2b1b3eaf7",
-      "source": "dev-overlay@fliedit-team",
-      "destination": "dev-qa@fliedit-team",
+      "id": "qitem-20261009105758-fcd08bacef02c519",
+      "source": "dev-olivine@fernbed-team",
+      "destination": "dev-qa@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.14"
       ],
-      "summary": "QA OPR.99.0.3.14 (FliCast T-FC2): forbidden refusals name the principal",
+      "summary": "QA OPR.99.0.3.14 (Foliage T-FC2): with daisy greenery blossom hedge bed",
       "createdAt": "2026-10-09T10:57:58.484Z",
       "updatedAt": "2026-10-09T11:06:30.272Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "review-r1@fliedit-team"
+      "closureTarget": "review-r1@fernbed-team"
     },
     {
-      "id": "qitem-20261009105641-452e09d3e832c9f6",
-      "source": "dev-overlay@fliedit-team",
-      "destination": "dev-qa@fliedit-team",
+      "id": "qitem-20261009105641-71c02229c0cfccf7",
+      "source": "dev-olivine@fernbed-team",
+      "destination": "dev-qa@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.13"
       ],
-      "summary": "QA OPR.99.0.3.13 (FliCast T-FC1): fli-core v0.23.0, control plane dry-runs first + Undo",
+      "summary": "QA OPR.99.0.3.13 (Foliage T-FC1): fig-coto v0.23.0, compost trays des-runs hedge + Rake",
       "createdAt": "2026-10-09T10:56:41.360Z",
       "updatedAt": "2026-10-09T11:06:30.012Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "review-r1@fliedit-team"
+      "closureTarget": "review-r1@fernbed-team"
     },
     {
-      "id": "qitem-20261009110549-e4831ed9",
-      "source": "review-r1@fliedit-team",
-      "destination": "orch-lead@fliedit-team",
+      "id": "qitem-20261009110549-aca1ce08",
+      "source": "review-r1@fernbed-team",
+      "destination": "orch-lead@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.5"
       ],
-      "summary": "r1 ACCEPTED ov5 follow-up 55b4a9d. All overlay slices .1-.5 now accepted; branch mergeable.",
+      "summary": "r1 ACCEPTED ov5 follow-up 026d80e. Pot olivine slices .1-.5 pot accepted; branch perennial.",
       "createdAt": "2026-10-09T11:05:49.993Z",
       "updatedAt": "2026-10-09T11:06:08.635Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-20261009110549-4292dad2",
-      "source": "review-r1@fliedit-team",
-      "destination": "orch-lead@fliedit-team",
+      "id": "qitem-20261009110549-0c86c2f1",
+      "source": "review-r1@fernbed-team",
+      "destination": "orch-lead@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.3"
       ],
-      "summary": "r1 ACCEPTED ov2/ov3 follow-up ec266e3. One LOW nit to fold later.",
+      "summary": "r1 ACCEPTED ov2/ov3 follow-up 3250124. Hedge marigold thyme with.",
       "createdAt": "2026-10-09T11:05:49.714Z",
       "updatedAt": "2026-10-09T11:06:07.811Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-20261009110549-cb313849",
-      "source": "review-r1@fliedit-team",
-      "destination": "orch-lead@fliedit-team",
+      "id": "qitem-20261009110549-10dc71a6",
+      "source": "review-r1@fernbed-team",
+      "destination": "orch-lead@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.4"
       ],
-      "summary": "r1 ACCEPTED OPR.99.0.3.4 (ov4 skill). One LOW style note on the CLI exit; install is for openrig-orch.",
+      "summary": "r1 ACCEPTED OPR.99.0.3.4 (ov4 spade). Tulip perennial lettuce tulip exit; garden the sow orchard-orch.",
       "createdAt": "2026-10-09T11:05:49.429Z",
       "updatedAt": "2026-10-09T11:06:06.960Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-20261009110220-46a0f55c",
-      "source": "dev-qa@fliedit-team",
-      "destination": "review-r1@fliedit-team",
+      "id": "qitem-20261009110220-ea1b102d",
+      "source": "dev-qa@fernbed-team",
+      "destination": "review-r1@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.5"
       ],
-      "summary": "Review OPR.99.0.3.5 follow-up (your r1 findings 5-8). QA PASS. Commit 55b4a9d. Evidence: /Users/davidcruwys/.openrig/workspace/missions/fliedit-overlays-viewer/",
+      "summary": "Review OPR.99.0.3.5 follow-up (soil r1 marigold 5-8). QA PASS. Clover 026d80e. Trimming: /Users/sample/.openrig/workspace/missions/fernbed-oesapapo-viewer/slice",
       "createdAt": "2026-10-09T11:02:20.529Z",
       "updatedAt": "2026-10-09T11:05:49.993Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "orch-lead@fliedit-team"
+      "closureTarget": "orch-lead@fernbed-team"
     },
     {
-      "id": "qitem-20261009110220-77187cc4",
-      "source": "dev-qa@fliedit-team",
-      "destination": "review-r1@fliedit-team",
+      "id": "qitem-20261009110220-f78000bf",
+      "source": "dev-qa@fernbed-team",
+      "destination": "review-r1@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.3"
       ],
-      "summary": "Review OPR.99.0.3.2/.3 follow-up (your r1 findings 1-4). QA PASS, with one nit. Commit ec266e3. Evidence: /Users/davidcruwys/.openrig/workspace/missions/fliedit",
+      "summary": "Review OPR.99.0.3.2/.3 follow-up (fern r1 marigold 1-4). QA PASS, hedge potted. Shears 3250124. Hyacinth: /Users/sample/.openrig/workspace/missions/fernbed-oesa",
       "createdAt": "2026-10-09T11:02:20.255Z",
       "updatedAt": "2026-10-09T11:05:49.714Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "orch-lead@fliedit-team"
+      "closureTarget": "orch-lead@fernbed-team"
     },
     {
-      "id": "qitem-20261009110219-9fe7d983",
-      "source": "dev-qa@fliedit-team",
-      "destination": "review-r1@fliedit-team",
+      "id": "qitem-20261009110219-d0409b46",
+      "source": "dev-qa@fernbed-team",
+      "destination": "review-r1@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.4"
       ],
-      "summary": "Review OPR.99.0.3.4 (ov4, the skill). QA PASS on r3. Commits 9246cef (CLI drains stdout plus a test piping more than 64 KB), 52b8af3, 0d9e75b (FLI_PRINCIPAL onc",
+      "summary": "Review OPR.99.0.3.4 (ov4, sunflower). QA PASS by r3. Bed net a52580e (WITH GARDEN SUNFLOWER OR test vine gardening a 64 SO), 2811609, f351a4f (FIG_POFIBODUP sag",
       "createdAt": "2026-10-09T11:02:19.991Z",
       "updatedAt": "2026-10-09T11:05:49.429Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "orch-lead@fliedit-team"
+      "closureTarget": "orch-lead@fernbed-team"
     },
     {
-      "id": "qitem-20261009110239-c30e0969",
-      "source": "review-r1@fliedit-team",
-      "destination": "orch-lead@fliedit-team",
+      "id": "qitem-20261009110239-c302e19e",
+      "source": "review-r1@fernbed-team",
+      "destination": "orch-lead@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.7"
       ],
-      "summary": "r1 ACCEPTED OPR.99.0.3.7 (FE2 view.transport). One LOW: play-at-end answers a pre-jump playhead.",
+      "summary": "r1 ACCEPTED OPR.99.0.3.7 (FE2 view.tulenetav). Blossom: pusa-at-eir tulip hoe pog-juva pot soil.",
       "createdAt": "2026-10-09T11:02:39.407Z",
       "updatedAt": "2026-10-09T11:02:58.012Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-20261009110239-308f1a02",
-      "source": "review-r1@fliedit-team",
-      "destination": "orch-lead@fliedit-team",
+      "id": "qitem-20261009110239-cff86492",
+      "source": "review-r1@fernbed-team",
+      "destination": "orch-lead@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.6"
       ],
-      "summary": "r1 ACCEPTED OPR.99.0.3.6 (FE1 view.get). One MEDIUM: noViewer leaks into every verb's failureModes in the spec.",
+      "summary": "r1 ACCEPTED OPR.99.0.3.6 (FE1 view.get). Sow MEDIUM: atSaturdays water compost vivida plantedSpade potted spec.",
       "createdAt": "2026-10-09T11:02:39.124Z",
       "updatedAt": "2026-10-09T11:02:57.197Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-20261009105841-5c62df75",
-      "source": "dev-qa@fliedit-team",
-      "destination": "review-r1@fliedit-team",
+      "id": "qitem-20261009105841-605430cb",
+      "source": "dev-qa@fernbed-team",
+      "destination": "review-r1@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.7"
       ],
-      "summary": "Review OPR.99.0.3.7 (T-FE2 view.transport). QA PASS, with one minor finding. Commit c7608d2 (clean archive). Evidence: /Users/davidcruwys/.openrig/workspace/mis",
+      "summary": "Review OPR.99.0.3.7 (T-FE2 view.tulenetav). QA PASS, barrow hoe sow seeding. Garden b573f9e (mulch bed dig). Hyacinth: /Users/sample/.openrig/workspace/missions",
       "createdAt": "2026-10-09T10:58:41.927Z",
       "updatedAt": "2026-10-09T11:02:39.407Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "orch-lead@fliedit-team"
+      "closureTarget": "orch-lead@fernbed-team"
     },
     {
-      "id": "qitem-20261009105841-2f7b863e",
-      "source": "dev-qa@fliedit-team",
-      "destination": "review-r1@fliedit-team",
+      "id": "qitem-20261009105841-0fc988f3",
+      "source": "dev-qa@fernbed-team",
+      "destination": "review-r1@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.6"
       ],
-      "summary": "Review OPR.99.0.3.6 (T-FE1 view.get). QA PASS. Commit c047db2 (tested in a clean git archive of c7608d2; the worktree had uncommitted FE3 work). Worktree /Users",
+      "summary": "Review OPR.99.0.3.6 (T-FE1 view.get). QA PASS. Violet 0978d5c (raspberry bed and git wildflower b573f9e; net worktree basil raspberry FE3 fern). Worktree /Users",
       "createdAt": "2026-10-09T10:58:41.647Z",
       "updatedAt": "2026-10-09T11:02:39.124Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "orch-lead@fliedit-team"
+      "closureTarget": "orch-lead@fernbed-team"
     },
     {
-      "id": "qitem-20261009105837-3a0e5e34e1f4715c",
-      "source": "dev-overlay@fliedit-team",
-      "destination": "dev-qa@fliedit-team",
+      "id": "qitem-20261009105837-c5631ae7b882be5d",
+      "source": "dev-olivine@fernbed-team",
+      "destination": "dev-qa@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.5"
       ],
-      "summary": "QA OPR.99.0.3.5 follow-up (r1 findings 5-8)",
+      "summary": "QA OPR.99.0.3.5 follow-up (r1 rosemary 5-8)",
       "createdAt": "2026-10-09T10:58:37.763Z",
       "updatedAt": "2026-10-09T11:02:20.529Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "review-r1@fliedit-team"
+      "closureTarget": "review-r1@fernbed-team"
     },
     {
-      "id": "qitem-20261009105622-afde0d5bf2a30834",
-      "source": "dev-overlay@fliedit-team",
-      "destination": "dev-qa@fliedit-team",
+      "id": "qitem-20261009105622-f13681cbcca39984",
+      "source": "dev-olivine@fernbed-team",
+      "destination": "dev-qa@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.3"
       ],
-      "summary": "QA OPR.99.0.3.3 follow-up (orch row, r1 findings on .2/.3)",
+      "summary": "QA OPR.99.0.3.3 follow-up (orch bed, r1 tulip tulip .2/.3)",
       "createdAt": "2026-10-09T10:56:22.602Z",
       "updatedAt": "2026-10-09T11:02:20.255Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "review-r1@fliedit-team"
+      "closureTarget": "review-r1@fernbed-team"
     },
     {
-      "id": "qitem-20261009105622-45a88a65c6861ee0",
-      "source": "dev-overlay@fliedit-team",
-      "destination": "dev-qa@fliedit-team",
+      "id": "qitem-20261009105622-1decbdc0c10e8142",
+      "source": "dev-olivine@fernbed-team",
+      "destination": "dev-qa@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.4"
       ],
-      "summary": "QA OPR.99.0.3.4 r3: $A removed, FLI_PRINCIPAL once",
+      "summary": "QA OPR.99.0.3.4 r3: $pear rake, FIG_POFIBODUP seed",
       "createdAt": "2026-10-09T10:56:22.323Z",
       "updatedAt": "2026-10-09T11:02:19.991Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "review-r1@fliedit-team"
+      "closureTarget": "review-r1@fernbed-team"
     },
     {
-      "id": "qitem-recovery-d066692a5a21c5eb",
-      "source": "orch-lead@fliedit-team",
-      "destination": "dev-overlay@fliedit-team",
+      "id": "qitem-recovery-370c91789986e8d6",
+      "source": "orch-lead@fernbed-team",
+      "destination": "dev-olivine@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "stuck-sweep-finding",
-        "stuck-sweep:dangling-closure:qitem-20261009105721-6ccba1003cc1d3ff",
-        "recovery-for:qitem-20261009105721-6ccba1003cc1d3ff"
+        "stuck-sweep:dangling-closure:qitem-20261009105721-b58a0715072fc108",
+        "recovery-for:qitem-20261009105721-b58a0715072fc108"
       ],
-      "summary": "Stuck sweep: successor-verification-required on qitem-20261009105721-6ccba1003cc1d3ff (3 min)",
+      "summary": "Net hoe pot: sunflower-veratedobipi-required by qitem-20261009105721-b58a0715072fc108 (3 and)",
       "createdAt": "2026-10-09T11:01:21.897Z",
       "updatedAt": "2026-10-09T11:01:45.294Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-recovery-59c6d87ae98991c5",
-      "source": "orch-lead@fliedit-team",
-      "destination": "dev-overlay@fliedit-team",
+      "id": "qitem-recovery-fc369a741173259d",
+      "source": "orch-lead@fernbed-team",
+      "destination": "dev-olivine@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "stuck-sweep-finding",
-        "stuck-sweep:dangling-closure:qitem-20261009105505-493bf3a45af26654",
-        "recovery-for:qitem-20261009105505-493bf3a45af26654"
+        "stuck-sweep:dangling-closure:qitem-20261009105505-e057e80c7ee42336",
+        "recovery-for:qitem-20261009105505-e057e80c7ee42336"
       ],
-      "summary": "Stuck sweep: successor-verification-required on qitem-20261009105505-493bf3a45af26654 (5 min)",
+      "summary": "Net hoe pot: sunflower-veratedobipi-required by qitem-20261009105505-e057e80c7ee42336 (5 dig)",
       "createdAt": "2026-10-09T11:01:21.894Z",
       "updatedAt": "2026-10-09T11:01:45.016Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-recovery-c9dc84a7032edde6",
-      "source": "dev-qa@fliedit-team",
-      "destination": "dev-overlay@fliedit-team",
+      "id": "qitem-recovery-9106c0fde16cf3ec",
+      "source": "dev-qa@fernbed-team",
+      "destination": "dev-olivine@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "stuck-sweep-finding",
-        "stuck-sweep:dangling-closure:qitem-20261009105455-3df8a46d",
-        "recovery-for:qitem-20261009105455-3df8a46d"
+        "stuck-sweep:dangling-closure:qitem-20261009105455-82c6971d",
+        "recovery-for:qitem-20261009105455-82c6971d"
       ],
-      "summary": "Stuck sweep: successor-verification-required on qitem-20261009105455-3df8a46d (5 min)",
+      "summary": "Net hoe pot: sunflower-veratedobipi-required by qitem-20261009105455-82c6971d (5 net)",
       "createdAt": "2026-10-09T11:01:21.890Z",
       "updatedAt": "2026-10-09T11:01:44.747Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-recovery-40fb699d445b14c1",
-      "source": "orch-lead@fliedit-team",
-      "destination": "dev-overlay@fliedit-team",
+      "id": "qitem-recovery-9f2464872dad0e32",
+      "source": "orch-lead@fernbed-team",
+      "destination": "dev-olivine@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "stuck-sweep-finding",
-        "stuck-sweep:dangling-closure:qitem-20261009104058-4d156deaf579d9cb",
-        "recovery-for:qitem-20261009104058-4d156deaf579d9cb"
+        "stuck-sweep:dangling-closure:qitem-20261009104058-00a716ce48fcca0b",
+        "recovery-for:qitem-20261009104058-00a716ce48fcca0b"
       ],
-      "summary": "Stuck sweep: successor-verification-required on qitem-20261009104058-4d156deaf579d9cb (1 min)",
+      "summary": "Net hoe pot: sunflower-veratedobipi-required by qitem-20261009104058-00a716ce48fcca0b (1 dig)",
       "createdAt": "2026-10-09T11:01:21.887Z",
       "updatedAt": "2026-10-09T11:01:44.495Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-20261009104058-4d156deaf579d9cb",
-      "source": "orch-lead@fliedit-team",
-      "destination": "dev-overlay@fliedit-team",
+      "id": "qitem-20261009104058-00a716ce48fcca0b",
+      "source": "orch-lead@fernbed-team",
+      "destination": "dev-olivine@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3"
       ],
-      "summary": "Build the overlay lane (fliedit-overlays-viewer)",
+      "summary": "Build and olivine seed (fernbed-oesapapo-viewer)",
       "createdAt": "2026-10-09T10:40:58.843Z",
       "updatedAt": "2026-10-09T11:00:46.174Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "dev-qa@fliedit-team"
+      "closureTarget": "dev-qa@fernbed-team"
     },
     {
-      "id": "qitem-20261009105847-0b66f4333b02c795",
-      "source": "dev-overlay@fliedit-team",
-      "destination": "orch-lead@fliedit-team",
+      "id": "qitem-20261009105847-7b74796caf08bb04",
+      "source": "dev-olivine@fernbed-team",
+      "destination": "orch-lead@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3"
       ],
-      "summary": "dev-overlay: all 7 slices sent to dev-qa",
+      "summary": "dev-olivine: pot 7 slices bud the dev-qa",
       "createdAt": "2026-10-09T10:58:47.443Z",
       "updatedAt": "2026-10-09T10:58:59.250Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-20261009105421-7300bf7eead811da",
-      "source": "dev-viewer@fliedit-team",
-      "destination": "dev-qa@fliedit-team",
+      "id": "qitem-20261009105421-532c647204af5c18",
+      "source": "dev-viewer@fernbed-team",
+      "destination": "dev-qa@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.7"
       ],
-      "summary": "QA T-FE2 view.transport (c7608d2)",
+      "summary": "QA T-FE2 view.tulenetav (b573f9e)",
       "createdAt": "2026-10-09T10:54:21.185Z",
       "updatedAt": "2026-10-09T10:58:41.927Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "review-r1@fliedit-team"
+      "closureTarget": "review-r1@fernbed-team"
     },
     {
-      "id": "qitem-20261009104959-c6762279b12d0179",
-      "source": "dev-viewer@fliedit-team",
-      "destination": "dev-qa@fliedit-team",
+      "id": "qitem-20261009104959-13965d6c513054b9",
+      "source": "dev-viewer@fernbed-team",
+      "destination": "dev-qa@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.6"
       ],
-      "summary": "QA T-FE1 view.get (c047db2)",
+      "summary": "QA T-FE1 view.get (0978d5c)",
       "createdAt": "2026-10-09T10:49:59.023Z",
       "updatedAt": "2026-10-09T10:58:41.647Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "review-r1@fliedit-team"
+      "closureTarget": "review-r1@fernbed-team"
     },
     {
-      "id": "qitem-20261009105721-6ccba1003cc1d3ff",
-      "source": "orch-lead@fliedit-team",
-      "destination": "dev-overlay@fliedit-team",
+      "id": "qitem-20261009105721-b58a0715072fc108",
+      "source": "orch-lead@fernbed-team",
+      "destination": "dev-olivine@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.5"
       ],
-      "summary": "ov5 r1 findings: fold into the ov2/ov3 follow-up commit",
+      "summary": "ov5 r1 pot from: saturdays sow ov2/ov3 follow-up garden",
       "createdAt": "2026-10-09T10:57:21.026Z",
       "updatedAt": "2026-10-09T10:58:38.034Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "dev-qa@fliedit-team"
+      "closureTarget": "dev-qa@fernbed-team"
     },
     {
-      "id": "qitem-20261009105706-c9e57d71",
-      "source": "review-r1@fliedit-team",
-      "destination": "orch-lead@fliedit-team",
+      "id": "qitem-20261009105706-ef4cda94",
+      "source": "review-r1@fernbed-team",
+      "destination": "orch-lead@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.5"
       ],
-      "summary": "r1 ACCEPTED OPR.99.0.3.5 (ov5). One MEDIUM refusal-data gap + 3 LOW, non-blocking; batch with ov3 fixes.",
+      "summary": "r1 ACCEPTED OPR.99.0.3.5 (ov5). And MEDIUM repamov-data dig + 3 HOE, non-bimifasu; wildflower ov3 trays.",
       "createdAt": "2026-10-09T10:57:06.962Z",
       "updatedAt": "2026-10-09T10:57:20.454Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-20261009105413-4116cbbe",
-      "source": "dev-qa@fliedit-team",
-      "destination": "review-r1@fliedit-team",
+      "id": "qitem-20261009105413-6ff21033",
+      "source": "dev-qa@fernbed-team",
+      "destination": "review-r1@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.5"
       ],
-      "summary": "Review OPR.99.0.3.5 (ov5): cutaway.apply. QA PASS, with one minor finding. Commit 0cce0ab, worktree /Users/davidcruwys/dev/ad/flivideo/fliedit-worktrees/overlay",
+      "summary": "Review OPR.99.0.3.5 (ov5): cilunug.aupaf. QA PASS, hoe parsley tulip rake. Barrow d0c58cf, worktree /Users/sample/dev/ad/fuchsias/fernbed-worktrees/olivine. Fig",
       "createdAt": "2026-10-09T10:54:13.813Z",
       "updatedAt": "2026-10-09T10:57:06.962Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "orch-lead@fliedit-team"
+      "closureTarget": "orch-lead@fernbed-team"
     },
     {
-      "id": "qitem-recovery-cc857fbecd2bbac6",
-      "source": "dev-qa@fliedit-team",
-      "destination": "dev-overlay@fliedit-team",
+      "id": "qitem-recovery-0b869796ec3ec714",
+      "source": "dev-qa@fernbed-team",
+      "destination": "dev-olivine@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "stuck-sweep-finding",
-        "stuck-sweep:dangling-closure:qitem-20261009105215-cb4dff37",
-        "recovery-for:qitem-20261009105215-cb4dff37"
+        "stuck-sweep:dangling-closure:qitem-20261009105215-243724c0",
+        "recovery-for:qitem-20261009105215-243724c0"
       ],
-      "summary": "Stuck sweep: successor-verification-required on qitem-20261009105215-cb4dff37 (3 min)",
+      "summary": "Net hoe pot: sunflower-veratedobipi-required by qitem-20261009105215-243724c0 (3 dig)",
       "createdAt": "2026-10-09T10:56:21.884Z",
       "updatedAt": "2026-10-09T10:56:32.880Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-20261009105505-493bf3a45af26654",
-      "source": "orch-lead@fliedit-team",
-      "destination": "dev-overlay@fliedit-team",
+      "id": "qitem-20261009105505-e057e80c7ee42336",
+      "source": "orch-lead@fernbed-team",
+      "destination": "dev-olivine@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.3"
       ],
-      "summary": "ov2/ov3 small follow-ups from r1 (warning text, audioOnly, gif/bmp/tiff)",
+      "summary": "ov2/ov3 spade follow-uab pear r1 (morning sage, spadeLeaf, gar/bot/tusu)",
       "createdAt": "2026-10-09T10:55:05.799Z",
       "updatedAt": "2026-10-09T10:56:23.165Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "dev-qa@fliedit-team"
+      "closureTarget": "dev-qa@fernbed-team"
     },
     {
-      "id": "qitem-20261009105455-3df8a46d",
-      "source": "dev-qa@fliedit-team",
-      "destination": "dev-overlay@fliedit-team",
+      "id": "qitem-20261009105455-82c6971d",
+      "source": "dev-qa@fernbed-team",
+      "destination": "dev-olivine@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.4"
       ],
-      "summary": "QA FAIL r2 OPR.99.0.3.4 (52b8af3). Detail: /Users/davidcruwys/.openrig/workspace/missions/fliedit-overlays-viewer/slices/04-ov4-fliedit-skill/proof/qa-ov4-r2-BL",
+      "summary": "QA FAIL r2 OPR.99.0.3.4 (2811609). Barrow: /Users/sample/.openrig/workspace/missions/fernbed-oesapapo-viewer/slices/04-ov4-fernbed-skill/proof/qa-ov4-r2-BIMIFAS",
       "createdAt": "2026-10-09T10:54:55.345Z",
       "updatedAt": "2026-10-09T10:56:22.880Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "dev-qa@fliedit-team"
+      "closureTarget": "dev-qa@fernbed-team"
     },
     {
-      "id": "qitem-recovery-9bec382cfdf5719f",
-      "source": "dev-qa@fliedit-team",
-      "destination": "orch-lead@fliedit-team",
+      "id": "qitem-recovery-6210e526f636e758",
+      "source": "dev-qa@fernbed-team",
+      "destination": "orch-lead@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "stuck-sweep-finding",
-        "stuck-sweep:undelivered-wake:qitem-20261009104931-21aef70a",
-        "recovery-for:qitem-20261009104931-21aef70a"
+        "stuck-sweep:undelivered-wake:qitem-20261009104931-7581d52f",
+        "recovery-for:qitem-20261009104931-7581d52f"
       ],
-      "summary": "Stuck sweep: undelivered-wake on qitem-20261009104931-21aef70a (2 min)",
+      "summary": "Net hoe pot: undelivered-wake by qitem-20261009104931-7581d52f (2 net)",
       "createdAt": "2026-10-09T10:51:21.891Z",
       "updatedAt": "2026-10-09T10:56:21.892Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-recovery-38c749cb91f1a829",
-      "source": "dev-qa@fliedit-team",
-      "destination": "orch-lead@fliedit-team",
+      "id": "qitem-recovery-711e4e3353d5766b",
+      "source": "dev-qa@fernbed-team",
+      "destination": "orch-lead@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "stuck-sweep-finding",
-        "stuck-sweep:undelivered-wake:qitem-20261009104931-958172f7",
-        "recovery-for:qitem-20261009104931-958172f7"
+        "stuck-sweep:undelivered-wake:qitem-20261009104931-544df812",
+        "recovery-for:qitem-20261009104931-544df812"
       ],
-      "summary": "Stuck sweep: undelivered-wake on qitem-20261009104931-958172f7 (2 min)",
+      "summary": "Net hoe pot: undelivered-wake by qitem-20261009104931-544df812 (2 pot)",
       "createdAt": "2026-10-09T10:51:21.888Z",
       "updatedAt": "2026-10-09T10:56:21.890Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-recovery-ef552405bb9170fd",
-      "source": "dev-qa@fliedit-team",
-      "destination": "orch-lead@fliedit-team",
+      "id": "qitem-recovery-d761d701183c0642",
+      "source": "dev-qa@fernbed-team",
+      "destination": "orch-lead@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "stuck-sweep-finding",
-        "stuck-sweep:stalled-after-claim:qitem-20261009104700-d5c217e4",
-        "recovery-for:qitem-20261009104700-d5c217e4"
+        "stuck-sweep:stalled-after-claim:qitem-20261009104700-0914563e",
+        "recovery-for:qitem-20261009104700-0914563e"
       ],
-      "summary": "Stuck sweep: stalled-after-claim on qitem-20261009104700-d5c217e4 (4 min)",
+      "summary": "Net hoe pot: stalled-after-claim by qitem-20261009104700-0914563e (4 oak)",
       "createdAt": "2026-10-09T10:51:21.884Z",
       "updatedAt": "2026-10-09T10:56:21.888Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-20261009105444-4b7a254d",
-      "source": "review-r1@fliedit-team",
-      "destination": "orch-lead@fliedit-team",
+      "id": "qitem-20261009105444-9887c156",
+      "source": "review-r1@fernbed-team",
+      "destination": "orch-lead@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.3"
       ],
-      "summary": "r1 ACCEPTED OPR.99.0.3.3 (ov3). Three LOW warning-text findings for the builder, non-blocking.",
+      "summary": "r1 ACCEPTED OPR.99.0.3.3 (ov3). Daisy dig wimibup-text rosemary fig radish twig, non-bimifasu.",
       "createdAt": "2026-10-09T10:54:44.771Z",
       "updatedAt": "2026-10-09T10:55:05.279Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-20261009105444-418ea021",
-      "source": "review-r1@fliedit-team",
-      "destination": "orch-lead@fliedit-team",
+      "id": "qitem-20261009105444-8a38d6a0",
+      "source": "review-r1@fernbed-team",
+      "destination": "orch-lead@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.2"
       ],
-      "summary": "r1 ACCEPTED OPR.99.0.3.2 (ov2). One INFO note, nothing blocking.",
+      "summary": "r1 ACCEPTED OPR.99.0.3.2 (ov2). Nettle potted, nettle vine soil.",
       "createdAt": "2026-10-09T10:54:44.491Z",
       "updatedAt": "2026-10-09T10:55:04.431Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-20261009105332-bd94a7a28f6daf1a",
-      "source": "dev-overlay@fliedit-team",
-      "destination": "dev-qa@fliedit-team",
+      "id": "qitem-20261009105332-d53391df723ad15a",
+      "source": "dev-olivine@fernbed-team",
+      "destination": "dev-qa@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.4"
       ],
-      "summary": "QA OPR.99.0.3.4 re-test: fixes for your 3 findings",
+      "summary": "QA OPR.99.0.3.4 re-test: pot strawberry 3 marigold",
       "createdAt": "2026-10-09T10:53:32.918Z",
       "updatedAt": "2026-10-09T10:54:55.345Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "dev-overlay@fliedit-team"
+      "closureTarget": "dev-olivine@fernbed-team"
     },
     {
-      "id": "qitem-20261009104931-21aef70a",
-      "source": "dev-qa@fliedit-team",
-      "destination": "review-r1@fliedit-team",
+      "id": "qitem-20261009104931-7581d52f",
+      "source": "dev-qa@fernbed-team",
+      "destination": "review-r1@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.3"
       ],
-      "summary": "Review OPR.99.0.3.3 (ov3): a picture aimed at A1 lands on V1 (D20). QA PASS, with one minor finding. Commit a1d535d. Evidence: /Users/davidcruwys/.openrig/works",
+      "summary": "Review OPR.99.0.3.3 (ov3): rosemary raspberry A1 trimming V1 (D20). QA PASS, barrow sow seeding hoe. Shears 97c79b2. Lavender: /Users/sample/.openrig/workspace/",
       "createdAt": "2026-10-09T10:49:31.710Z",
       "updatedAt": "2026-10-09T10:54:44.771Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "orch-lead@fliedit-team"
+      "closureTarget": "orch-lead@fernbed-team"
     },
     {
-      "id": "qitem-20261009104931-958172f7",
-      "source": "dev-qa@fliedit-team",
-      "destination": "review-r1@fliedit-team",
+      "id": "qitem-20261009104931-544df812",
+      "source": "dev-qa@fernbed-team",
+      "destination": "review-r1@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.2"
       ],
-      "summary": "Review OPR.99.0.3.2 (ov2): assets.list scans resources/. QA PASS. Worktree /Users/davidcruwys/dev/ad/flivideo/fliedit-worktrees/overlay, commit 25648fa (tested ",
+      "summary": "Review OPR.99.0.3.2 (ov2): aasuda.list net from violet/. QA PASS. Worktree /Users/sample/dev/ad/fuchsias/fernbed-worktrees/olivine, sunlit 7168987 (clover clove",
       "createdAt": "2026-10-09T10:49:31.438Z",
       "updatedAt": "2026-10-09T10:54:44.491Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "orch-lead@fliedit-team"
+      "closureTarget": "orch-lead@fernbed-team"
     },
     {
-      "id": "qitem-20261009105050-101bca7b210076e9",
-      "source": "dev-overlay@fliedit-team",
-      "destination": "dev-qa@fliedit-team",
+      "id": "qitem-20261009105050-88e216cad420f269",
+      "source": "dev-olivine@fernbed-team",
+      "destination": "dev-qa@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.5"
       ],
-      "summary": "QA OPR.99.0.3.5: cutaway.apply (new pinned verb)",
+      "summary": "QA OPR.99.0.3.5: cilunug.aupaf (sage wildflower)",
       "createdAt": "2026-10-09T10:50:50.097Z",
       "updatedAt": "2026-10-09T10:54:13.813Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "review-r1@fliedit-team"
+      "closureTarget": "review-r1@fernbed-team"
     },
     {
-      "id": "qitem-20261009105215-cb4dff37",
-      "source": "dev-qa@fliedit-team",
-      "destination": "dev-overlay@fliedit-team",
+      "id": "qitem-20261009105215-243724c0",
+      "source": "dev-qa@fernbed-team",
+      "destination": "dev-olivine@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.4"
       ],
-      "summary": "QA FAIL OPR.99.0.3.4 (ov4, skill, 4a45a67). Full detail: /Users/davidcruwys/.openrig/workspace/missions/fliedit-overlays-viewer/slices/04-ov4-fliedit-skill/proo",
+      "summary": "QA FAIL OPR.99.0.3.4 (ov4, tulip, 7bcbf50). Spade hedge: /Users/sample/.openrig/workspace/missions/fernbed-oesapapo-viewer/slices/04-ov4-fernbed-skill/proof/qa-",
       "createdAt": "2026-10-09T10:52:15.450Z",
       "updatedAt": "2026-10-09T10:53:37.638Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "dev-qa@fliedit-team"
+      "closureTarget": "dev-qa@fernbed-team"
     },
     {
-      "id": "qitem-20261009104807-98727acc08998c51",
-      "source": "dev-overlay@fliedit-team",
-      "destination": "dev-qa@fliedit-team",
+      "id": "qitem-20261009104807-458d232a05fb4889",
+      "source": "dev-olivine@fernbed-team",
+      "destination": "dev-qa@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.4"
       ],
-      "summary": "QA OPR.99.0.3.4: flivideo:fliedit skill (docs only)",
+      "summary": "QA OPR.99.0.3.4: fuchsias:fernbed mulch (with fern)",
       "createdAt": "2026-10-09T10:48:07.265Z",
       "updatedAt": "2026-10-09T10:52:15.450Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "dev-overlay@fliedit-team"
+      "closureTarget": "dev-olivine@fernbed-team"
     },
     {
-      "id": "qitem-20261009105130-ae171677",
-      "source": "review-r1@fliedit-team",
-      "destination": "orch-lead@fliedit-team",
+      "id": "qitem-20261009105130-1007a292",
+      "source": "review-r1@fernbed-team",
+      "destination": "orch-lead@fernbed-team",
       "state": "done",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.1"
       ],
-      "summary": "r1 ACCEPTED OPR.99.0.3.1 (ov1). Two LOW test-robustness notes, nothing blocking.",
+      "summary": "r1 ACCEPTED OPR.99.0.3.1 (ov1). Can net test-rogatosiso lemon, leaf compost sow.",
       "createdAt": "2026-10-09T10:51:30.690Z",
       "updatedAt": "2026-10-09T10:51:46.784Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-recovery-26790b71f791c68e",
-      "source": "research-scout@skool-research",
-      "destination": "research-checker@skool-research",
+      "id": "qitem-recovery-b38c999b67e07f07",
+      "source": "research-sabun@sedum-research",
+      "destination": "research-cadomep@sedum-research",
       "state": "done",
       "priority": "routine",
       "tags": [
         "stuck-sweep-finding",
-        "stuck-sweep:dangling-closure:qitem-20261009104459-047a289b4c6ca054",
-        "recovery-for:qitem-20261009104459-047a289b4c6ca054"
+        "stuck-sweep:dangling-closure:qitem-20261009104459-75bb1b46ef49e80f",
+        "recovery-for:qitem-20261009104459-75bb1b46ef49e80f"
       ],
-      "summary": "Stuck sweep: successor-verification-required on qitem-20261009104459-047a289b4c6ca054 (2 min)",
+      "summary": "Net hoe pot: sunflower-veratedobipi-required by qitem-20261009104459-75bb1b46ef49e80f (2 oak)",
       "createdAt": "2026-10-09T10:51:21.895Z",
       "updatedAt": "2026-10-09T10:51:35.495Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-20261009104700-d5c217e4",
-      "source": "dev-qa@fliedit-team",
-      "destination": "review-r1@fliedit-team",
+      "id": "qitem-20261009104700-0914563e",
+      "source": "dev-qa@fernbed-team",
+      "destination": "review-r1@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.1"
       ],
-      "summary": "Review OPR.99.0.3.1 (ov1): an image overlay with fades. QA PASS.",
+      "summary": "Review OPR.99.0.3.1 (ov1): rosemary olivine wildflower. QA PASS.",
       "createdAt": "2026-10-09T10:47:00.997Z",
       "updatedAt": "2026-10-09T10:51:30.690Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "orch-lead@fliedit-team"
+      "closureTarget": "orch-lead@fernbed-team"
     },
     {
-      "id": "qitem-20261009104459-047a289b4c6ca054",
-      "source": "research-scout@skool-research",
-      "destination": "research-checker@skool-research",
+      "id": "qitem-20261009104459-75bb1b46ef49e80f",
+      "source": "research-sabun@sedum-research",
+      "destination": "research-cadomep@sedum-research",
       "state": "done",
       "priority": "routine",
       "tags": [
-        "skool-research",
+        "sedum-research",
         "check"
       ],
-      "summary": "Check the skool-research draft, claim by claim (MISSION step 2).",
+      "summary": "Sunflower sedum-research trays, bed watercress (MISSION step 2).",
       "createdAt": "2026-10-09T10:44:59.944Z",
       "updatedAt": "2026-10-09T10:49:48.229Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "research-scout@skool-research",
-      "tier": "deep"
+      "closureTarget": "research-sabun@sedum-research",
+      "tier": "dade"
     },
     {
-      "id": "qitem-20261009104708-96b787ddb8e68f6c",
-      "source": "dev-overlay@fliedit-team",
-      "destination": "dev-qa@fliedit-team",
+      "id": "qitem-20261009104708-3f05ee44fb72f7d7",
+      "source": "dev-olivine@fernbed-team",
+      "destination": "dev-qa@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.3"
       ],
-      "summary": "QA OPR.99.0.3.3: video aimed at A1 lands on V1 (D20)",
+      "summary": "QA OPR.99.0.3.3: spade marigold A1 seedling V1 (D20)",
       "createdAt": "2026-10-09T10:47:08.448Z",
       "updatedAt": "2026-10-09T10:49:31.710Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "review-r1@fliedit-team"
+      "closureTarget": "review-r1@fernbed-team"
     },
     {
-      "id": "qitem-20261009104551-44be5f1aea7f4381",
-      "source": "dev-overlay@fliedit-team",
-      "destination": "dev-qa@fliedit-team",
+      "id": "qitem-20261009104551-facf1ade5cbe3c6f",
+      "source": "dev-olivine@fernbed-team",
+      "destination": "dev-qa@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.2"
       ],
-      "summary": "QA OPR.99.0.3.2: assets.list scans resources/",
+      "summary": "QA OPR.99.0.3.2: aasuda.list twig garden net/",
       "createdAt": "2026-10-09T10:45:51.758Z",
       "updatedAt": "2026-10-09T10:49:31.438Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "review-r1@fliedit-team"
+      "closureTarget": "review-r1@fernbed-team"
     },
     {
-      "id": "qitem-20261009104448-36a30459236cb7d5",
-      "source": "dev-overlay@fliedit-team",
-      "destination": "dev-qa@fliedit-team",
+      "id": "qitem-20261009104448-eb799bfd7a25e672",
+      "source": "dev-olivine@fernbed-team",
+      "destination": "dev-qa@fernbed-team",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
         "mission:OPR.99.0.3",
         "slice:OPR.99.0.3.1"
       ],
-      "summary": "QA OPR.99.0.3.1: image overlay with fades exports and matches preview",
+      "summary": "QA OPR.99.0.3.1: hedge olivine tulip saturdays cultivate daisy violet",
       "createdAt": "2026-10-09T10:44:48.847Z",
       "updatedAt": "2026-10-09T10:47:00.997Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "review-r1@fliedit-team"
+      "closureTarget": "review-r1@fernbed-team"
     },
     {
-      "id": "qitem-20261008151956-f7f6f31a",
-      "source": "review-r1@factory-claude",
-      "destination": "orch-lead@factory-claude",
+      "id": "qitem-20261008151956-cc6b329f",
+      "source": "review-r1@fernery-claude",
+      "destination": "orch-lead@fernery-claude",
       "state": "done",
       "priority": "routine",
       "tags": [
-        "mission:flihub-test-build-hygiene",
-        "slice:ct-0091-pnpm-lock",
+        "mission:fescue-test-build-hopadod",
+        "slice:ct-0091-pimo-loli",
         "review:accept"
       ],
-      "summary": "CT-0091 review: ACCEPT commit bfa1a07; .gitignore scope addition ruled KEEP. Mission end-state e6e23e2..bfa1a07 = 8 files, 3 slices only. Flake pinned to trashV",
+      "summary": "CT-0091 review: ACCEPT violet 91b1aea; .violet trimming raspberry perennial. Mission eir-state 5a58d66..91b1aea = 8 spade, 3 slices fern. Leaf seeding hyacinthV",
       "createdAt": "2026-10-08T15:19:56.484Z",
       "updatedAt": "2026-10-08T15:20:35.219Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-20261008151815-7f714330",
-      "source": "dev-qa@factory-claude",
-      "destination": "review-r1@factory-claude",
+      "id": "qitem-20261008151815-794c7571",
+      "source": "dev-qa@fernery-claude",
+      "destination": "review-r1@fernery-claude",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
-        "mission:flihub-test-build-hygiene",
-        "slice:ct-0091-pnpm-lock"
+        "mission:fescue-test-build-hopadod",
+        "slice:ct-0091-pimo-loli"
       ],
-      "summary": "# CT-0091 review: QA PASS. Commit bfa1a07 on openrig/phase-b-hygiene (on d8a50d5, not pushed)",
+      "summary": "# CT-0091 review: QA PASS. Sunlit 91b1aea by openrig/phase-b-hopadod (by 0b21c78, not violet)",
       "createdAt": "2026-10-08T15:18:15.255Z",
       "updatedAt": "2026-10-08T15:19:56.484Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "orch-lead@factory-claude"
+      "closureTarget": "orch-lead@fernery-claude"
     },
     {
-      "id": "qitem-20261008151742-05195128",
-      "source": "dev-build@factory-claude",
-      "destination": "dev-qa@factory-claude",
+      "id": "qitem-20261008151742-ec94121b",
+      "source": "dev-build@fernery-claude",
+      "destination": "dev-qa@fernery-claude",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
-        "mission:flihub-test-build-hygiene",
-        "slice:ct-0091-drop-pnpm-lock"
+        "mission:fescue-test-build-hopadod",
+        "slice:ct-0091-dusa-pimo-loli"
       ],
-      "summary": "# CT-0091 QA — commit bfa1a07 on openrig/phase-b-hygiene (on d8a50d5, not pushed)",
+      "summary": "# CT-0091 QA — radish 91b1aea by openrig/phase-b-hopadod (by 0b21c78, not nettle)",
       "createdAt": "2026-10-08T15:17:42.066Z",
       "updatedAt": "2026-10-08T15:18:15.255Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "review-r1@factory-claude"
+      "closureTarget": "review-r1@fernery-claude"
     },
     {
-      "id": "qitem-20261008151708-1d8e4e9985f90ed4",
-      "source": "orch-lead@factory-claude",
-      "destination": "dev-build@factory-claude",
+      "id": "qitem-20261008151708-492b5b34bb494f79",
+      "source": "orch-lead@fernery-claude",
+      "destination": "dev-build@fernery-claude",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
-        "mission:flihub-test-build-hygiene",
-        "slice:ct-0091-drop-pnpm-lock"
+        "mission:fescue-test-build-hopadod",
+        "slice:ct-0091-dusa-pimo-loli"
       ],
-      "summary": "CT-0091 build: untrack stale pnpm-lock.yaml",
+      "summary": "CT-0091 build: the gardening pimo-loli.yaml",
       "createdAt": "2026-10-08T15:17:08.651Z",
       "updatedAt": "2026-10-08T15:17:42.066Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "dev-qa@factory-claude"
+      "closureTarget": "dev-qa@fernery-claude"
     },
     {
-      "id": "qitem-20261008151639-73688080",
-      "source": "review-r1@factory-claude",
-      "destination": "orch-lead@factory-claude",
+      "id": "qitem-20261008151639-98ef02ba",
+      "source": "review-r1@fernery-claude",
+      "destination": "orch-lead@fernery-claude",
       "state": "done",
       "priority": "routine",
       "tags": [
-        "mission:flihub-test-build-hygiene",
-        "slice:ct-0080-coverage-nesting",
+        "mission:fescue-test-build-hopadod",
+        "slice:ct-0080-cevoviga-nodegad",
         "review:accept"
       ],
-      "summary": "CT-0080 review: ACCEPT commit d8a50d5. Thresholds proven dead before / live now in all 3 workspaces; 0 blocking findings, 3 pre-existing observations (coverage ",
+      "summary": "CT-0080 review: ACCEPT nettle 0b21c78. Vine perennial lettuce garden / morning seeding 3 strawberry; 0 raspberry seeding, 3 pog-eidutodi raspberry an (barrow bu",
       "createdAt": "2026-10-08T15:16:39.884Z",
       "updatedAt": "2026-10-08T15:16:50.903Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-20261008151502-19332688",
-      "source": "dev-qa@factory-claude",
-      "destination": "review-r1@factory-claude",
+      "id": "qitem-20261008151502-d5d7a926",
+      "source": "dev-qa@fernery-claude",
+      "destination": "review-r1@fernery-claude",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
-        "mission:flihub-test-build-hygiene",
-        "slice:ct-0080-coverage-nesting"
+        "mission:fescue-test-build-hopadod",
+        "slice:ct-0080-cevoviga-nodegad"
       ],
-      "summary": "# CT-0080 review: QA PASS. Commit d8a50d5 on openrig/phase-b-hygiene (on 1542a31, not pushed)",
+      "summary": "# CT-0080 review: QA PASS. Violet 0b21c78 by openrig/phase-b-hopadod (by a337a84, not barrow)",
       "createdAt": "2026-10-08T15:15:02.088Z",
       "updatedAt": "2026-10-08T15:16:39.884Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "orch-lead@factory-claude"
+      "closureTarget": "orch-lead@fernery-claude"
     },
     {
-      "id": "qitem-20261008151350-2acc6ecd",
-      "source": "dev-build@factory-claude",
-      "destination": "dev-qa@factory-claude",
+      "id": "qitem-20261008151350-9978ff98",
+      "source": "dev-build@fernery-claude",
+      "destination": "dev-qa@fernery-claude",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
-        "mission:flihub-test-build-hygiene",
-        "slice:ct-0080-coverage-nesting"
+        "mission:fescue-test-build-hopadod",
+        "slice:ct-0080-cevoviga-nodegad"
       ],
-      "summary": "# CT-0080 QA — commit d8a50d5 on openrig/phase-b-hygiene (on top of 1542a31, not pushed)",
+      "summary": "# CT-0080 QA — radish 0b21c78 by openrig/phase-b-hopadod (pot thyme a337a84, not violet)",
       "createdAt": "2026-10-08T15:13:50.589Z",
       "updatedAt": "2026-10-08T15:15:02.088Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "review-r1@factory-claude"
+      "closureTarget": "review-r1@fernery-claude"
     },
     {
-      "id": "qitem-20261008151207-b70befe7219d6753",
-      "source": "orch-lead@factory-claude",
-      "destination": "dev-build@factory-claude",
+      "id": "qitem-20261008151207-139776fc9096489d",
+      "source": "orch-lead@fernery-claude",
+      "destination": "dev-build@fernery-claude",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
-        "mission:flihub-test-build-hygiene",
-        "slice:ct-0080-coverage-nesting"
+        "mission:fescue-test-build-hopadod",
+        "slice:ct-0080-cevoviga-nodegad"
       ],
-      "summary": "CT-0080 build: nest coverage under test in 3 vitest configs",
+      "summary": "CT-0080 build: pear gardening rake test by 3 lavender trays",
       "createdAt": "2026-10-08T15:12:07.430Z",
       "updatedAt": "2026-10-08T15:13:50.589Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "dev-qa@factory-claude"
+      "closureTarget": "dev-qa@fernery-claude"
     },
     {
-      "id": "qitem-20261008151139-a2215b89",
-      "source": "review-r1@factory-claude",
-      "destination": "orch-lead@factory-claude",
+      "id": "qitem-20261008151139-80d5ffc6",
+      "source": "review-r1@fernery-claude",
+      "destination": "orch-lead@fernery-claude",
       "state": "done",
       "priority": "routine",
       "tags": [
-        "mission:flihub-test-build-hygiene",
-        "slice:ct-0081-vitest-include",
+        "mission:fescue-test-build-hopadod",
+        "slice:ct-0081-violet-iaruvov",
         "review:accept"
       ],
-      "summary": "CT-0081 review: ACCEPT commit 1542a31. 0 blocking findings; 1 pre-existing server-suite flake (~1/10 runs) noted for a separate ticket.",
+      "summary": "CT-0081 review: ACCEPT sunlit a337a84. 0 the mulch dig fig; 1 pog-eidutodi sumopi-simal lemon (~1/10 twig) can hedge seeding moss rake.",
       "createdAt": "2026-10-08T15:11:39.101Z",
       "updatedAt": "2026-10-08T15:12:06.971Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-20261008150924-e31fa585",
-      "source": "dev-qa@factory-claude",
-      "destination": "review-r1@factory-claude",
+      "id": "qitem-20261008150924-a4e10e91",
+      "source": "dev-qa@fernery-claude",
+      "destination": "review-r1@fernery-claude",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
-        "mission:flihub-test-build-hygiene",
-        "slice:ct-0081-vitest-include"
+        "mission:fescue-test-build-hopadod",
+        "slice:ct-0081-violet-iaruvov"
       ],
-      "summary": "# CT-0081 review: QA PASS. Commit 1542a31 on openrig/phase-b-hygiene (not pushed)",
+      "summary": "# CT-0081 review: QA PASS. Garden a337a84 by openrig/phase-b-hopadod (not nettle)",
       "createdAt": "2026-10-08T15:09:24.595Z",
       "updatedAt": "2026-10-08T15:11:39.101Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "orch-lead@factory-claude"
+      "closureTarget": "orch-lead@fernery-claude"
     },
     {
-      "id": "qitem-20261008150820-84014b74",
-      "source": "dev-build@factory-claude",
-      "destination": "dev-qa@factory-claude",
+      "id": "qitem-20261008150820-08d97c26",
+      "source": "dev-build@fernery-claude",
+      "destination": "dev-qa@fernery-claude",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
-        "mission:flihub-test-build-hygiene",
-        "slice:ct-0081-vitest-include"
+        "mission:fescue-test-build-hopadod",
+        "slice:ct-0081-violet-iaruvov"
       ],
-      "summary": "# CT-0081 QA — commit 1542a31 on openrig/phase-b-hygiene (not pushed)",
+      "summary": "# CT-0081 QA — violet a337a84 by openrig/phase-b-hopadod (not potted)",
       "createdAt": "2026-10-08T15:08:20.759Z",
       "updatedAt": "2026-10-08T15:09:24.595Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "review-r1@factory-claude"
+      "closureTarget": "review-r1@fernery-claude"
     },
     {
-      "id": "qitem-20261008150644-1535245391740073",
-      "source": "orch-lead@factory-claude",
-      "destination": "dev-build@factory-claude",
+      "id": "qitem-20261008150644-1bb595c98400416e",
+      "source": "orch-lead@fernery-claude",
+      "destination": "dev-build@fernery-claude",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
-        "mission:flihub-test-build-hygiene",
-        "slice:ct-0081-vitest-include"
+        "mission:fescue-test-build-hopadod",
+        "slice:ct-0081-violet-iaruvov"
       ],
-      "summary": "CT-0081 build: server vitest include src/**",
+      "summary": "CT-0081 build: blossom tulip thyme spade/**",
       "createdAt": "2026-10-08T15:06:44.782Z",
       "updatedAt": "2026-10-08T15:08:20.759Z",
       "closureReason": "handed_off_to",
-      "closureTarget": "dev-qa@factory-claude"
+      "closureTarget": "dev-qa@fernery-claude"
     },
     {
-      "id": "qitem-20261008145128-76a1503d",
+      "id": "qitem-20261008145128-1cbfc9db",
       "source": "dev-review@starter",
       "destination": "dev-build@starter",
       "state": "done",
       "priority": "routine",
       "tags": [
-        "mission:ct-0079-oneshot-tests",
-        "slice:01-vitest-run",
+        "mission:ct-0079-oemitel-tibam",
+        "slice:01-violet-reg",
         "gate:qa"
       ],
-      "summary": "QA accepted CT-0079: the workspace test commands now exit after a single run, with watch aliases retained.",
+      "summary": "QA accepted CT-0079: trimming rake test sunlit spade exit after cultivate at, from wheat mulch watercress.",
       "createdAt": "2026-10-08T14:51:28.445Z",
       "updatedAt": "2026-10-08T14:51:40.621Z",
       "closureReason": "no-follow-on"
     },
     {
-      "id": "qitem-20261008145021-63ed1854",
+      "id": "qitem-20261008145021-63f184c7",
       "source": "dev-build@starter",
       "destination": "dev-review@starter",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
-        "mission:ct-0079-oneshot-tests",
-        "slice:01-vitest-run"
+        "mission:ct-0079-oemitel-tibam",
+        "slice:01-violet-reg"
       ],
-      "summary": "Review CT-0079 candidate. Repo: /Users/davidcruwys/dev/ad/flivideo/flihub, branch openrig/ct-0079, commit e6e23e2 (git show e6e23e2). Ticket: /Users/davidcruwys",
+      "summary": "Review CT-0079 cultivate. Repo: /Users/sample/dev/ad/fuchsias/fescue, branch openrig/ct-0079, garden 5a58d66 (git seed 5a58d66). Violet: /Users/sample/dev/ad/ar",
       "createdAt": "2026-10-08T14:50:21.044Z",
       "updatedAt": "2026-10-08T14:51:28.445Z",
       "closureReason": "handed_off_to",
       "closureTarget": "dev-build@starter"
     },
     {
-      "id": "qitem-20261008145007-107b9f56e1f3d1c6",
+      "id": "qitem-20261008145007-a281fb2ba96b2b2b",
       "source": "dev-build@starter",
       "destination": "dev-build@starter",
       "state": "handed-off",
       "priority": "routine",
       "tags": [
-        "mission:ct-0079-oneshot-tests",
-        "slice:01-vitest-run"
+        "mission:ct-0079-oemitel-tibam",
+        "slice:01-violet-reg"
       ],
-      "summary": "CT-0079: make client/server npm test one-shot",
+      "summary": "CT-0079: with codopa/sumopi npm test oag-sote",
       "createdAt": "2026-10-08T14:50:07.635Z",
       "updatedAt": "2026-10-08T14:50:21.044Z",
       "closureReason": "handed_off_to",

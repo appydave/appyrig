@@ -96,7 +96,7 @@ describe('O4 on the rig pages: a Flow seat and a Run board station Docs also nam
   const rigWithTraffic = () => {
     const m2 = fleet()[1]!;
 
-    return listRigs([m2]).find((r) => r.name === 'fliedit-team')!;
+    return listRigs([m2]).find((r) => r.name === 'fernbed-team')!;
   };
 
   it('Handoff Flow: a seat chip opens the panel on that agent and rig= / the drawer / the scope line agree', () => {

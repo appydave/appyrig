@@ -23,7 +23,7 @@ const H = 3600_000;
 function q(id: string, over: Partial<QueueItem>): QueueItem {
   return {
     id,
-    source: 'orch-lead@fliedit-team',
+    source: 'orch-lead@fernbed-team',
     destination: 'human@kernel',
     state: 'pending',
     priority: null,
@@ -47,7 +47,7 @@ function twoMachines(): FleetMachine[] {
       q('stale-ask', { summary: 'Ancient question', createdAt: ago(NEEDS_YOU_STALE_MS + 2 * H) }),
       q('closed-ask', { state: 'done', createdAt: ago(9 * H) }),
       q('sweep', { tags: ['stuck-sweep-finding'], createdAt: ago(9 * H) }),
-      q('to-seat', { destination: 'dev-qa@fliedit-team', createdAt: ago(9 * H) }),
+      q('to-seat', { destination: 'dev-qa@fernbed-team', createdAt: ago(9 * H) }),
     ],
   };
 
@@ -146,7 +146,7 @@ const gate = (n: string, itemId: string, over = {}) => ({
   gate: `g_${n.padStart(10, '0')}`,
   itemId,
   at: ago(4 * H),
-  from: 'orch-lead@fliedit-team',
+  from: 'orch-lead@fernbed-team',
   to: 'human@kernel',
   context: 'ship it?',
   link: null,
@@ -195,12 +195,12 @@ describe('Needs You model', () => {
     const items = buildNeeds(
       ms,
       {
-        'm2:fliedit-team': [
+        'm2:fernbed-team': [
           {
             gate: 'g_0123456789',
             itemId: 'x',
             at: ago(4 * H),
-            from: 'orch-lead@fliedit-team',
+            from: 'orch-lead@fernbed-team',
             to: null,
             context: 'ship it?',
             link: null,
@@ -367,7 +367,7 @@ describe('Needs You: gates, unread rigs, hub link, no machines', () => {
       'rig.waiting': waitingFor([
         gate('1', 'item-a', { link }),
         gate('2', 'item-a'),
-        gate('3', 'item-b', { to: 'dev-qa@fliedit-team' }),
+        gate('3', 'item-b', { to: 'dev-qa@fernbed-team' }),
       ]),
     });
 

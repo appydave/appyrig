@@ -579,8 +579,8 @@ describe('Agent page', () => {
 
     expect(picker.options.length).toBe(fleet().reduce((n, m) => n + m.snapshot.seats.length, 0));
     expect(picker.value).toBe(KEY);
-    fireEvent.change(picker, { target: { value: 'm2/orch-lead@factory-claude' } });
-    expect(ctx.openAgentPage).toHaveBeenCalledWith('m2/orch-lead@factory-claude');
+    fireEvent.change(picker, { target: { value: 'm2/orch-lead@fernery-claude' } });
+    expect(ctx.openAgentPage).toHaveBeenCalledWith('m2/orch-lead@fernery-claude');
   });
 
   it('with no agent chosen it shows a default one, never a blank page', () => {
@@ -730,7 +730,7 @@ describe('W2 fold: Agent page defaults, gone agents, no-rig seats', () => {
   it('a seat with no rig: no invented spec or files, and the ssh note says why', () => {
     const { socket } = verbSocket(agentAnswers());
 
-    render(<Agent ctx={makeCtx(fleet(), socket, { agentKey: 'roamy/openrig-orch' })} />);
+    render(<Agent ctx={makeCtx(fleet(), socket, { agentKey: 'roamy/orchard-orch' })} />);
     expect(screen.queryByTestId('sample-label')).toBeNull();
     expect(screen.queryAllByTestId('ar-agent-startup-file')).toHaveLength(0);
     expect(screen.getByTestId('ar-agent-header')).toHaveTextContent('no rig, so no ssh address');

@@ -5,7 +5,7 @@ import { missionLine, reportLine, runCard } from './runcard.js';
 
 const NOW = Date.parse('2026-10-13T14:00:00Z');
 
-/** ylo-d10's real queue, with the liveness, rig status and seat states each case needs. */
+/** yew-b08's real queue, with the liveness, rig status and seat states each case needs. */
 function d10(
   over: {
     liveness?: string;
@@ -14,7 +14,7 @@ function d10(
     queue?: (q: QueueItem[]) => QueueItem[];
   } = {}
 ): FleetMachine {
-  const fm = queueMachine('ylo-d10');
+  const fm = queueMachine('yew-b08');
   const snap = fm.snapshot as unknown as {
     rigs: { name: string; status?: string }[];
     seats: { id: string; rig: string; status?: string }[];
@@ -22,7 +22,7 @@ function d10(
   };
 
   for (const r of snap.rigs) {
-    r.status = r.name === 'ylo-d10' ? (over.status ?? 'running') : 'running';
+    r.status = r.name === 'yew-b08' ? (over.status ?? 'running') : 'running';
   }
 
   for (const s of snap.seats) {
@@ -42,47 +42,47 @@ function d10(
 
 describe('R1 · runCard state in words, with its evidence', () => {
   it('asleep machine: says its state now is unknown, and what it was at the last report', () => {
-    const c = runCard(d10({ liveness: 'asleep' }), 'ylo-d10', NOW)!;
+    const c = runCard(d10({ liveness: 'asleep' }), 'yew-b08', NOW)!;
 
     expect(c.state.word).toBe('asleep');
     expect(c.state.why).toMatch(/M4 is asleep \(last report 4 h ago\).*unknown.*running/);
   });
 
   it('a stopped rig has ended', () => {
-    expect(runCard(d10({ status: 'stopped' }), 'ylo-d10', NOW)!.state.word).toBe('ended');
+    expect(runCard(d10({ status: 'stopped' }), 'yew-b08', NOW)!.state.word).toBe('ended');
   });
 
   it('a seat blocked on a prompt is waiting on David, with the seat and its reason (r1 MEDIUM-2)', () => {
-    const fm = d10({ working: ['ylo-check@ylo-d10'] });
+    const fm = d10({ working: ['yew-check@yew-b08'] });
     const seat = (
       fm.snapshot.seats as unknown as { id: string; status: string; blockedReason?: string }[]
-    ).find((s) => s.id === 'ylo-lead@ylo-d10')!;
+    ).find((s) => s.id === 'yew-lead@yew-b08')!;
 
     Object.assign(seat, { status: 'blocked', blockedReason: 'permission prompt' });
-    expect(runCard(fm, 'ylo-d10', NOW)!.state).toEqual({
+    expect(runCard(fm, 'yew-b08', NOW)!.state).toEqual({
       word: 'waiting',
-      why: 'ylo-lead is blocked: permission prompt.',
+      why: 'yew-lead is blocked: permission prompt.',
     });
   });
 
   it('only stopped or archived reads ended; another status is said as it is (r1 LOW-1)', () => {
-    expect(runCard(d10({ status: 'archived' }), 'ylo-d10', NOW)!.state.word).toBe('ended');
-    expect(runCard(d10({ status: 'starting' }), 'ylo-d10', NOW)!.state).toEqual({
+    expect(runCard(d10({ status: 'archived' }), 'yew-b08', NOW)!.state.word).toBe('ended');
+    expect(runCard(d10({ status: 'starting' }), 'yew-b08', NOW)!.state).toEqual({
       word: 'stopping',
       why: 'OpenRig says the rig is starting.',
     });
   });
 
   it('working names the seats mid-turn', () => {
-    const c = runCard(d10({ working: ['ylo-check@ylo-d10'] }), 'ylo-d10', NOW)!;
+    const c = runCard(d10({ working: ['yew-check@yew-b08'] }), 'yew-b08', NOW)!;
 
-    expect(c.state).toEqual({ word: 'working', why: 'ylo-check is mid-turn now.' });
+    expect(c.state).toEqual({ word: 'working', why: 'yew-check is mid-turn now.' });
   });
 
   it('waiting on David only when the newest handoff is an open item to his mailbox', () => {
     const ask: QueueItem = {
       id: 'q-ask',
-      source: 'ylo-lead@ylo-d10',
+      source: 'yew-lead@yew-b08',
       destination: 'human@kernel',
       state: 'pending',
       priority: null,
@@ -91,14 +91,14 @@ describe('R1 · runCard state in words, with its evidence', () => {
       createdAt: '2026-10-13T07:10:00.000Z',
       updatedAt: '2026-10-13T07:10:00.000Z',
     };
-    const waiting = runCard(d10({ queue: (q) => [...q, ask] }), 'ylo-d10', NOW)!;
+    const waiting = runCard(d10({ queue: (q) => [...q, ask] }), 'yew-b08', NOW)!;
 
     expect(waiting.state.word).toBe('waiting');
     expect(waiting.toDavid.map((q) => q.id)).toEqual(['q-ask']);
 
     // An older open item to David, with work since, is not "waiting": just idle.
     const old = { ...ask, createdAt: '2026-10-13T04:00:00.000Z' };
-    const idle = runCard(d10({ queue: (q) => [...q, old] }), 'ylo-d10', NOW)!;
+    const idle = runCard(d10({ queue: (q) => [...q, old] }), 'yew-b08', NOW)!;
 
     expect(idle.state.word).toBe('idle');
     expect(idle.toDavid).toHaveLength(1);
@@ -107,7 +107,7 @@ describe('R1 · runCard state in words, with its evidence', () => {
   it("OpenRig's stuck-sweep notices are left out of the live step and David's list, and counted", () => {
     const sweep: QueueItem = {
       id: 'q-sweep',
-      source: 'ylo-lead@ylo-d10',
+      source: 'yew-lead@yew-b08',
       destination: 'human@kernel',
       state: 'pending',
       priority: null,
@@ -116,7 +116,7 @@ describe('R1 · runCard state in words, with its evidence', () => {
       createdAt: '2026-10-13T07:30:00.000Z',
       updatedAt: '2026-10-13T07:30:00.000Z',
     };
-    const c = runCard(d10({ queue: (q) => [...q, sweep] }), 'ylo-d10', NOW)!;
+    const c = runCard(d10({ queue: (q) => [...q, sweep] }), 'yew-b08', NOW)!;
 
     expect(c.live!.item.id).not.toBe('q-sweep');
     expect(c.toDavid.map((q) => q.id)).not.toContain('q-sweep');
@@ -125,10 +125,10 @@ describe('R1 · runCard state in words, with its evidence', () => {
   });
 
   it('the live step is the newest handoff, in words', () => {
-    const c = runCard(d10(), 'ylo-d10', NOW)!;
+    const c = runCard(d10(), 'yew-b08', NOW)!;
 
     expect(c.live!.item.createdAt).toBe('2026-10-13T07:05:14.276Z');
-    expect(c.live!.text).toMatch(/^ylo-lead → d10-ai-powered-video-cuts: change 04 done/);
+    expect(c.live!.text).toMatch(/^yew-lead → b08-ai-pedirob-vefav-cena: change 04 done/);
   });
 
   it('an unknown rig has no card', () => {
@@ -148,19 +148,19 @@ describe('R1 · one line from a rig file', () => {
 
   it('report: the first paragraph line under the title, markdown off', () => {
     const md =
-      '# flicut-reapply — REPORT (build@flicut-reapply, 2026-10-11)\nBranch `openrig/flicut-reapply` pushed at **bdf1d05**. NOT merged: David listens on the M4 first.\n\n| a | b |';
+      '# fennel-rugofav — REPORT (build@fennel-rugofav, 2026-10-11)\nBranch `openrig/fennel-rugofav` pushed at **bdf1d05**. NOT merged: David listens on the M4 first.\n\n| a | b |';
 
     expect(reportLine(md)).toBe(
-      'Branch openrig/flicut-reapply pushed at bdf1d05. NOT merged: David listens on the M4 first.'
+      'Branch openrig/fennel-rugofav pushed at bdf1d05. NOT merged: David listens on the M4 first.'
     );
     expect(
       reportLine('---\na: 1\n---\n# R\n\n**Purpose**: boilerplate\n\n**For Agents**: x\n\nDone.')
     ).toBe('Done.');
     // QA R1 MEDIUM-1: a hard-wrapped boilerplate paragraph is skipped whole, and the paragraph
-    // shown is joined from all its lines (flistudio-launch's REPORT.md shape).
+    // shown is joined from all its lines (foxgloves-launch's REPORT.md shape).
     expect(
       reportLine(
-        '# flistudio-launch REPORT\n\n**Purpose**: what was built.\n\n**For Agents**: branch at\n/Users/x/launch), 9 commits on 1dab215, pushed, not merged. Calls made\nby the lead.\n\nWaves 1-3 landed on the branch:\nall gates PASS.\n'
+        '# foxgloves-launch REPORT\n\n**Purpose**: what was built.\n\n**For Agents**: branch at\n/Users/x/launch), 9 commits on 1dab215, pushed, not merged. Calls made\nby the lead.\n\nWaves 1-3 landed on the branch:\nall gates PASS.\n'
       )
     ).toBe('Waves 1-3 landed on the branch: all gates PASS.');
     // A fenced block is never the line shown (r1 MEDIUM-1).

@@ -46,7 +46,7 @@ const withQueue = (fm: FleetMachine, queue: QueueItem[]): FleetMachine => ({
   snapshot: { ...fm.snapshot, queue },
 });
 
-/** Roamy (kernel + starter + a loose openrig-orch) and the M2, with traffic between rigs. */
+/** Roamy (kernel + starter + a loose orchard-orch) and the M2, with traffic between rigs. */
 function crossFleet(): FleetMachine[] {
   const roamy = withQueue(fleetMachine(snapshot('roamy')), [
     q({ id: 'r1', source: 'dev-build@starter', destination: 'advisor-lead@kernel' }),
@@ -59,19 +59,19 @@ function crossFleet(): FleetMachine[] {
       createdAt: '2026-10-10T07:50:00.000Z',
     }),
     q({ id: 'r4', source: 'queue-worker@kernel', destination: 'dev-review@starter' }),
-    q({ id: 'r5', source: 'openrig-orch', destination: 'dev-build@starter' }),
-    q({ id: 'r6', source: 'openrig-orch', destination: 'dev-build@starter' }),
+    q({ id: 'r5', source: 'orchard-orch', destination: 'dev-build@starter' }),
+    q({ id: 'r6', source: 'orchard-orch', destination: 'dev-build@starter' }),
     // in-rig, David's mailbox, and a name no machine reports: none is a cross-rig line
     q({ id: 'r7', source: 'dev-build@starter', destination: 'dev-review@starter' }),
     q({ id: 'r8', source: 'dev-build@starter', destination: 'human@kernel', state: 'pending' }),
     q({ id: 'r9', source: 'ghost@gone-rig', destination: 'dev-build@starter' }),
     // the same row as the M2's m2: read first on the M2, so it counts once
-    q({ id: 'm2', source: 'orch-boss@control', destination: 'dev-build@starter' }),
+    q({ id: 'm2', source: 'orch-boss@compost', destination: 'dev-build@starter' }),
   ]);
   const m2 = withQueue(fleetMachine(snapshot('m2')), [
     // `gone-orch` is no seat on Roamy (a session that ended): the line must still reach Roamy's column
-    q({ id: 'm1', source: 'orch-lead@factory-claude', destination: 'gone-orch@roamy' }),
-    q({ id: 'm2', source: 'orch-boss@control', destination: 'dev-build@starter' }),
+    q({ id: 'm1', source: 'orch-lead@fernery-claude', destination: 'gone-orch@roamy' }),
+    q({ id: 'm2', source: 'orch-boss@compost', destination: 'dev-build@starter' }),
   ]);
 
   return [m2, roamy];
@@ -169,8 +169,8 @@ describe('Graph model (the overview: one box per rig)', () => {
         'roamy:starter→roamy:kernel',
         'roamy:kernel→roamy:starter',
         `${looseKey('roamy')}→roamy:starter`,
-        `m2:factory-claude→${looseKey('roamy')}`,
-        'm2:control→m2:starter',
+        `m2:fernery-claude→${looseKey('roamy')}`,
+        'm2:compost→m2:starter',
       ].sort()
     );
     expect(byPair['roamy:starter→roamy:kernel']).toMatchObject({ count: 3, open: 1, stale: 0 });
@@ -200,7 +200,7 @@ describe('Graph model (the overview: one box per rig)', () => {
     const all = [m2, roamy];
 
     expect(endpointGroup('dev-build@starter', roamy, all)).toBe('roamy:starter');
-    expect(endpointGroup('openrig-orch@roamy', m2, all)).toBe(looseKey('roamy'));
+    expect(endpointGroup('orchard-orch@roamy', m2, all)).toBe(looseKey('roamy'));
     expect(endpointGroup('gone-orch@roamy', m2, all)).toBe(looseKey('roamy'));
     expect(endpointGroup('human@kernel', roamy, all)).toBeNull();
     expect(endpointGroup('ghost@gone-rig', roamy, all)).toBeNull();
@@ -230,8 +230,8 @@ describe('Graph model (the overview: one box per rig)', () => {
     const pair = (x: string, y: string) =>
       g.pairs.find((p) => (p.a === x && p.b === y) || (p.a === y && p.b === x));
 
-    expect(pair(looseKey('roamy'), 'm2:flicut-ab')?.total).toBe(3);
-    expect(pair(looseKey('m4'), 'm2:d09-crew')?.total).toBe(4);
+    expect(pair(looseKey('roamy'), 'm2:fennel-ab')?.total).toBe(3);
+    expect(pair(looseKey('m4'), 'm2:b07-crew')?.total).toBe(4);
     expect(g.unplaced.byKind.machine).toBe(0);
   });
 
@@ -499,8 +499,8 @@ describe('Graph page', () => {
     const m2 = withQueue(fleetMachine(snapshot('m2')), [
       q({
         id: 'old',
-        source: 'orch-boss@control',
-        destination: 'dev-build@factory-claude',
+        source: 'orch-boss@compost',
+        destination: 'dev-build@fernery-claude',
         state: 'pending',
         createdAt: '2026-10-10T05:00:00.000Z',
       }),

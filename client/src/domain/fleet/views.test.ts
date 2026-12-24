@@ -102,15 +102,15 @@ describe('listRigs', () => {
       expect(at).toEqual([...at].sort().reverse());
     }
 
-    const fliedit = rigs.find((r) => r.key === 'm2:fliedit-team')!;
+    const fliedit = rigs.find((r) => r.key === 'm2:fernbed-team')!;
 
-    expect(fliedit.handoffs).toBe(rigQueue(m2(), 'fliedit-team').length);
+    expect(fliedit.handoffs).toBe(rigQueue(m2(), 'fernbed-team').length);
   });
 });
 
 describe('Rig Map', () => {
   it('puts the rig seats in pods on their machine, with edges counted from the queue', () => {
-    const map = buildRigMap([m2(), roamy()], 'm2:fliedit-team')!;
+    const map = buildRigMap([m2(), roamy()], 'm2:fernbed-team')!;
 
     expect(map.lanes[0]!.label).toBe('M2');
 
@@ -123,7 +123,7 @@ describe('Rig Map', () => {
     expect(total).toBe(map.handoffs);
 
     const verdicts = map.edges.find(
-      (e) => e.from === 'm2/review-r1@fliedit-team' && e.to === 'm2/orch-lead@fliedit-team'
+      (e) => e.from === 'm2/review-r1@fernbed-team' && e.to === 'm2/orch-lead@fernbed-team'
     );
 
     expect(verdicts?.count).toBe(21);
@@ -141,7 +141,7 @@ describe('Rig Map', () => {
 
   it('splits open items into fresh (amber) and stale (dashed)', () => {
     const fm = m2();
-    const rig = 'fliedit-team';
+    const rig = 'fernbed-team';
     const seat = fm.snapshot.seats.find((s) => s.rig === rig)!;
     const created = '2026-10-10T07:50:00.000Z';
 
@@ -186,35 +186,35 @@ describe('D09 W2: planned lines from the rig spec', () => {
       ...fm,
       snapshot: {
         ...fm.snapshot,
-        rigs: fm.snapshot.rigs.map((r) => (r.name === 'fliedit-team' ? { ...r, edges } : r)),
+        rigs: fm.snapshot.rigs.map((r) => (r.name === 'fernbed-team' ? { ...r, edges } : r)),
         ...(queue ? { queue } : {}),
       },
     };
   };
 
   const SPEC = [
-    { from: 'orch-lead@fliedit-team', to: 'dev-overlay@fliedit-team', kind: 'delegates_to' },
-    { from: 'dev-overlay@fliedit-team', to: 'dev-qa@fliedit-team', kind: 'delegates_to' },
-    { from: 'review-r1@fliedit-team', to: 'orch-lead@fliedit-team', kind: 'can_observe' },
-    { from: 'dev-viewer@fliedit-team', to: 'nobody@elsewhere', kind: 'delegates_to' },
+    { from: 'orch-lead@fernbed-team', to: 'dev-olivine@fernbed-team', kind: 'delegates_to' },
+    { from: 'dev-olivine@fernbed-team', to: 'dev-qa@fernbed-team', kind: 'delegates_to' },
+    { from: 'review-r1@fernbed-team', to: 'orch-lead@fernbed-team', kind: 'can_observe' },
+    { from: 'dev-viewer@fernbed-team', to: 'nobody@elsewhere', kind: 'delegates_to' },
   ];
 
   it('with no handoffs yet, every seat-to-seat spec edge is a planned line with its kind', () => {
-    const map = buildRigMap([withEdges(SPEC, [])], 'm2:fliedit-team')!;
+    const map = buildRigMap([withEdges(SPEC, [])], 'm2:fernbed-team')!;
 
     expect(map.edges).toEqual([]);
     expect(map.planned!.map((e) => [e.from, e.to, e.planned, e.count])).toEqual([
-      ['m2/orch-lead@fliedit-team', 'm2/dev-overlay@fliedit-team', 'delegates_to', 0],
-      ['m2/dev-overlay@fliedit-team', 'm2/dev-qa@fliedit-team', 'delegates_to', 0],
-      ['m2/review-r1@fliedit-team', 'm2/orch-lead@fliedit-team', 'can_observe', 0],
+      ['m2/orch-lead@fernbed-team', 'm2/dev-olivine@fernbed-team', 'delegates_to', 0],
+      ['m2/dev-olivine@fernbed-team', 'm2/dev-qa@fernbed-team', 'delegates_to', 0],
+      ['m2/review-r1@fernbed-team', 'm2/orch-lead@fernbed-team', 'can_observe', 0],
     ]);
   });
 
   it('a real handoff on the same pair, same way, replaces the planned line', () => {
-    const map = buildRigMap([withEdges(SPEC)], 'm2:fliedit-team')!;
+    const map = buildRigMap([withEdges(SPEC)], 'm2:fernbed-team')!;
     const real = new Set(map.edges.map((e) => `${e.from}→${e.to}`));
 
-    expect(real.has('m2/review-r1@fliedit-team→m2/orch-lead@fliedit-team')).toBe(true);
+    expect(real.has('m2/review-r1@fernbed-team→m2/orch-lead@fernbed-team')).toBe(true);
     for (const p of map.planned!) {
       expect(real.has(`${p.from}→${p.to}`)).toBe(false);
     }
@@ -227,17 +227,17 @@ describe('D09 W2: planned lines from the rig spec', () => {
   });
 
   it('a collector that does not send edges gives null (said on screen), [] gives none', () => {
-    expect(buildRigMap([withEdges(undefined)], 'm2:fliedit-team')!.planned).toBeNull();
-    expect(buildRigMap([withEdges([])], 'm2:fliedit-team')!.planned).toEqual([]);
+    expect(buildRigMap([withEdges(undefined)], 'm2:fernbed-team')!.planned).toBeNull();
+    expect(buildRigMap([withEdges([])], 'm2:fernbed-team')!.planned).toEqual([]);
   });
 
   it('two kinds on one pair make one line carrying both (QA W2 LOW-1)', () => {
     const both = [
-      { from: 'orch-lead@fliedit-team', to: 'dev-qa@fliedit-team', kind: 'collaborates_with' },
-      { from: 'orch-lead@fliedit-team', to: 'dev-qa@fliedit-team', kind: 'escalates_to' },
-      { from: 'orch-lead@fliedit-team', to: 'dev-qa@fliedit-team', kind: 'escalates_to' },
+      { from: 'orch-lead@fernbed-team', to: 'dev-qa@fernbed-team', kind: 'collaborates_with' },
+      { from: 'orch-lead@fernbed-team', to: 'dev-qa@fernbed-team', kind: 'escalates_to' },
+      { from: 'orch-lead@fernbed-team', to: 'dev-qa@fernbed-team', kind: 'escalates_to' },
     ];
-    const map = buildRigMap([withEdges(both, [])], 'm2:fliedit-team')!;
+    const map = buildRigMap([withEdges(both, [])], 'm2:fernbed-team')!;
 
     expect(map.planned!.map((e) => e.planned)).toEqual(['collaborates_with,escalates_to']);
     expect(plannedWord(map.planned![0]!.planned!)).toBe('collaborates with · escalates');
@@ -254,10 +254,10 @@ describe('D09 W2: planned lines from the rig spec', () => {
 describe('Handoff Flow', () => {
   it('at the end of a run: all handoffs counted, rework is QA/review sending back to builders', () => {
     const fm = m2();
-    const range = flowRange(rigQueue(fm, 'fliedit-team'))!;
-    const flow = buildFlow({ fm, rig: 'fliedit-team', at: range.end, now: NOW })!;
+    const range = flowRange(rigQueue(fm, 'fernbed-team'))!;
+    const flow = buildFlow({ fm, rig: 'fernbed-team', at: range.end, now: NOW })!;
 
-    expect(flow.total).toBe(rigQueue(fm, 'fliedit-team').length);
+    expect(flow.total).toBe(rigQueue(fm, 'fernbed-team').length);
 
     const back = flow.edges.filter((e) => e.rework);
 
@@ -268,11 +268,11 @@ describe('Handoff Flow', () => {
 
   it('replaying to the start shows only what had happened by then', () => {
     const fm = m2();
-    const range = flowRange(rigQueue(fm, 'fliedit-team'))!;
-    const flow = buildFlow({ fm, rig: 'fliedit-team', at: range.start, now: NOW })!;
+    const range = flowRange(rigQueue(fm, 'fernbed-team'))!;
+    const flow = buildFlow({ fm, rig: 'fernbed-team', at: range.start, now: NOW })!;
 
     expect(flow.total).toBeGreaterThanOrEqual(1);
-    expect(flow.total).toBeLessThan(rigQueue(fm, 'fliedit-team').length);
+    expect(flow.total).toBeLessThan(rigQueue(fm, 'fernbed-team').length);
   });
 
   it('an item is in flight between its handoff and its close, and waits at its destination', () => {
@@ -406,7 +406,7 @@ describe('Handoff Flow', () => {
     const fm = withAccount(m2(), undefined);
 
     fm.snapshot.queue = [
-      q({ id: 'a', source: 'openrig-orch@kernel', destination: 'dev-build@x' }),
+      q({ id: 'a', source: 'orchard-orch@kernel', destination: 'dev-build@x' }),
       q({
         id: 'b',
         source: 'human@host',
@@ -422,7 +422,7 @@ describe('Handoff Flow', () => {
       q({
         id: 'd',
         source: 'dev-qa@x',
-        destination: 'openrig-orch@kernel',
+        destination: 'orchard-orch@kernel',
         createdAt: '2026-10-09T10:20:00.000Z',
       }),
     ];
@@ -454,7 +454,7 @@ describe('Handoff Flow', () => {
 
   it("MEDIUM-4: in-rig addresses given as logical ids land in their seat's stage (no build→build self-edge)", () => {
     const fm = withAccount(m2(), undefined);
-    const r = 'fliedit-team';
+    const r = 'fernbed-team';
 
     fm.snapshot.queue = [
       q({ id: 'a', source: `orch.lead@${r}`, destination: `dev.overlay@${r}` }),
@@ -489,13 +489,13 @@ describe('Handoff Flow', () => {
     const fm = m2();
 
     fm.snapshot.queue = [];
-    expect(buildFlow({ fm, rig: 'fliedit-team', at: NOW, now: NOW })).toBeNull();
+    expect(buildFlow({ fm, rig: 'fernbed-team', at: NOW, now: NOW })).toBeNull();
   });
 });
 
 describe('Replay chapters', () => {
   it('finds start, first rework and end in a real run, in time order', () => {
-    const ch = flowChapters({ fm: m2(), rig: 'fliedit-team', now: NOW });
+    const ch = flowChapters({ fm: m2(), rig: 'fernbed-team', now: NOW });
     const kinds = ch.map((c) => c.kind);
 
     expect(kinds[0]).toBe('start');
@@ -509,7 +509,7 @@ describe('Replay chapters', () => {
     const fm = m2();
 
     fm.snapshot.queue = [];
-    expect(flowChapters({ fm, rig: 'fliedit-team', now: NOW })).toEqual([]);
+    expect(flowChapters({ fm, rig: 'fernbed-team', now: NOW })).toEqual([]);
   });
 });
 
@@ -724,7 +724,7 @@ describe('r1 HIGH-1: a Map line lists its handoffs oldest first, so "latest" is 
 
 describe('F1 · handoffs attach to the rig doing the work (truth E1)', () => {
   // A hand-built M2/M4: the stopped kernel rig (its real seats), the v15 team, and two rigs on one
-  // machine handing work across (planner@ylo-desk → ylo-lead@ylo-thumbs). human@kernel is David's
+  // machine handing work across (planner@yew-desk → yew-lead@yew-tivisu). human@kernel is David's
   // mailbox, not a kernel seat.
   const base = m2();
   const tmpl = base.snapshot.seats[0]!;
@@ -747,35 +747,35 @@ describe('F1 · handoffs attach to the rig doing the work (truth E1)', () => {
       ...base.snapshot,
       rigs: [
         rigSum('kernel', 'stopped'),
-        rigSum('appyrig-v15-loadout'),
-        rigSum('ylo-desk'),
-        rigSum('ylo-thumbs'),
+        rigSum('anemone-v15-loadout'),
+        rigSum('yew-desk'),
+        rigSum('yew-tivisu'),
       ],
       seats: [
         seat('advisor-lead@kernel', 'kernel'),
         seat('queue-worker@kernel', 'kernel'),
-        seat('dev-build@appyrig-v15-loadout', 'appyrig-v15-loadout', 'dev'),
-        seat('dev-qa@appyrig-v15-loadout', 'appyrig-v15-loadout', 'dev'),
-        seat('planner@ylo-desk', 'ylo-desk'),
-        seat('ylo-lead@ylo-thumbs', 'ylo-thumbs', 'lead'),
-        seat('ylo-art@ylo-thumbs', 'ylo-thumbs', 'dev'),
+        seat('dev-build@anemone-v15-loadout', 'anemone-v15-loadout', 'dev'),
+        seat('dev-qa@anemone-v15-loadout', 'anemone-v15-loadout', 'dev'),
+        seat('planner@yew-desk', 'yew-desk'),
+        seat('yew-lead@yew-tivisu', 'yew-tivisu', 'lead'),
+        seat('ylo-art@yew-tivisu', 'yew-tivisu', 'dev'),
       ],
       queue: [
-        q({ id: 'h1', source: 'human@kernel', destination: 'dev-build@appyrig-v15-loadout' }),
+        q({ id: 'h1', source: 'human@kernel', destination: 'dev-build@anemone-v15-loadout' }),
         q({
           id: 'h2',
-          source: 'dev-build@appyrig-v15-loadout',
-          destination: 'dev-qa@appyrig-v15-loadout',
+          source: 'dev-build@anemone-v15-loadout',
+          destination: 'dev-qa@anemone-v15-loadout',
         }),
-        q({ id: 'h3', source: 'dev-qa@appyrig-v15-loadout', destination: 'human@kernel' }),
+        q({ id: 'h3', source: 'dev-qa@anemone-v15-loadout', destination: 'human@kernel' }),
         q({
           id: 'x1',
-          source: 'planner@ylo-desk',
-          destination: 'ylo-lead@ylo-thumbs',
+          source: 'planner@yew-desk',
+          destination: 'yew-lead@yew-tivisu',
           state: 'pending',
           createdAt: new Date(NOW - 60_000).toISOString(),
         }),
-        q({ id: 'x2', source: 'ylo-lead@ylo-thumbs', destination: 'ylo-art@ylo-thumbs' }),
+        q({ id: 'x2', source: 'yew-lead@yew-tivisu', destination: 'ylo-art@yew-tivisu' }),
         q({ id: 'k1', source: 'queue-worker@kernel', destination: 'advisor-lead@kernel' }),
       ],
     },
@@ -786,8 +786,8 @@ describe('F1 · handoffs attach to the rig doing the work (truth E1)', () => {
   it('human@kernel is a mailbox: the kernel rig keeps only its own seats’ items', () => {
     expect(ids(rigQueue(fm, 'kernel'))).toEqual(['k1']);
     expect(rig('kernel').handoffs).toBe(1);
-    expect(ids(rigQueue(fm, 'appyrig-v15-loadout'))).toEqual(['h1', 'h2', 'h3']);
-    expect(rig('appyrig-v15-loadout').handoffs).toBe(3);
+    expect(ids(rigQueue(fm, 'anemone-v15-loadout'))).toEqual(['h1', 'h2', 'h3']);
+    expect(rig('anemone-v15-loadout').handoffs).toBe(3);
   });
 
   it('rig totals add up to the distinct item count (no double count across rigs)', () => {
@@ -795,13 +795,13 @@ describe('F1 · handoffs attach to the rig doing the work (truth E1)', () => {
 
     expect(total).toBe(fm.snapshot.queue.length);
     // The cross-rig item counts on the rig doing the work, and shows on the sender's as outgoing.
-    expect(rig('ylo-thumbs').handoffs).toBe(2);
-    expect(rig('ylo-desk').handoffs).toBe(0);
-    expect(ids(rigQueue(fm, 'ylo-desk'))).toEqual(['x1']);
+    expect(rig('yew-tivisu').handoffs).toBe(2);
+    expect(rig('yew-desk').handoffs).toBe(0);
+    expect(ids(rigQueue(fm, 'yew-desk'))).toEqual(['x1']);
   });
 
   it('a cross-rig item lands on the destination rig, the source drawn as an outside box with a line in', () => {
-    const map = buildRigMap([fm], rig('ylo-thumbs').key, NOW)!;
+    const map = buildRigMap([fm], rig('yew-tivisu').key, NOW)!;
 
     expect(map.handoffs).toBe(2);
 
@@ -811,19 +811,19 @@ describe('F1 · handoffs attach to the rig doing the work (truth E1)', () => {
     expect(planner).toBeDefined();
     expect(map.lanes[0]!.pods.flatMap((p) => p.seats).map((s) => s.name)).not.toContain('planner');
 
-    const lead = map.lanes[0]!.pods.flatMap((p) => p.seats).find((s) => s.name === 'ylo-lead')!;
+    const lead = map.lanes[0]!.pods.flatMap((p) => p.seats).find((s) => s.name === 'yew-lead')!;
     const line = map.edges.find((e) => e.from === planner.key && e.to === lead.key)!;
 
     expect(line.items.map((i) => i.id)).toEqual(['x1']);
     expect(lead.open).toBe(1);
 
     // The Handoff Flow shows it too: planner as a node outside this rig.
-    const flow = buildFlow({ fm, rig: 'ylo-thumbs', at: NOW, now: NOW })!;
+    const flow = buildFlow({ fm, rig: 'yew-tivisu', at: NOW, now: NOW })!;
 
     expect(flow.total).toBe(2);
 
     // On the sender's map it is an outgoing line, not part of its total.
-    const desk = buildRigMap([fm], rig('ylo-desk').key, NOW)!;
+    const desk = buildRigMap([fm], rig('yew-desk').key, NOW)!;
 
     expect(desk.handoffs).toBe(0);
     expect(desk.outgoing).toBe(1);
@@ -871,7 +871,7 @@ describe('D0 · most headroom weighs the weekly window (usability T4-3)', () => 
     const appydave = withAccount(
       roamy(),
       account({
-        email: 'david@appydave.com',
+        email: 'daisy@example.com',
         fiveHourPct: 5,
         sevenDayPct: 78,
         derived: derived(win(5, 32, H5, R5), win(78, 81, D7, R7)),
@@ -887,7 +887,7 @@ describe('D0 · most headroom weighs the weekly window (usability T4-3)', () => 
       })
     );
     const { accounts } = buildAccounts([appydave, example]);
-    const weekly = accounts.find((a) => a.email === 'david@appydave.com')!.derived!.sevenDay;
+    const weekly = accounts.find((a) => a.email === 'daisy@example.com')!.derived!.sevenDay;
 
     expect(windowStory(weekly, NOW).kind).toBe('careful');
     expect(mostHeadroom(accounts, NOW)?.email).toBe('david@example.com');
@@ -948,15 +948,15 @@ describe('F4 (r1 LOW-1): most headroom never picks a reading that is not current
 
 describe('ui-d-logical: the collector reports logicalId WITHOUT the @rig suffix', () => {
   // Real shape from the OpenRig daemon (the daemon's rig-nodes route): logicalId `desk.planner`, rigName
-  // `ylo-desk`. The queue address adds the rig: `desk.planner@ylo-desk`.
+  // `yew-desk`. The queue address adds the rig: `desk.planner@yew-desk`.
   const T = '2026-10-10T07:50:00.000Z';
   const setup = () => {
     const fm = m2();
-    const home = fm.snapshot.seats.find((s) => s.rig === 'fliedit-team')!;
+    const home = fm.snapshot.seats.find((s) => s.rig === 'fernbed-team')!;
     const other = {
       ...home,
-      id: 'd10-ai-powered-video-cuts',
-      rig: 'ylo-desk',
+      id: 'b08-ai-pedirob-vefav-cena',
+      rig: 'yew-desk',
       pod: 'desk',
       logicalId: 'desk.planner',
     };
@@ -966,7 +966,7 @@ describe('ui-d-logical: the collector reports logicalId WITHOUT the @rig suffix'
       q({
         id: 'a',
         source: home.id,
-        destination: 'desk.planner@ylo-desk',
+        destination: 'desk.planner@yew-desk',
         state: 'pending',
         createdAt: T,
       }),
@@ -978,16 +978,16 @@ describe('ui-d-logical: the collector reports logicalId WITHOUT the @rig suffix'
 
   it('resolves the full address and the session name to one endpoint key', () => {
     const { fm, other } = setup();
-    const full = resolveEndpoint('desk.planner@ylo-desk', fm, [fm]);
+    const full = resolveEndpoint('desk.planner@yew-desk', fm, [fm]);
 
     expect(full.key).toBe(resolveEndpoint(other.id, fm, [fm]).key);
     expect(full.seat?.id).toBe(other.id);
-    expect(endpointRig(fm, 'desk.planner@ylo-desk')).toBe('ylo-desk');
+    expect(endpointRig(fm, 'desk.planner@yew-desk')).toBe('yew-desk');
   });
 
   it('draws one edge and has no Not placed lane', () => {
     const { fm, other } = setup();
-    const map = buildRigMap([fm], 'm2:fliedit-team', NOW)!;
+    const map = buildRigMap([fm], 'm2:fernbed-team', NOW)!;
 
     expect(map.edges.filter((e) => e.to.endsWith(other.id))).toHaveLength(1);
     expect(map.lanes.some((l) => l.label === 'Not placed')).toBe(false);
@@ -999,13 +999,13 @@ describe('ui-c-placed: one seat addressed by session name and by logical id', ()
   const T = '2026-10-10T07:50:00.000Z';
   const setup = () => {
     const fm = m2();
-    const home = fm.snapshot.seats.find((s) => s.rig === 'fliedit-team')!;
+    const home = fm.snapshot.seats.find((s) => s.rig === 'fernbed-team')!;
     const other = {
       ...home,
-      id: 'd10-ai-powered-video-cuts',
-      rig: 'ylo-desk',
+      id: 'b08-ai-pedirob-vefav-cena',
+      rig: 'yew-desk',
       pod: 'desk',
-      logicalId: 'desk.planner@ylo-desk',
+      logicalId: 'desk.planner@yew-desk',
     };
 
     fm.snapshot.seats = [...fm.snapshot.seats, other];
@@ -1015,8 +1015,8 @@ describe('ui-c-placed: one seat addressed by session name and by logical id', ()
 
     fm.snapshot.queue = [
       mk('by-name', other.id),
-      mk('by-logical', 'desk.planner@ylo-desk'),
-      mk('by-logical-2', 'desk.planner@ylo-desk'),
+      mk('by-logical', 'desk.planner@yew-desk'),
+      mk('by-logical-2', 'desk.planner@yew-desk'),
     ];
 
     return { fm, home, other };
@@ -1025,19 +1025,19 @@ describe('ui-c-placed: one seat addressed by session name and by logical id', ()
   it('resolves both address forms to one endpoint key', () => {
     const { fm, other } = setup();
     const a = resolveEndpoint(other.id, fm, [fm]);
-    const b = resolveEndpoint('desk.planner@ylo-desk', fm, [fm]);
+    const b = resolveEndpoint('desk.planner@yew-desk', fm, [fm]);
 
     expect(b.key).toBe(a.key);
     expect(b.seat?.id).toBe(other.id);
 
     const rm = roamy();
 
-    expect(resolveEndpoint('desk.planner@ylo-desk', rm, [rm, fm]).machineId).toBe('m2');
+    expect(resolveEndpoint('desk.planner@yew-desk', rm, [rm, fm]).machineId).toBe('m2');
   });
 
   it('merges edges, draws one box under its real pod, and places it', () => {
     const { fm, other } = setup();
-    const map = buildRigMap([fm], 'm2:fliedit-team', NOW)!;
+    const map = buildRigMap([fm], 'm2:fernbed-team', NOW)!;
     const edges = map.edges.filter((e) => e.to.endsWith(other.id));
 
     expect(edges).toHaveLength(1);
@@ -1054,7 +1054,7 @@ describe('ui-c-placed: one seat addressed by session name and by logical id', ()
     const { fm, other } = setup();
 
     other.logicalId = 'desk.planner@x';
-    expect(endpointRig(fm, 'desk.planner@x')).toBe('ylo-desk');
+    expect(endpointRig(fm, 'desk.planner@x')).toBe('yew-desk');
   });
 
   it('two other machines carrying the same logical id: the live one wins, else unplaced', () => {
@@ -1067,16 +1067,16 @@ describe('ui-c-placed: one seat addressed by session name and by logical id', ()
     a.snapshot = { ...a.snapshot, seats: [{ ...other, id: 'twin2' }] };
 
     const home = { ...fm, snapshot: { ...fm.snapshot, seats: [] } };
-    const both = resolveEndpoint('desk.planner@ylo-desk', home, [home, a, b]);
+    const both = resolveEndpoint('desk.planner@yew-desk', home, [home, a, b]);
 
     expect(both.key.startsWith('?/')).toBe(true);
     b.liveness = 'asleep';
 
-    const one = resolveEndpoint('desk.planner@ylo-desk', home, [home, a, b]);
+    const one = resolveEndpoint('desk.planner@yew-desk', home, [home, a, b]);
 
     expect(one.machineId).toBe(a.machine.id);
     a.liveness = 'asleep';
-    expect(resolveEndpoint('desk.planner@ylo-desk', home, [home, a, b]).seat).toBeNull();
+    expect(resolveEndpoint('desk.planner@yew-desk', home, [home, a, b]).seat).toBeNull();
   });
 
   it('a full logical-id match beats reading the string as name@machineId', () => {
@@ -1101,7 +1101,7 @@ describe('ui-c-placed: one seat addressed by session name and by logical id', ()
       q({ id: 'g', source: home.id, destination: 'ghost', state: 'pending', createdAt: T }),
     ];
 
-    const map = buildRigMap([fm], 'm2:fliedit-team', NOW)!;
+    const map = buildRigMap([fm], 'm2:fernbed-team', NOW)!;
     const np = map.lanes.find((l) => l.label === 'Not placed')!;
 
     expect(np.pods.map((p) => p.name)).toEqual(['seats']);
@@ -1136,9 +1136,9 @@ describe('ui-d-logical: ambiguity and cross-machine forms', () => {
     const home = roamy();
     const fm = m2();
 
-    fm.snapshot.seats = [mkSeat(fm.snapshot.seats[0]!, 'd10-cuts', 'ylo-desk', 'desk.planner')];
+    fm.snapshot.seats = [mkSeat(fm.snapshot.seats[0]!, 'd10-cuts', 'yew-desk', 'desk.planner')];
 
-    const ep = resolveEndpoint('desk.planner@ylo-desk', home, [home, fm]);
+    const ep = resolveEndpoint('desk.planner@yew-desk', home, [home, fm]);
 
     expect(ep.machineId).toBe(fm.machine.id);
     expect(ep.seat?.id).toBe('d10-cuts');

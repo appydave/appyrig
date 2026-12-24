@@ -22,7 +22,7 @@ export const ROAMY_PANES: Record<string, string> = {
   'queue-worker@kernel': 'roamy--tmux-kernel-queue-worker-idle-codex-prompt.ans',
   'dev-build@starter': 'roamy--tmux-starter-dev-build-idle-claude-footer.ans',
   'dev-review@starter': 'roamy--tmux-starter-dev-review-idle-codex-prompt.ans',
-  'openrig-orch': 'roamy--tmux-orchestrator-working-subagents.ans',
+  'orchard-orch': 'roamy--tmux-orchestrator-working-subagents.ans',
 };
 
 export interface FixtureOptions {
@@ -60,7 +60,7 @@ export function fixtureSources(opts: FixtureOptions): Sources {
   const panes: TmuxPane[] = names.map((session, i) => ({
     session,
     paneId: `%${i + 1}`,
-    command: session === 'openrig-orch' ? '2.1.200' : 'node',
+    command: session === 'orchard-orch' ? '2.1.200' : 'node',
     cwd: null,
   }));
   const byPaneId = new Map(panes.map((p) => [p.paneId, p.session]));

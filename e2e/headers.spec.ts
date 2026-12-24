@@ -63,10 +63,10 @@ test.describe('v2 one-line page headers', () => {
     await page.goto(FROZEN);
     await quietIntro(page);
     await go(page, 'work', 'flow');
-    await chooseRig(page, 'm2:appyrig-v15-loadout');
-    await expect(page.getByTestId('flow-rig')).toHaveText('appyrig-v15-loadout');
+    await chooseRig(page, 'm2:anemone-v15-loadout');
+    await expect(page.getByTestId('flow-rig')).toHaveText('anemone-v15-loadout');
     await page.clock.install();
-    for (const key of ['m2:openrig-watch', 'm4:workshop', 'm2:appyrig-v15-loadout']) {
+    for (const key of ['m2:orchard-wheat', 'm4:wopusogu', 'm2:anemone-v15-loadout']) {
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
 
       const before = await page.evaluate(() => window.scrollY);

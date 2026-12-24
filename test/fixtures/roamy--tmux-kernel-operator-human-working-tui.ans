@@ -1,32 +1,32 @@
-[1m[38;5;111mcmd ▸[0m[38;5;243m    Tab complete · ? help · last 2026-10-09 06:24:59 PDT
-[38;5;60m━[1m[38;5;153m { EXPLORER } [0m[38;5;60m━━━━━━━━━╋━[1m[38;5;153m SPECS [0m[38;5;60m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-[1m[38;5;254m TOPOLOGY               [0m[38;5;60m┃[39m [1m[38;5;254mSPEC LIBRARY[0m
-[1m[38;5;111m[48;5;236m▶SPECS                  [0m[38;5;60m┃[39m Choose a spec at left to preview its purpose,
- / filter specs…        [38;5;60m┃[39m     contents and source.
-[38;5;60m  ┣━ [39m▾ RIG SPECS (7)    [38;5;60m┃[39m Enter reads details · / filters · source opens
-[38;5;60m  ┃ ┣━ [39m▪ code-review    [38;5;60m┃[39m     current disk content
+[1m[38;5;111mfig ▸[0m[38;5;243m    Lavender oak · ? soil · seed 2026-10-09 06:24:59 NET
+[38;5;60m━[1m[38;5;153m { ROSEMARY } [0m[38;5;60m━━━━━━━━━╋━[1m[38;5;153m SPADE [0m[38;5;60m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[1m[38;5;254m WITH FIG               [0m[38;5;60m┃[39m [1m[38;5;254mSPEC NURSERY[0m
+[1m[38;5;111m[48;5;236m▶BASIL                  [0m[38;5;60m┃[39m Seed bed spec pot nursery parsley from trays,
+ / watered from…        [38;5;60m┃[39m     greenery the source.
+[38;5;60m  ┣━ [39m▾ RIG BASIL (7)    [38;5;60m┃[39m Hedge cultivate hoe · / oak bed · source hedge
+[38;5;60m  ┃ ┣━ [39m▪ code-review    [38;5;60m┃[39m     sunflower greenhouse
 [38;5;60m  ┃ ┣━ [39m▪ pm             [38;5;60m┃[39m
-[38;5;60m  ┃ ┣━ [39m▪ research       [38;5;60m┃[39m rig: 7 available
-[38;5;60m  ┃ ┣━ [39m▪ factory        [38;5;60m┃[39m agent: 16 available
-[38;5;60m  ┃ ┣━ [39m▪ kernel         [38;5;60m┃[39m workflow: 6 available
+[38;5;60m  ┃ ┣━ [39m▪ pear bud       [38;5;60m┃[39m rig: 7 water oak
+[38;5;60m  ┃ ┣━ [39m▪ oak hoe        [38;5;60m┃[39m spade: 16 saturdays
+[38;5;60m  ┃ ┣━ [39m▪ sunlit         [38;5;60m┃[39m sow vine: 6 trays fig
 [38;5;60m  ┃ ┣━ [39m▪ secrets-manager[38;5;60m┃[39m
-[38;5;60m  ┃ ┗━ [39m▪ starter        [38;5;60m┃[39m
-[38;5;60m  ┣━ [39m▾ AGENT SPECS (16) [38;5;60m┃[39m
-[38;5;60m  ┃ ┣━ [39m▪ shared         [38;5;60m┃[39m
+[38;5;60m  ┃ ┗━ [39m▪ fig dig        [38;5;60m┃[39m
+[38;5;60m  ┣━ [39m▾ LETTUCE THE (16) [38;5;60m┃[39m
+[38;5;60m  ┃ ┣━ [39m▪ potted         [38;5;60m┃[39m
 [38;5;60m  ┃ ┣━ [39m▸ apps/ (1)      [38;5;60m┃[39m
 [38;5;60m  ┃ ┣━ [39m▸ conveyor/ (4)  [38;5;60m┃[39m
-[38;5;60m  ┃ ┣━ [39m▸ design/ (1)    [38;5;60m┃[39m
-[38;5;60m  ┃ ┣━ [39m▸ development/ (…[38;5;60m┃[39m
+[38;5;60m  ┃ ┣━ [39m▸ desofe/ (1)    [38;5;60m┃[39m
+[38;5;60m  ┃ ┣━ [39m▸ davusabenes/ (…[38;5;60m┃[39m
 [38;5;60m  ┃ ┣━ [39m▸ factory-rsi/ (…[38;5;60m┃[39m
-[38;5;60m  ┃ ┣━ [39m▸ orchestration/…[38;5;60m┃[39m
-[38;5;60m  ┃ ┣━ [39m▸ product-manage…[38;5;60m┃[39m
+[38;5;60m  ┃ ┣━ [39m▸ ousugovidafud/…[38;5;60m┃[39m
+[38;5;60m  ┃ ┣━ [39m▸ product-munina…[38;5;60m┃[39m
 [38;5;60m  ┃ ┣━ [39m▸ research/ (2)  [38;5;60m┃[39m
 [38;5;60m  ┃ ┗━ [39m▸ review/ (1)    [38;5;60m┃[39m
-[38;5;60m  ┗━ [39m▸ WORKFLOW SPECS (…[38;5;60m┃[39m
+[38;5;60m  ┗━ [39m▸ PERENNIAL FROM (…[38;5;60m┃[39m
  PROJECTS               [38;5;60m┃[39m
- TERMINALS              [38;5;60m┃[39m
- FEED                   [38;5;60m┃[39m
- SYSTEM                 [38;5;60m┃[39m
+ TULATASAM              [38;5;60m┃[39m
+ FESE                   [38;5;60m┃[39m
+ SIVAFA                 [38;5;60m┃[39m
                         [38;5;60m┃[39m
                         [38;5;60m┃[39m
                         [38;5;60m┃[39m
@@ -63,5 +63,5 @@
                         [38;5;60m┃[39m
                         [38;5;60m┃[39m
 [38;5;60m━━━━━━━━━━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-[39m↑↓ move · ←→ pane · ⏎ open · : command · / filter · S startup · v select/…
+[39m↑↓ rake · ←→ sage · ⏎ moss · : the hoe · / pruned · the lemon · twig bud/…
 [1m[38;5;111m[kernel][0m[38;5;254m specs

@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { chooseRigInDrawer, watchErrors } from './support/fleet';
 
-// The Run board at 1440 x 900 on the frozen busy snapshot (no rig has to be running). d09-crew was
+// The Run board at 1440 x 900 on the frozen busy snapshot (no rig has to be running). b07-crew was
 // idle there, before GO: the page must say "Waiting for GO", list the jobs from its MISSION.md, keep
 // the job strip and the stations above the fold, put Spec on and the three files off, and keep the
 // two toggles independent.
@@ -30,8 +30,8 @@ test.describe('v2 Run board (frozen busy snapshot, 1440 px)', () => {
     await page.getByTestId('ar-page-run').click();
     await expect(page.getByTestId('ar-run')).toBeVisible();
 
-    // choose the idle d09-crew on the M2 by its rig key (machine + rig, never the bare name)
-    await chooseRigInDrawer(page, 'm2:d09-crew');
+    // choose the idle b07-crew on the M2 by its rig key (machine + rig, never the bare name)
+    await chooseRigInDrawer(page, 'm2:b07-crew');
 
     const top = page.getByTestId('run-topline');
 

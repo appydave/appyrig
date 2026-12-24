@@ -35,11 +35,11 @@ const FILES: Record<string, string> = {
   'spec:MISSION.md':
     '---\ntitle: x\n---\n# Mission: FliCut follow-ups from the D07 listening test (2026-10-11)\n',
   'spec:REPORT.md':
-    '# flicut-reapply — REPORT\nBranch `openrig/flicut-reapply` pushed at **bdf1d05**. NOT merged: David listens on the M4 first.\n',
+    '# fennel-rugofav — REPORT\nBranch `openrig/fennel-rugofav` pushed at **bdf1d05**. NOT merged: David listens on the M4 first.\n',
 };
 
 function machine(status: string, summary: string | null = null): FleetMachine {
-  const fm = queueMachine('ylo-d10');
+  const fm = queueMachine('yew-b08');
   const snap = fm.snapshot as unknown as {
     rigs: { name: string; status?: string; summary?: string | null }[];
   };
@@ -59,7 +59,7 @@ describe('Run card R1 on screen', () => {
             ok: true,
             value: {
               machine: 'm4',
-              rig: 'ylo-d10',
+              rig: 'yew-b08',
               status: 'ok',
               reason: null,
               files: Object.keys(FILES).map(meta),
@@ -69,13 +69,13 @@ describe('Run card R1 on screen', () => {
             ok: true,
             value: {
               machine: 'm4',
-              rig: 'ylo-d10',
+              rig: 'yew-b08',
               file: { ...meta(String(r.input?.fileId)), content: FILES[String(r.input?.fileId)] },
             },
           }
     );
 
-    render(<RunCard machine={machine('stopped')} rig="ylo-d10" now={NOW} socket={socket} />);
+    render(<RunCard machine={machine('stopped')} rig="yew-b08" now={NOW} socket={socket} />);
     await waitFor(() =>
       expect(screen.getByTestId('run-ended')).toHaveAttribute('data-from', 'report')
     );
@@ -86,7 +86,7 @@ describe('Run card R1 on screen', () => {
       '■ ended OpenRig says the rig is stopped.'
     );
     expect(screen.getByTestId('run-ended')).toHaveTextContent(
-      'Branch openrig/flicut-reapply pushed at bdf1d05. NOT merged: David listens on the M4 first. from REPORT.md'
+      'Branch openrig/fennel-rugofav pushed at bdf1d05. NOT merged: David listens on the M4 first. from REPORT.md'
     );
     expect(screen.queryByTestId('run-live')).toBeNull();
   });
@@ -94,10 +94,10 @@ describe('Run card R1 on screen', () => {
   it('no rig.yaml: says no mission file was found and why, never a guess; a running rig shows its live step', async () => {
     const socket = socketWith(() => ({
       ok: true,
-      value: { machine: 'm4', rig: 'ylo-d10', status: 'no-spec', reason: 'no rig.yaml', files: [] },
+      value: { machine: 'm4', rig: 'yew-b08', status: 'no-spec', reason: 'no rig.yaml', files: [] },
     }));
 
-    render(<RunCard machine={machine('running')} rig="ylo-d10" now={NOW} socket={socket} />);
+    render(<RunCard machine={machine('running')} rig="yew-b08" now={NOW} socket={socket} />);
     await waitFor(() =>
       expect(screen.getByTestId('run-mission')).toHaveTextContent(
         'no mission file found: no rig.yaml for this rig, so there is no folder to look in'
@@ -105,20 +105,20 @@ describe('Run card R1 on screen', () => {
     );
     expect(screen.getByTestId('run-mission')).toHaveAttribute('data-found', 'false');
     expect(screen.getByTestId('run-live')).toHaveTextContent(
-      'ylo-lead → d10-ai-powered-video-cuts: change 04 done'
+      'yew-lead → b08-ai-pedirob-vefav-cena: change 04 done'
     );
   });
 
   it('files not arrived yet: the rig.yaml summary, saying the mission file is still to come', async () => {
     const socket = socketWith(() => ({
       ok: true,
-      value: { machine: 'm4', rig: 'ylo-d10', status: 'pending', reason: null, files: [] },
+      value: { machine: 'm4', rig: 'yew-b08', status: 'pending', reason: null, files: [] },
     }));
 
     render(
       <RunCard
         machine={machine('running', 'The D10 launch run.')}
-        rig="ylo-d10"
+        rig="yew-b08"
         now={NOW}
         socket={socket}
       />
@@ -136,8 +136,8 @@ describe('D09 W0: folded to one line by default', () => {
     gate: g,
     itemId: 'q',
     at: '2026-10-13T06:55:51.000Z',
-    from: 'ylo-lead@ylo-d10',
-    to: 'd10-ai-powered-video-cuts',
+    from: 'yew-lead@yew-b08',
+    to: 'b08-ai-pedirob-vefav-cena',
     context: `social gate ${g} OPEN for David's review`,
     link: null,
   });
@@ -150,7 +150,7 @@ describe('D09 W0: folded to one line by default', () => {
               ok: true,
               value: {
                 machine: 'm4',
-                rig: 'ylo-d10',
+                rig: 'yew-b08',
                 ssh: null,
                 gates,
                 scanned: 1,
@@ -159,7 +159,7 @@ describe('D09 W0: folded to one line by default', () => {
             }
         : {
             ok: true,
-            value: { machine: 'm4', rig: 'ylo-d10', status: 'no-data', reason: null, files: [] },
+            value: { machine: 'm4', rig: 'yew-b08', status: 'no-data', reason: null, files: [] },
           }
     );
 
@@ -169,7 +169,7 @@ describe('D09 W0: folded to one line by default', () => {
     const { unmount } = render(
       <RunCard
         machine={machine('running')}
-        rig="ylo-d10"
+        rig="yew-b08"
         now={NOW}
         socket={hub([])}
         details={<section data-testid="rig-info">info</section>}
@@ -178,14 +178,14 @@ describe('D09 W0: folded to one line by default', () => {
     const line = screen.getByTestId('run-line');
 
     expect(line.textContent).toMatch(
-      /^ylo-d10 ·○ idle· last: ylo-lead → d10-ai-powered-video-cuts: change 04 done/
+      /^yew-b08 ·○ idle· last: yew-lead → b08-ai-pedirob-vefav-cena: change 04 done/
     );
 
     // QA MEDIUM-2: the step's words are their own piece (the one that may be cut), with the full
     // text in its title; time and count are separate pieces that always show whole.
     const lastPart = screen.getByTestId('run-line-last');
 
-    expect(lastPart).toHaveAttribute('title', expect.stringMatching(/^last: ylo-lead → /));
+    expect(lastPart).toHaveAttribute('title', expect.stringMatching(/^last: yew-lead → /));
     await waitFor(() =>
       expect(screen.getByTestId('run-line-waiting')).toHaveTextContent(/^· nothing waiting on you$/)
     );
@@ -209,7 +209,7 @@ describe('D09 W0: folded to one line by default', () => {
     expect(body).toBeVisible();
     expect(localStorage.getItem('appyrig.runCardOpen')).toBe('on');
     unmount();
-    render(<RunCard machine={machine('running')} rig="ylo-d10" now={NOW} socket={hub([])} />);
+    render(<RunCard machine={machine('running')} rig="yew-b08" now={NOW} socket={hub([])} />);
     expect(screen.getByTestId('run-details-toggle')).toHaveAttribute('aria-expanded', 'true');
     localStorage.removeItem('appyrig.runCardOpen');
   });
@@ -220,7 +220,7 @@ describe('D09 W0: folded to one line by default', () => {
     (fm.snapshot.queue as unknown as object[]).push(
       ...['a', 'b'].map((id) => ({
         id: `q-${id}`,
-        source: 'ylo-lead@ylo-d10',
+        source: 'yew-lead@yew-b08',
         destination: 'human@kernel',
         state: 'pending',
         priority: null,
@@ -237,7 +237,7 @@ describe('D09 W0: folded to one line by default', () => {
     render(
       <RunCard
         machine={fm}
-        rig="ylo-d10"
+        rig="yew-b08"
         now={NOW}
         socket={hub([gate('g_1'), gate('g_2'), gate('g_3')])}
       />
@@ -252,7 +252,7 @@ describe('D09 W0: folded to one line by default', () => {
   });
 
   it('when the hub does not answer for gates, the line says the gates were not checked', async () => {
-    render(<RunCard machine={machine('running')} rig="ylo-d10" now={NOW} socket={hub('down')} />);
+    render(<RunCard machine={machine('running')} rig="yew-b08" now={NOW} socket={hub('down')} />);
     await waitFor(() =>
       expect(screen.getByTestId('run-line-waiting')).toHaveTextContent(
         '· nothing waiting on you (gates not checked)'

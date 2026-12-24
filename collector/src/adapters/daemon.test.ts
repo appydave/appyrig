@@ -5,7 +5,7 @@ import { readFixtureJson } from './fixtureSources.js';
 import { SeatSchema } from '@appydave/shared';
 import { redactDeep } from '@collector/redact.js';
 
-const KERNEL = 'roamy--api-rig-kernel-01M4B5W1CN575YJD9K6JB3D3NC-nodes.json';
+const KERNEL = 'roamy--api-rig-kernel-01M4B5W1CNTZHHD8SY77Y03229-nodes.json';
 const syn = (name: string) => `synthetic/roamy--api-rig-starter-nodes--${name}.json`;
 const byId = (seats: ReturnType<typeof parseNodes>, id: string) => seats.find((s) => s.id === id)!;
 
@@ -106,8 +106,8 @@ describe('adapter: daemon nodes -> seats', () => {
 
   it('a stopped seat is stopped and carries no activity', () => {
     const files = [
-      'm2--api-rig-kernel-01M4DZNH353R95ADJ00CFZQZXC-nodes.json',
-      'm2--api-rig-fliedit-team-01M4G3N3DZG0PKJ1PPF401NH0A-nodes.json',
+      'm2--api-rig-kernel-01M4DZNH350F3072C15JGJKFK2-nodes.json',
+      'm2--api-rig-fernbed-team-01M4G3N3DZY3AFQB68ARMDA87G-nodes.json',
     ];
 
     for (const f of files) {
@@ -295,12 +295,12 @@ describe('v2 free fields (step 1)', () => {
 
   it('seat: the attach command is carried as text and survives redaction intact; the resume command never is', () => {
     const raw = readFixtureJson(KERNEL) as Record<string, unknown>[];
-    const attach = 'tmux attach -t dev-build@flistudio-launch';
+    const attach = 'tmux attach -t dev-build@foxgloves-launch';
     const withCmd = parseNodes(
       raw.map((n) => ({
         ...n,
         tmuxAttachCommand: attach,
-        resumeCommand: "claude --resume 'a0cf4780-db84-44cf-9ec1-97d959480d41'",
+        resumeCommand: "claude --resume '1f0a2b3c-4d5e-4f60-8a71-9b2c3d4e5f60'",
       }))
     );
 
@@ -327,11 +327,11 @@ describe('v2 free fields (step 1)', () => {
 });
 
 describe('parseGraphEdges (D09 W2)', () => {
-  it("d09-crew's real graph: three seat-to-seat edges by session name", () => {
-    expect(parseGraphEdges(readFixtureJson('m2--api-rig-d09-crew-graph.json'))).toEqual([
-      { from: 'dev-build@d09-crew', to: 'dev-qa@d09-crew', kind: 'delegates_to' },
-      { from: 'dev-build@d09-crew', to: 'review-r1@d09-crew', kind: 'delegates_to' },
-      { from: 'review-r1@d09-crew', to: 'dev-build@d09-crew', kind: 'can_observe' },
+  it("b07-crew's real graph: three seat-to-seat edges by session name", () => {
+    expect(parseGraphEdges(readFixtureJson('m2--api-rig-b07-crew-graph.json'))).toEqual([
+      { from: 'dev-build@b07-crew', to: 'dev-qa@b07-crew', kind: 'delegates_to' },
+      { from: 'dev-build@b07-crew', to: 'review-r1@b07-crew', kind: 'delegates_to' },
+      { from: 'review-r1@b07-crew', to: 'dev-build@b07-crew', kind: 'can_observe' },
     ]);
   });
 

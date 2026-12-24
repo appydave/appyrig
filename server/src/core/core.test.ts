@@ -765,8 +765,8 @@ describe('v2 · library.list / library.get', () => {
 });
 
 describe('v2 · history.transitions', () => {
-  const Q1 = 'qitem-20261008094356-aa3ddaa3'; // dev-review@starter -> dev-build@starter
-  const Q2 = 'qitem-20261008094321-21dd1fc8'; // dev-build@starter -> dev-review@starter
+  const Q1 = 'qitem-20261008094356-2143dbf4'; // dev-review@starter -> dev-build@starter
+  const Q2 = 'qitem-20261008094321-b0fb50b1'; // dev-build@starter -> dev-review@starter
   const row = (id: number, qitemId: string, over: Partial<TransitionRow> = {}): TransitionRow => ({
     id: String(id),
     qitemId,
@@ -893,7 +893,7 @@ describe('v2 · history.transitions', () => {
     expect(call({ state: 'done' }).total).toBe(2);
     expect(call({ closureReason: 'handed_off_to' }).rows.map((r) => r.id)).toEqual(['4']);
     expect(call({ text: 'X@Y' }).rows.map((r) => r.id)).toEqual(['4']);
-    expect(call({ text: 'markdown-links' }).total).toBe(4); // the item's tags
+    expect(call({ text: 'marigold-luber' }).total).toBe(4); // the item's tags
     expect(call({ machine: 'm2' }).rows).toEqual([]);
   });
 

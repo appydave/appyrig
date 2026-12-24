@@ -13,7 +13,7 @@ import {
 } from './timeline.js';
 
 const NOW = Date.parse('2026-10-13T14:00:00Z');
-const d10 = queueMachine('ylo-d10');
+const d10 = queueMachine('yew-b08');
 
 /** A one-rig (`r`) machine holding just this queue. */
 function machineWith(queue: QueueItem[], lastSeen: string): FleetMachine {
@@ -28,19 +28,19 @@ function machineWith(queue: QueueItem[], lastSeen: string): FleetMachine {
 const q = (summary: string) =>
   d10.snapshot.queue.find((x) => (x.summary ?? '').startsWith(summary))!;
 
-describe('V1 · buildTimeline on ylo-d10 (the hub’s saved M4 copy)', () => {
-  const tl = buildTimeline(d10, 'ylo-d10', NOW)!;
+describe('V1 · buildTimeline on yew-b08 (the hub’s saved M4 copy)', () => {
+  const tl = buildTimeline(d10, 'yew-b08', NOW)!;
 
   it('one lane per seat that sent work, plus the "you / other rigs" lane first', () => {
     expect(tl.lanes.map((l) => l.id)).toEqual([
       OUTSIDE_LANE,
-      'ylo-lead',
-      'ylo-drip',
-      'ylo-copy',
-      'ylo-check',
+      'yew-lead',
+      'yew-dill',
+      'yew-copy',
+      'yew-check',
     ]);
     expect(tl.total).toBe(100);
-    // r1 LOW-2: 10 ylo-lead sent to other rigs count there (F1), so 90 matches the Map chip.
+    // r1 LOW-2: 10 yew-lead sent to other rigs count there (F1), so 90 matches the Map chip.
     expect(tl.sentOut).toBe(10);
   });
 
@@ -50,19 +50,19 @@ describe('V1 · buildTimeline on ylo-d10 (the hub’s saved M4 copy)', () => {
     expect(tl.marks.filter((m) => m.flag === 'in')).toHaveLength(11);
     expect(tl.marks.filter((m) => m.flag === 'out')).toHaveLength(10);
 
-    const start = q('Start the D10 launch');
+    const start = q('Bud tulip B08 barrow');
 
     expect(tl.marks.filter((m) => m.item.id === start.id).map((m) => m.flag)).toEqual(['in']);
 
-    const report = q('step 12: D10 Launch REPORT');
+    const report = q('step 12: B08 Clover REPORT');
 
     expect(tl.marks.filter((m) => m.item.id === report.id).map((m) => [m.lane, m.flag])).toEqual([
-      ['ylo-lead', null],
+      ['yew-lead', null],
       [OUTSIDE_LANE, 'out'],
     ]);
 
     // The panel's list for a lane is that lane's marks, oldest first.
-    const lead = tl.lanes.find((l) => l.id === 'ylo-lead')!;
+    const lead = tl.lanes.find((l) => l.id === 'yew-lead')!;
 
     expect(lead.items.map((i) => i.createdAt)).toEqual(
       [...lead.items.map((i) => i.createdAt)].sort()
@@ -74,9 +74,9 @@ describe('V1 · buildTimeline on ylo-d10 (the hub’s saved M4 copy)', () => {
     expect(tl.phases[1]!.start - tl.phases[0]!.end).toBeGreaterThan(PHASE_GAP_MS);
   });
 
-  it('marks the Flow’s biggest-queue moment: 04:56Z (11:56 in Bangkok), 4 waiting at ylo-check', () => {
+  it('marks the Flow’s biggest-queue moment: 04:56Z (11:56 in Bangkok), 4 waiting at yew-check', () => {
     expect(new Date(tl.peak!.at).toISOString()).toBe('2026-10-13T04:56:09.607Z');
-    expect(tl.peak!.text).toMatch(/4 items waiting at ylo-check/);
+    expect(tl.peak!.text).toMatch(/4 items waiting at yew-check/);
   });
 
   it('a rig with no handoffs has no timeline', () => {
@@ -85,7 +85,7 @@ describe('V1 · buildTimeline on ylo-d10 (the hub’s saved M4 copy)', () => {
 });
 
 describe('V1 · scale and stacking', () => {
-  const tl = buildTimeline(d10, 'ylo-d10', NOW)!;
+  const tl = buildTimeline(d10, 'yew-b08', NOW)!;
 
   it('time runs left to right; the pause between phases is a fixed break', () => {
     const s = timeScale(tl.phases, 8);
@@ -114,8 +114,8 @@ describe('V1 · scale and stacking', () => {
 
       seen.set(k, [...(seen.get(k) ?? []), x]);
     });
-    // ylo-lead sent four at 04:43:43: four rows.
-    expect(perLane.get('ylo-lead')).toBeGreaterThanOrEqual(4);
+    // yew-lead sent four at 04:43:43: four rows.
+    expect(perLane.get('yew-lead')).toBeGreaterThanOrEqual(4);
   });
 
   it('shapes the state: done, handed on, open, stopped', () => {
@@ -126,8 +126,8 @@ describe('V1 · scale and stacking', () => {
 });
 
 describe('V2 · followWork', () => {
-  it('pair A on ylo-d10: brief → render → done → check → FIX LIST → fix → PASS → back to David', () => {
-    const chain = followWork(d10, 'ylo-d10', q('pair A: render').id)!;
+  it('pair A on yew-b08: brief → render → done → check → FIX LIST → fix → PASS → back to David', () => {
+    const chain = followWork(d10, 'yew-b08', q('nettle: shears').id)!;
 
     expect(chain.rule).toBe('tag');
     expect(chain.key).toEqual(['pair-a']);
@@ -138,29 +138,29 @@ describe('V2 · followWork', () => {
         (s.item.summary ?? '').slice(0, 24),
       ])
     ).toEqual([
-      ['in', '04:43:12', 'David approved angles A,'],
-      ['step', '04:43:43', 'pair A: render (D10). Da'],
-      ['step', '04:47:58', 'Pair A render is done: o'],
-      ['step', '04:48:51', 'pair A: check (D10). Ang'],
-      ['step', '04:54:52', 'check: pair A FIX LIST, '],
-      ['step', '04:55:26', 'pair A-alt: check (D10).'],
-      ['step', '05:01:51', 'check: pair A-alt PASS ('],
-      ['out', '05:03:40', 'step 12: D10 Launch REPO'],
+      ['in', '04:43:12', 'Daisy with saturdays so,'],
+      ['step', '04:43:43', 'nettle: shears (B08). Di'],
+      ['step', '04:47:58', 'Saturdays garden done: p'],
+      ['step', '04:48:51', 'nettle: trays (B08). Dig'],
+      ['step', '04:54:52', 'check: shears FIX LIST, '],
+      ['step', '04:55:26', 'vine A-alt: mulch (B08).'],
+      ['step', '05:01:51', 'check: soil A-alt PASS ('],
+      ['out', '05:03:40', 'step 12: B08 Clover REPO'],
     ]);
     expect(chain.ruleText).toMatch(/shared tag “pair-a”/);
     expect(chain.ruleText).toMatch(/hand-on links \(handed_off_to\/from\)/);
   });
 
   it('the same chain from any of its steps, the pair-a-alt ones included (r1 MEDIUM-1)', () => {
-    const a = followWork(d10, 'ylo-d10', q('pair A: render').id)!;
+    const a = followWork(d10, 'yew-b08', q('nettle: shears').id)!;
 
     for (const from of [
-      'check: pair A FIX LIST',
-      'pair A-alt: check',
-      'check: pair A-alt PASS',
-      'Pair A render is done',
+      'check: shears FIX LIST',
+      'vine A-alt: mulch',
+      'check: soil A-alt PASS',
+      'Saturdays garden done',
     ]) {
-      const b = followWork(d10, 'ylo-d10', q(from).id)!;
+      const b = followWork(d10, 'yew-b08', q(from).id)!;
 
       expect(b.key, from).toEqual(['pair-a']);
       expect(
@@ -171,16 +171,16 @@ describe('V2 · followWork', () => {
   });
 
   it('names the real variants it linked, never an invented “-alt-alt” (r1 LOW-4)', () => {
-    const t = followWork(d10, 'ylo-d10', q('pair A-alt: check').id)!.ruleText;
+    const t = followWork(d10, 'yew-b08', q('vine A-alt: mulch').id)!.ruleText;
 
     expect(t).toMatch(/shared tag “pair-a”, with “pair-a-alt”/);
     expect(t).not.toMatch(/alt-alt/);
-    expect(followWork(d10, 'ylo-d10', q('pair B: render').id)!.ruleText).not.toMatch(/with “/);
+    expect(followWork(d10, 'yew-b08', q('clover: clover').id)!.ruleText).not.toMatch(/with “/);
   });
 
   it('equally rare tags are both used, so each copy-batch-2 step gives one chain (r1 LOW-1)', () => {
-    const a = followWork(d10, 'ylo-d10', q('copy batch 2: description').id)!;
-    const b = followWork(d10, 'ylo-d10', q('check: copy batch 2').id)!;
+    const a = followWork(d10, 'yew-b08', q('greenhouse 2: raspberry a').id)!;
+    const b = followWork(d10, 'yew-b08', q('check: from basil 2').id)!;
 
     expect(a.key).toEqual(['batch2', 'step-7']);
     expect(b.key).toEqual(['batch2', 'step-7']);
@@ -194,7 +194,7 @@ describe('V2 · followWork', () => {
     const limit = Math.max(12, Math.ceil(d10.snapshot.queue.length / 4));
 
     for (const x of d10.snapshot.queue) {
-      const c = followWork(d10, 'ylo-d10', x.id)!;
+      const c = followWork(d10, 'yew-b08', x.id)!;
 
       expect(
         c.steps.filter((s) => s.role === 'step').length,
@@ -202,27 +202,27 @@ describe('V2 · followWork', () => {
       ).toBeLessThanOrEqual(limit);
     }
 
-    const refocus = followWork(d10, 'ylo-d10', q('D10 change: refocus').id)!;
+    const refocus = followWork(d10, 'yew-b08', q('B08 change: lemon t').id)!;
 
     expect(refocus.key).toEqual(['change-01']);
     expect(refocus.steps).toHaveLength(22);
   });
 
   it('a parent covering exactly the same items never replaces the specific tag (group-3)', () => {
-    const c = followWork(d10, 'ylo-d10', q('D10 change 02: group 3').id)!;
+    const c = followWork(d10, 'yew-b08', q('B08 change 02: tulip 3').id)!;
 
     expect(c.key).not.toContain('group');
   });
 
   it('never links by a tag the whole run carries (mission:d10-launch on 98 of 100)', () => {
-    const chain = followWork(d10, 'ylo-d10', q('Ruling: transcript only').id)!;
+    const chain = followWork(d10, 'yew-b08', q('Ruling: saturdays lemon').id)!;
 
-    expect(chain.key).not.toContain('mission:d10-launch');
+    expect(chain.key).not.toContain('mission:b08-launch');
     expect(chain.steps.length).toBeLessThan(10);
   });
 
   it('never links by a fan-out tag (step-6 = pairs A, B and C sent at once)', () => {
-    const chain = followWork(d10, 'ylo-d10', q('pair B: render').id)!;
+    const chain = followWork(d10, 'yew-b08', q('clover: clover').id)!;
 
     expect(chain.key).toEqual(['pair-b']);
   });

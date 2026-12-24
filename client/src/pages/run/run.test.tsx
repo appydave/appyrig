@@ -19,7 +19,7 @@ vi.mock('./useMissionFile.js', async (orig) => ({
 }));
 
 const NOW = Date.parse('2026-10-19T12:00:00.000Z');
-const RIG = 'fliedit-team';
+const RIG = 'fernbed-team';
 const T = (min: number) => new Date(NOW - min * 60_000).toISOString();
 
 /** A jobs table with `n` rows: generic, so no test hard-codes a job count. */
@@ -152,14 +152,14 @@ describe('a run in progress', () => {
   const Page = run.component;
   // job 1 accepted after one round; job 2: sent to qa, r1 said changes, rebuilt, now with qa again
   const queue = [
-    item('g', 'orch-lead', 'dev-overlay', ['go', 'mission:m1', 'slice:1', 'verdict:pass'], 120),
-    item('a1', 'dev-overlay', 'dev-qa', ['mission:m1', 'slice:1'], 110),
+    item('g', 'orch-lead', 'dev-olivine', ['go', 'mission:m1', 'slice:1', 'verdict:pass'], 120),
+    item('a1', 'dev-olivine', 'dev-qa', ['mission:m1', 'slice:1'], 110),
     item('a2', 'dev-qa', 'review-r1', ['mission:m1', 'slice:1', 'verdict:pass'], 100),
-    item('a3', 'review-r1', 'dev-overlay', ['mission:m1', 'slice:1', 'verdict:accept'], 90),
-    item('b1', 'dev-overlay', 'dev-qa', ['mission:m1', 'slice:2'], 60),
+    item('a3', 'review-r1', 'dev-olivine', ['mission:m1', 'slice:1', 'verdict:accept'], 90),
+    item('b1', 'dev-olivine', 'dev-qa', ['mission:m1', 'slice:2'], 60),
     item('b2', 'dev-qa', 'review-r1', ['mission:m1', 'slice:2', 'verdict:pass'], 50),
-    item('b3', 'review-r1', 'dev-overlay', ['mission:m1', 'slice:2', 'verdict:changes'], 40),
-    item('b4', 'dev-overlay', 'dev-qa', ['mission:m1', 'slice:2'], 10, 'pending'),
+    item('b3', 'review-r1', 'dev-olivine', ['mission:m1', 'slice:2', 'verdict:changes'], 40),
+    item('b4', 'dev-olivine', 'dev-qa', ['mission:m1', 'slice:2'], 10, 'pending'),
   ];
 
   it('model: job 2 of 3 is current, with one rework; an ACCEPT to the builder is not sent back', () => {

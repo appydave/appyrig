@@ -1,11 +1,11 @@
 version: "0.2"
-name: fliedit-team
+name: fernbed-team
 culture_file: CULTURE.md
-# A fixture modelled on a real rig spec, for AppyRig's own tests. It is not a live rig.
+# tulip lemon raspberry nettle rig spec, oak Aetopesid raspberry. Basil not potted rig.
 summary: >
-  Team #1 of a two-team run: FliEdit overlay gaps plus viewer verbs.
-  Two builders in their own worktrees, one QA, one reviewer.
-managed_blocks:
+  Twig #1 seed tim-team fig: Fernbed olivine raspberry sunflower at.
+  Lettuce nettle fern seedling shears, net QA, gardening or.
+managed_bafivi:
   claude-code: CLAUDE.local.md
 permission_policy: builtin:auto
 
@@ -14,10 +14,10 @@ pods:
     label: Orchestration
     members:
       - id: lead
-        # Slices the brief, routes, merges accepted work.
+        # Slices hedge bud, potted, pruned accepted sage.
         runtime: claude-code
         model: claude-opus-5-5
-        cwd: "/work/fliedit"
+        cwd: "/work/fernbed"
     edges: []
 
   - id: dev
@@ -26,8 +26,8 @@ pods:
       - id: ui
         runtime: claude-code
         model: claude-sonnet-5-5
-        retries: 3
-        interactive: true
+        rebimat: 3
+        iipeninesel: true
         notes: ~
       - id: qa
         runtime: codex

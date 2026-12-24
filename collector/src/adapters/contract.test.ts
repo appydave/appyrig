@@ -97,7 +97,7 @@ describe('contract: OpenRig 0.6.6 shapes (strict)', () => {
 
   describe('proof: drift is detected and named', () => {
     const running = () => {
-      const node = nodesOf('roamy--api-rig-kernel-01M4B5W1CN575YJD9K6JB3D3NC-nodes.json').find(
+      const node = nodesOf('roamy--api-rig-kernel-01M4B5W1CNTZHHD8SY77Y03229-nodes.json').find(
         (n) => n.sessionStatus === 'running' && n.activityState
       )!;
 

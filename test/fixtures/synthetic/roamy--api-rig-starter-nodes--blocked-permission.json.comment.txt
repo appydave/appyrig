@@ -1,1 +1,1 @@
-Edited from roamy--api-rig-starter-01M4B7FVVPVFNP3KACK0PT7QRW-nodes.json: dev-build@starter activityState set to display needs-input, needsInput {count 1, reason "permission prompt"}, decidedBy "prompt-chrome" (decidedBy value is a guess; real rungs seen: self-report).
+Based on roamy--api-rig-starter-01M4B7FVVPZ6Q6S8E9TAE4PR73-nodes.json. The seat dev-build@starter is stuck on a permission prompt, so it shows as needing input. The value of decidedBy ("prompt-chrome") is a guess.

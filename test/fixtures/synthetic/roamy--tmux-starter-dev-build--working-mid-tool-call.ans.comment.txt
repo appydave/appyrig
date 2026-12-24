@@ -1,1 +1,1 @@
-Edited from roamy--tmux-starter-dev-build-idle-claude-footer.ans: a spinner line "Running Bash(...) (12s · esc to interrupt)" inserted above the footer; spinner wording approximated from Claude Code TUI, not captured live.
+Made from the dev-build pane capture: one spinner line was added over the footer to show a Bash call in progress. Nobody saw that wording live.

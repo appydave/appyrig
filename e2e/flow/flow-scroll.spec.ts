@@ -27,7 +27,7 @@ test.describe('v2 Rigs drawer never scrolls the page', () => {
     await page.getByTestId('ar-page-flow').click();
     await expect(page.locator('main[data-testid="ar-flow"]')).toBeVisible();
     await page.clock.install();
-    for (const key of ['m2:appyrig-v15-loadout', 'm2:openrig-watch', 'm2:d09-crew']) {
+    for (const key of ['m2:anemone-v15-loadout', 'm2:orchard-wheat', 'm2:b07-crew']) {
       const before = await page.evaluate(() => window.scrollY);
 
       await chooseRigInDrawer(page, key);

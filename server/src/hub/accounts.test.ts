@@ -50,8 +50,8 @@ describe('tier: reported wins, config fills the gap, else unknown', () => {
   });
 
   it('config supplies it when the login record does not (email matched case-insensitively)', () => {
-    const t = tierOf(usage({ email: 'David@AppyDave.com' }), {
-      accounts: { 'david@appydave.com': { tier: 'Max $100' } },
+    const t = tierOf(usage({ email: 'Daisy@Example.com' }), {
+      accounts: { 'daisy@example.com': { tier: 'Max $100' } },
     });
 
     expect(t).toEqual({ label: 'Max $100', source: 'config' });
@@ -275,7 +275,7 @@ describe('QA D2: one answer per account', () => {
   });
 
   it("right after a login switch, the old account's reading is not used for the new account", () => {
-    // roamy just moved to example at -5 min; its last sample (-10 min) was taken for appydave.
+    // roamy just moved to example at -5 min; its last sample (-10 min) was taken for daisy.
     const roamy = machineWith(
       'roamy',
       usage({ email: 'david@example.com', fiveHourPct: 77, sampledAt: at(-600_000) })
@@ -315,7 +315,7 @@ describe('accounts over the hub', () => {
       JSON.stringify({
         accounts: {
           'david@example.com': { tier: 'Max $200' },
-          'david@appydave.com': { tier: 'Max $100' },
+          'daisy@example.com': { tier: 'Max $100' },
         },
       })
     );
@@ -345,7 +345,7 @@ describe('accounts over the hub', () => {
       });
 
       // Roamy logs into the other account; its very next push moves it.
-      await push(c, withAccount('roamy', usage({ email: 'david@appydave.com' })));
+      await push(c, withAccount('roamy', usage({ email: 'daisy@example.com' })));
 
       const after = (
         h.hub.core.call('cli', 'account.list', {}) as {
@@ -360,7 +360,7 @@ describe('accounts over the hub', () => {
       ).value.accounts;
 
       expect(after.map((a) => [a.email, a.machines, a.tier.label, a.tier.source])).toEqual([
-        ['david@appydave.com', ['roamy'], 'Max $100', 'config'],
+        ['daisy@example.com', ['roamy'], 'Max $100', 'config'],
         ['david@example.com', ['m2'], 'Max $200', 'config'],
       ]);
     } finally {

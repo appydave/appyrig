@@ -328,7 +328,7 @@ describe('Wall v2: navigation (rig focus, panel, header, tails)', () => {
   it('says so, and does not pretend, when the picked rig has no seat on the Wall', () => {
     const m2 = fleetMachine(snapshot('m2'));
 
-    render(<Wall ctx={ctxWith([m2], 'm2:control')} />);
+    render(<Wall ctx={ctxWith([m2], 'm2:compost')} />);
 
     const chip = screen.getByTestId('ar-only-rig');
 

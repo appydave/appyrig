@@ -12,7 +12,7 @@
  *
  * Scenarios: roamy (live Roamy kernel + starter), m2 (6 stopped rigs), roamy--blocked (synthetic
  * permission prompt on dev-build@starter). Token falls back to $HUB_TOKEN.
- * The m2 scenario also replays the v1.4 channels (not with --once): rig files for fliedit-team
+ * The m2 scenario also replays the v1.4 channels (not with --once): rig files for fernbed-team
  * (test/fixtures/rigfiles/) and the OpenRig database shape (test/fixtures/openrig-schema-0.6.6.json),
  * first as a slightly older version (0.6.5) and then as 0.6.6, so the hub has a schema change to show.
  * --once pushes one snapshot per scenario, prints the acks and exits 1 if any was refused.
@@ -53,11 +53,11 @@ function load(scenario) {
   if (scenario === 'm2') {
     // v1.4 rig fields: one rig has a spec (its files are replayed below), the rest were looked for and not found.
     snap.rigs = snap.rigs.map((r) =>
-      r.name === 'fliedit-team'
+      r.name === 'fernbed-team'
         ? {
             ...r,
             specStatus: 'found',
-            specPath: '/fixtures/fliedit-team/rig.yaml',
+            specPath: '/fixtures/fernbed-team/rig.yaml',
             summary: 'FliEdit overlay gaps plus viewer verbs (fixture).',
           }
         : { ...r, specStatus: 'not-found', specPath: null, summary: null }
@@ -67,9 +67,9 @@ function load(scenario) {
   return snap;
 }
 
-/** The fliedit-team fixture files, shaped as the collector sends them (one chunk, first replaces). */
+/** The fernbed-team fixture files, shaped as the collector sends them (one chunk, first replaces). */
 function rigFilesPush(machineId) {
-  const dir = resolve(fixturesDir, 'rigfiles/fliedit-team');
+  const dir = resolve(fixturesDir, 'rigfiles/fernbed-team');
   const files = readdirSync(dir)
     .sort()
     .map((name) => {
@@ -90,7 +90,7 @@ function rigFilesPush(machineId) {
   return {
     machineId,
     collectedAt: new Date().toISOString(),
-    rig: 'fliedit-team',
+    rig: 'fernbed-team',
     replace: true,
     files,
   };

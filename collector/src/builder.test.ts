@@ -36,7 +36,7 @@ describe('snapshot builder', () => {
     expect(seat(snap, 'operator-human@kernel').status).toBe('working');
     expect(seat(snap, 'dev-build@starter').status).toBe('idle');
     // a plain tmux session outside OpenRig is still a seat
-    expect(seat(snap, 'openrig-orch')).toMatchObject({
+    expect(seat(snap, 'orchard-orch')).toMatchObject({
       source: 'tmux',
       runtime: 'claude-code',
       status: 'unknown',
@@ -206,7 +206,7 @@ describe('snapshot builder', () => {
           machine: 'roamy',
           daemon: async () => daemon,
           captureText: (s) =>
-            s === 'openrig-orch'
+            s === 'orchard-orch'
               ? `\u001b[32mexport T=${gho}\u001b[0m\nclaude --resume '${resume}'\nsha ${hex}\n${sk}\nAuthorization: Bearer abc123def456ghi789`
               : undefined,
         }),
@@ -219,7 +219,7 @@ describe('snapshot builder', () => {
         expect(json, secret).not.toContain(secret);
       }
 
-      expect(seat(snap, 'openrig-orch').tail!.lines).toHaveLength(5);
+      expect(seat(snap, 'orchard-orch').tail!.lines).toHaveLength(5);
       expect(json).toContain('<REDACTED>');
     });
   });
