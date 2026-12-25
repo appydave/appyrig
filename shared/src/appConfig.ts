@@ -17,10 +17,10 @@ import { z } from 'zod';
  */
 
 export const DEFAULT_SPEC_FOLDERS = [
-  '/Users/davidcruwys/dev/ad/brains/appyrig',
   '/Users/davidcruwys/dev/ad/brains/north-star',
   '/Users/davidcruwys/dev/ad/brains/openrig/rigs',
-  // N9: rigs written outside the brains, one folder each (rigs/<name>/rig.yaml)
+  // N9: rigs written outside the brains, one folder each (rigs/<name>/rig.yaml). AppyRig's own
+  // build rigs live here too, as rigs/<home>/team/rig.yaml with the mission files in rigs/<home>/.
   '/Users/davidcruwys/dev/appyrigs/rigs',
 ] as const;
 
