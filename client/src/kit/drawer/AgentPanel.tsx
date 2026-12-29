@@ -19,6 +19,7 @@ import { DocsLayout } from './DocsDrawer.js';
 import { useTopOffset } from './useTopOffset.js';
 import { PanelTabs } from './PanelTabs.js';
 import './docs.css';
+import './working.css';
 
 /** `machineId`, `seatKey` (`machine/seat`, or a bare seat id) and `tab` (default Documents) come from the shared target. */
 export interface AgentPanelProps extends AgentPanelTarget {

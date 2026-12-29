@@ -125,6 +125,20 @@
   color: var(--ar-ink-muted);
   font-size: 13px;
 }
+/* Folded, the heading stays one row: the marks keep their room and the counts give way. */
+.g2-machine-head:has(.mac-fold[aria-expanded='false']) {
+  flex-wrap: nowrap;
+}
+.g2-machine-head:has(.mac-fold[aria-expanded='false']) .mac-fold {
+  flex: none;
+}
+.g2-machine-head:has(.mac-fold[aria-expanded='false']) i {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 .g2-col-empty {
   margin: 8px 4px;
 }

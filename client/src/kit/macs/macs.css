@@ -88,6 +88,16 @@ html[data-agent-panel='peek'] .ar-app .ar-strip-summary {
 .mac-fold[aria-expanded='false'] .mac-fold-caret::before {
   content: '▸';
 }
+.mac-fold-mark {
+  font-family: var(--ar-font-label);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ar-ink-muted);
+  border: 1px solid var(--ar-line);
+  border-radius: 999px;
+  padding: 0 8px;
+  white-space: nowrap;
+}
 .mac-fold-blocked {
   font-family: var(--ar-font-label);
   font-size: 12px;

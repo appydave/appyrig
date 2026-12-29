@@ -82,11 +82,20 @@ export interface FoldButtonProps {
   machines: FleetMachine[];
   /** The heading already says how many are blocked: mark it, without the number. */
   counted?: boolean;
+  /** Other trouble to say while folded ("⌛ 2 waiting"). */
+  marks?: string[];
   /** The heading itself. */
   children: ReactNode;
 }
 
-export function FoldButton({ folds, id, machines, counted, children }: FoldButtonProps) {
+export function FoldButton({
+  folds,
+  id,
+  machines,
+  counted,
+  marks = [],
+  children,
+}: FoldButtonProps) {
   const folded = folds.has(id);
   const blocked = folded ? blockedSeats(machines).filter((t) => t.machine.machine.id === id) : [];
 
@@ -107,6 +116,12 @@ export function FoldButton({ folds, id, machines, counted, children }: FoldButto
           {counted ? '▲' : `▲ ${blocked.length} blocked`}
         </span>
       )}
+      {folded &&
+        marks.map((mark) => (
+          <span key={mark} className="mac-fold-mark">
+            {mark}
+          </span>
+        ))}
     </button>
   );
 }

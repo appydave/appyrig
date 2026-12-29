@@ -24,6 +24,23 @@ function panelFromUrl(): AgentPanelTarget | null {
 /** The panel's address is cleared: the agent it was on and the tab showing. */
 const CLEARED = { agent: null, tab: null };
 
+/**
+ * A new history entry, so Back closes the panel. Opening the agent already open rewrites its entry
+ * instead, so one Close still closes; no mark is added, or an entry loaded from a link would make
+ * Close go Back off the page.
+ */
+function writeAgent(key: string, tab: AgentPanelTab): void {
+  const params = { agent: agentToParam(key), tab: tabToParam(tab) };
+
+  if (readUrlState().agent === key) {
+    writeParams(params, 'replace');
+
+    return;
+  }
+
+  writeParams(params, 'push', PANEL_ENTRY);
+}
+
 /** The two ways out: going Back to before it opened, or rewriting the entry in place. */
 function useClosePanel(setPanel: (panel: AgentPanelTarget | null) => void) {
   const closeQuiet = useCallback(() => {
@@ -69,8 +86,7 @@ export function useAgentPanel() {
     last.current = tab;
     // Opening an agent never changes the focused rig: the panel opens on a new entry, `rig=` stays.
     setPanel({ machineId: t.machineId, seatKey: key, tab });
-    // a new history entry, so Back closes the panel
-    writeParams({ agent: agentToParam(key), tab: tabToParam(tab) }, 'push', PANEL_ENTRY);
+    writeAgent(key, tab);
   }, []);
   const { close, closeQuiet } = useClosePanel(setPanel);
   /** A new page: the panel belongs to the one it was opened on. */

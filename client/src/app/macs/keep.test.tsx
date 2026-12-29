@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { FLEET_EVENTS } from '@appydave/shared';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { FLEET_EVENTS, type FleetMachine } from '@appydave/shared';
 import App from '@client/app/App.js';
 import { fleetMachine, snapshot, update } from '@client/test/fleetFixtures.js';
 import { socketWithEvents } from '@client/test/socketWithEvents.js';
@@ -12,7 +12,7 @@ const m4 = fleetMachine({ ...twin, machine: { ...twin.machine, id: 'm4', label: 
 const fleet = [roamy, m4];
 
 /** The app on `address` (or where the address already is), with the fleet reported. */
-function start(address?: string) {
+function start(address?: string, machines: FleetMachine[] = fleet) {
   if (address) {
     history.replaceState(null, '', address);
   }
@@ -20,9 +20,11 @@ function start(address?: string) {
   const { socket, fire } = socketWithEvents();
   const view = render(<App getSocket={() => socket} />);
 
-  fire(FLEET_EVENTS.UPDATE, update(fleet));
+  const push = (machines: FleetMachine[]) => fire(FLEET_EVENTS.UPDATE, update(machines));
 
-  return view;
+  push(machines);
+
+  return { ...view, push };
 }
 
 const q = (sel: string) => document.querySelector(sel) as HTMLElement;
@@ -233,5 +235,121 @@ describe('the Agent panel keeps its tab', () => {
     fireEvent.click(within(card).getByTestId('ar-card-docs'));
     onTab('documents');
     expect(tabParam()).toBeNull();
+  });
+});
+
+const docsFromCard = (card: HTMLElement) => {
+  fireEvent.click(within(card).getByTestId('ar-card-more'));
+  fireEvent.click(within(card).getByTestId('ar-card-docs'));
+};
+
+const firstCard = () => screen.getAllByTestId('ar-seat-card')[0]!;
+const params = () => new URLSearchParams(window.location.search);
+
+describe('one Close closes the Agent panel', () => {
+  it('after the same agent was opened again on another tab', async () => {
+    start('/');
+    fireEvent.click(within(firstCard()).getByTestId('terminal-card-open'));
+    fireEvent.click(screen.getByTestId('apanel-tab-terminal'));
+    docsFromCard(firstCard());
+    fireEvent.click(screen.getByTestId('apanel-close'));
+    await panelGone();
+  });
+
+  it('and stays on the page when the agent came from a link', async () => {
+    start('/');
+
+    const key = firstCard().dataset.seatKey!;
+    const [mac, id] = [key.slice(0, key.indexOf('/')), key.slice(key.indexOf('/') + 1)];
+    const link = `/?page=wall&agent=${id}@${mac}&tab=terminal`;
+
+    cleanup();
+    start(link);
+
+    const back = vi.spyOn(window.history, 'back');
+
+    docsFromCard(firstCard());
+    fireEvent.click(screen.getByTestId('apanel-close'));
+    await panelGone();
+    expect(back).not.toHaveBeenCalled();
+    expect(params().get('page')).toBe('wall');
+    back.mockRestore();
+  });
+
+  it('by going Back to where it was opened, so the next Back leaves that page', async () => {
+    start('/');
+    fireEvent.click(screen.getByTestId('ar-group-work'));
+    fireEvent.click(screen.getByTestId('ar-group-fleet'));
+    openByName(first!);
+    fireEvent.click(screen.getByTestId('apanel-close'));
+    await panelGone();
+    history.back();
+    await waitFor(() => expect(params().get('page')).not.toBe('wall'));
+  });
+
+  it('and a tab change keeps the Mac switch in the address', () => {
+    start('/?off=m4');
+    openByName(first!);
+    fireEvent.click(screen.getByTestId('apanel-tab-terminal'));
+    expect(params().get('off')).toBe('m4');
+  });
+});
+
+/** Roamy again with one fresh ask to David and one seat with work waiting a day. */
+function troubled(): FleetMachine {
+  const [asker, waiter] = roamy.snapshot.seats.filter((s) => s.rig === 'kernel');
+  const row = (id: string, ageMs: number, ends: { source: string; destination: string }) => ({
+    id,
+    state: 'pending',
+    ...ends,
+    priority: null,
+    tags: [],
+    summary: id,
+    createdAt: new Date(Date.now() - ageMs).toISOString(),
+    updatedAt: new Date(Date.now() - ageMs).toISOString(),
+  });
+  const queue = [
+    row('ask', 60_000, { source: asker!.id, destination: 'human@kernel' }),
+    row('old', 24 * 3600_000, { source: asker!.id, destination: waiter!.id }),
+  ];
+
+  return { ...roamy, snapshot: { ...roamy.snapshot, queue } };
+}
+
+describe('a folded Mac still says what is wrong there', () => {
+  // reported from the start: the Graph rebuilds only every few seconds
+  const withTrouble = (address: string) => start(address, [troubled(), m4]);
+
+  it('asks and waiting work on a Graph column, only while folded', () => {
+    withTrouble('/?page=graph');
+
+    const column = () => q('[data-machine-col="roamy"]');
+    const head = () => column().querySelector('header')!;
+
+    expect(head()).not.toHaveTextContent('asked');
+    fireEvent.click(fold(column()));
+    expect(head()).toHaveTextContent('1 asked');
+    expect(head()).toHaveTextContent(/\d waiting/);
+    fireEvent.click(fold(column()));
+    expect(head()).not.toHaveTextContent('asked');
+  });
+
+  it('counts the lines a folded column takes away', () => {
+    start('/?page=graph');
+
+    const caption = () => screen.getByTestId('g2-caption').textContent!;
+
+    expect(caption()).not.toContain('folded');
+    fireEvent.click(fold(q('[data-machine-col="m4"]')));
+    expect(caption()).toMatch(/\d+ to folded Macs/);
+  });
+
+  it('waiting work on a folded Wall heading', () => {
+    withTrouble('/');
+    expect(wallMac('Roamy')).not.toHaveTextContent('⌛');
+    fireEvent.click(fold(wallMac('Roamy')));
+    expect(within(wallMac('Roamy')).getByTestId('ar-wall-machine-head')).toHaveTextContent(
+      /⌛ \d stuck/
+    );
   });
 });

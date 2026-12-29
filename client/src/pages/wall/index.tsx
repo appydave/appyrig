@@ -33,7 +33,6 @@ import {
   seatFlags,
   teamsOf,
   cardBody,
-  machineCounts,
   orderByMachine,
   wallView,
   type SeatFlags,
@@ -519,9 +518,9 @@ function WallPage({ ctx }: PageProps) {
           <WallMachine
             key={sec.machineId || 'all'}
             folds={folds}
-            id={sec.machineId}
+            section={sec}
             machines={view.machines}
-            title={busyFirst ? '' : machineCounts(sec.label, sec.groups)}
+            now={ctx.now}
           >
             {sec.groups.map((g) => {
               const open = isOpen(g);

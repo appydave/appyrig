@@ -47,6 +47,8 @@ export interface GraphRig {
   /** Agent names, for the one-line list of an expanded box. */
   agentNames: string[];
   flags: RigFlags;
+  /** Fresh, open asks to David from the rig's seats. */
+  asks: number;
   last: LastHandoff | null;
   /** Items this rig handed to, and took from, other rigs. */
   crossOut: number;
@@ -408,6 +410,19 @@ interface BoxSpec {
   crossIn: number;
 }
 
+/** The state of a machine's no-rig group, which OpenRig gives none. */
+function looseState(fm: FleetMachine, pips: PipKey[], active: number): RigRef['state'] {
+  if (fm.liveness === 'asleep') {
+    return 'asleep';
+  }
+
+  if (pips.includes('blocked')) {
+    return 'attention';
+  }
+
+  return active ? 'working' : 'idle';
+}
+
 function boxOf(
   fm: FleetMachine,
   now: number,
@@ -441,15 +456,8 @@ function boxOf(
     machineLabel: fm.machine.label,
     name,
     ref,
-    state: ref
-      ? ref.state
-      : fm.liveness === 'asleep'
-        ? 'asleep'
-        : pips.includes('blocked')
-          ? 'attention'
-          : active
-            ? 'working'
-            : 'idle',
+    state: ref ? ref.state : looseState(fm, pips, active),
+    asks: seats.reduce((n, seat) => n + (asked.get(seat.id) ?? 0), 0),
     agents: seats.length,
     active,
     agentNames: seats.map((s) => seatName(s)),

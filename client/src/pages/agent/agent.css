@@ -42,20 +42,3 @@
 .ar-agent .ar-agent-head .state-badge {
   display: inline-block;
 }
-
-/* "working" breathes: colour only, so nothing moves. */
-.ar-agent .ar-agent-head .state-badge[data-pip='working'],
-.apanel-head .state-badge[data-pip='working'] {
-  animation: agent-working 2s ease-in-out infinite;
-}
-@keyframes agent-working {
-  50% {
-    background: color-mix(in srgb, var(--ar-working) 38%, var(--ar-surface));
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ar-agent .ar-agent-head .state-badge[data-pip='working'],
-  .apanel-head .state-badge[data-pip='working'] {
-    animation: none;
-  }
-}

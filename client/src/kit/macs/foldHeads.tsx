@@ -1,32 +1,43 @@
 import type { ReactNode } from 'react';
 import type { FleetMachine } from '@appydave/shared';
+import { seatMarks } from '@client/domain/fleet/macs/folded.js';
+import { machineCounts, seatFlags } from '@client/domain/wall/model.js';
 import { FoldButton, type Folds } from './fold.js';
 
-interface SectionProps {
-  folds: Folds;
-  id: string;
-  machines: FleetMachine[];
-  children: ReactNode;
-}
-
-/** One Mac's block on the Wall. No title (busiest-first order) means nothing to fold. */
+/** One Mac's block on the Wall. No label (busiest-first order) means nothing to fold. */
 export function WallMachine({
   folds,
-  id,
+  section,
   machines,
-  title,
+  now,
   children,
-}: SectionProps & { title: string }) {
+}: {
+  folds: Folds;
+  section: { machineId: string; label: string; groups: Parameters<typeof machineCounts>[1] };
+  machines: FleetMachine[];
+  now: number;
+  children: ReactNode;
+}) {
+  const { machineId: id, label, groups } = section;
+  const folded = !!label && folds.has(id);
+  const tiles = folded ? groups.flatMap((g) => g.tiles) : [];
+
   return (
     <div className="ar-wall-machine" data-testid="ar-wall-machine">
-      {title && (
+      {label && (
         <h2 className="ar-wall-machine-head" data-testid="ar-wall-machine-head">
-          <FoldButton folds={folds} id={id} machines={machines} counted>
-            {title}
+          <FoldButton
+            folds={folds}
+            id={id}
+            machines={machines}
+            counted
+            marks={seatMarks(tiles.map((t) => seatFlags(t.seat, t.machine, now)))}
+          >
+            {machineCounts(label, groups)}
           </FoldButton>
         </h2>
       )}
-      {!(title && folds.has(id)) && children}
+      {!folded && children}
     </div>
   );
 }
