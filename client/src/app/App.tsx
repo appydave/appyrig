@@ -36,8 +36,6 @@ function readUrlOpen(): string | null {
   return new URLSearchParams(window.location.search).get('open');
 }
 
-/** The fleet screens that draw blocked agents. */
-const BLOCKED_PAGES = ['wall', 'graph', 'missions'];
 const LEGEND2_KEY = 'appyrig.v2.legend';
 const isOnOff = (v: Json): v is 'on' | 'off' => v === 'on' || v === 'off';
 const WELCOME_KEY = 'appyrig.v2.welcome';
@@ -408,11 +406,6 @@ export default function App({ getSocket = getFleetSocket, frozen }: Props) {
           </StripShell>
           {legendOpen && <Legend2 page={frame.page} onClose={toggleLegend} />}
           {frame.banner}
-          <HiddenBlocked
-            on={BLOCKED_PAGES.includes(frame.page)}
-            machines={allMachines}
-            macs={macs}
-          />
           {frame.body}
         </div>
       </div>

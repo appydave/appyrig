@@ -42,6 +42,9 @@ const selected = () => rows().find((r) => r.getAttribute('aria-selected') === 't
 /** An agent the m2 fixture holds, so M2 and its twin M4 both have it. */
 const seat = m2.snapshot.seats[0]!;
 const name = seat.id.split('@')[0]!;
+/** The M2 fixture's seats with the first one in this state. */
+const seatsOf = (status: 'idle' | 'stopped') =>
+  m2.snapshot.seats.map((s) => (s.id === seat.id ? { ...s, status } : s));
 
 beforeEach(() => {
   localStorage.clear();
@@ -106,6 +109,25 @@ describe('Find agent', () => {
     ]);
     expect(rows()).toHaveLength(count + 1);
     expect(rows()[0]!.getAttribute('data-agent-key')).toBe(`m2/${extra.id}`);
+    expect(selected().getAttribute('data-agent-key')).toBe(key);
+  });
+
+  it('keeps the selection on the first result when it stops while the box is open', () => {
+    const { push } = start();
+    const at = (of: FleetMachine, status: 'idle' | 'stopped') => ({
+      ...of,
+      snapshot: { ...of.snapshot, seats: seatsOf(status) },
+    });
+
+    push([roamy, at(m2, 'idle'), at(m4, 'idle')]);
+    commandK();
+    type(name);
+
+    const key = `m2/${seat.id}`;
+
+    expect(selected().getAttribute('data-agent-key')).toBe(key);
+    push([roamy, at(m2, 'stopped'), at(m4, 'idle')]);
+    expect(rows()[0]!.getAttribute('data-agent-key')).toBe(`m4/${seat.id}`);
     expect(selected().getAttribute('data-agent-key')).toBe(key);
   });
 
@@ -264,5 +286,21 @@ describe('Needs You and the switch', () => {
     const notes = within(screen.getByTestId('ar-needs-you')).getAllByTestId('hidden-macs-note');
 
     expect(notes[0]).toHaveTextContent(/more on hidden Macs/);
+  });
+
+  it('says why a seat is blocked in plain words, with the raw reason on hover', () => {
+    history.replaceState(null, '', '/?page=needs-you');
+
+    const seats = roamy.snapshot.seats.map((s) =>
+      s.status === 'blocked' ? { ...s, blockedReason: 'hook_trust_gate' } : s
+    );
+
+    start([{ ...roamy, snapshot: { ...roamy.snapshot, seats } }]);
+
+    const card = within(screen.getByTestId('ar-needs-you')).getByText(/is stopped/);
+
+    expect(card).toHaveTextContent('wants you to review its hooks');
+    expect(card).not.toHaveTextContent('hook_trust_gate');
+    expect(card.getAttribute('title')).toContain('hook_trust_gate');
   });
 });

@@ -49,10 +49,6 @@ function useStable<A extends unknown[], R>(fn: (...a: A) => R): (...a: A) => R {
 /** How often the graph is rebuilt from the live fleet (the hub pushes about once a second). */
 const REBUILD_MS = 3000;
 
-/**
- * The value, refreshed at most once per `ms`: the first value at once (leading edge), then the
- * latest one at the end of each window.
- */
 const macIds = (list: PageProps['ctx']['machines']) => list.map((m) => m.machine.id).join();
 
 /** The throttle is for the fleet's pushes: a Mac switched on or off shows at once. */
@@ -62,6 +58,10 @@ function useShownThrottled(now: PageProps['ctx']['machines']) {
   return macIds(slow) === macIds(now) ? slow : now;
 }
 
+/**
+ * The value, refreshed at most once per `ms`: the first value at once (leading edge), then the
+ * latest one at the end of each window.
+ */
 function useThrottled<T>(value: T, ms: number): T {
   const [out, setOut] = useState(value);
   const last = useRef(0);

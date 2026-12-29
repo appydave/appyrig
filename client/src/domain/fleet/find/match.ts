@@ -43,6 +43,8 @@ function rank(e: AgentEntry, q: Query): number | null {
   return q.tokens.every((t) => fields.some((f) => f.includes(t))) ? NAME_TESTS.length : null;
 }
 
+const stoppedLast = (e: AgentEntry) => Number(e.pip === 'stopped');
+
 /** Ties: name, rig, Mac, so the list holds still while the fleet changes. */
 function tieOrder(a: AgentEntry, b: AgentEntry): number {
   return (
@@ -68,6 +70,6 @@ export function findAgents(entries: AgentEntry[], query: string): AgentEntry[] {
 
       return r === null ? [] : [{ e, r }];
     })
-    .sort((a, b) => a.r - b.r || tieOrder(a.e, b.e))
+    .sort((a, b) => a.r - b.r || stoppedLast(a.e) - stoppedLast(b.e) || tieOrder(a.e, b.e))
     .map((x) => x.e);
 }

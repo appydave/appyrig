@@ -89,6 +89,15 @@ function useShownNeeds({ allMachines, macs, now }: PageProps['ctx'], gates: Gate
   return { every, real };
 }
 
+/** The ask; a reworded reason keeps the sent text on hover. */
+function Summary({ item }: { item: NeedItem }) {
+  return (
+    <p className="ny-summary" title={item.raw}>
+      {item.summary}
+    </p>
+  );
+}
+
 function Card({ item, ctx }: { item: NeedItem; ctx: PageProps['ctx'] }) {
   const rigRef = item.rig
     ? ctx.rigs.find((r) => r.machineId === item.machineId && r.name === item.rig)
@@ -109,7 +118,7 @@ function Card({ item, ctx }: { item: NeedItem; ctx: PageProps['ctx'] }) {
           {item.stale && ' · stale'}
         </span>
       </div>
-      <p className="ny-summary">{item.summary}</p>
+      <Summary item={item} />
       <p className="ny-meta">
         asked by <b>{item.from}</b>
         {item.to ? (

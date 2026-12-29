@@ -38,3 +38,12 @@ export function blockedRows(machines: FleetMachine[]) {
     raw: blockedLine(t.seat),
   }));
 }
+
+/** "queue-worker is stopped: wants you to review its hooks", then the question on screen if any. */
+export function stoppedSummary(entryName: string, seat: Seat): string {
+  const why = blockedPlain(seat);
+  const detail = blockedDetail(seat);
+  const words = `${entryName} is stopped: ${why.charAt(0).toLowerCase()}${why.slice(1)}`;
+
+  return detail ? `${words} — ${detail}` : words;
+}

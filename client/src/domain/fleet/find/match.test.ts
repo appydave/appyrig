@@ -63,4 +63,21 @@ describe('findAgents', () => {
     expect(findAgents(fleet, 'zzz')).toEqual([]);
     expect(findAgents(fleet, '@@')).toEqual([]);
   });
+
+  it('puts stopped agents after running ones in the same rank, never below a worse match', () => {
+    const stopped = (a: AgentEntry): AgentEntry => ({ ...a, pip: 'stopped' });
+    const list = [
+      stopped(agent('orch-a', 'exec', 'm4')),
+      agent('orch-b', 'exec', 'm4'),
+      agent('old-orch', 'exec', 'm4'),
+      stopped(agent('orch', 'exec', 'm4')),
+    ];
+
+    expect(findAgents(list, 'orch').map((e) => e.name)).toEqual([
+      'orch',
+      'orch-b',
+      'orch-a',
+      'old-orch',
+    ]);
+  });
 });

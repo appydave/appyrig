@@ -3,6 +3,7 @@ import { agentActivityOf, seatKey, seatName } from '@client/domain/fleet/model.j
 import { endpointRig, isOpen, isSweep } from '@client/domain/fleet/views/core/queue.js';
 import { realNames } from '@client/domain/fleet/realNames.js';
 import { blockedLine } from '@client/domain/fleet/blocked/blocked.js';
+import { stoppedSummary } from '@client/domain/fleet/blocked/rows.js';
 
 /**
  * Needs You: everything waiting on David across every machine, as one list.
@@ -47,6 +48,8 @@ export interface NeedItem {
   real: boolean;
   /** The ask, in plain words. */
   summary: string;
+  /** The reason as it was sent, when `summary` rewords it (the card's tooltip). */
+  raw?: string;
   /** Who asked (a seat name). */
   from: string;
   machineId: string;
@@ -116,7 +119,8 @@ function blockedItems(fm: FleetMachine, now: number): NeedItem[] {
       return item(fm, now, {
         id: `${fm.machine.id}:b:${s.id}`,
         kind: 'blocked',
-        summary: `${seatName(s)} is stopped: ${blockedLine(s)}`,
+        summary: stoppedSummary(seatName(s), s),
+        raw: blockedLine(s),
         from: seatName(s),
         rig: s.rig ?? null,
         seatKey: seatKey(fm.machine.id, s.id),

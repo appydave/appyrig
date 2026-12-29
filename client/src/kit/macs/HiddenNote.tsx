@@ -33,17 +33,9 @@ export function HiddenNote({
   );
 }
 
-/** The same note for blocked agents, on the fleet screens that draw them. */
-export function HiddenBlocked({
-  on = true,
-  machines,
-  macs,
-}: {
-  on?: boolean;
-  machines: FleetMachine[];
-  macs: MacSwitch;
-}) {
+/** The same note for blocked agents, in the Rigs drawer. */
+export function HiddenBlocked({ machines, macs }: { machines: FleetMachine[]; macs: MacSwitch }) {
   const items = blockedSeats(machines).map((t) => ({ machineId: t.machine.machine.id }));
 
-  return on ? <HiddenNote items={items} what="blocked" macs={macs} /> : null;
+  return <HiddenNote items={items} what="blocked" macs={macs} />;
 }

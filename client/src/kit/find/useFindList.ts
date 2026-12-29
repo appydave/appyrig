@@ -13,7 +13,8 @@ function useSearch(machines: FleetMachine[]) {
 }
 
 /**
- * The selection follows its agent, so a push from the hub never moves it onto another one. The list
+ * The selection follows its agent, so a push from the hub never moves it onto another one: the first
+ * result is held as soon as it shows, so it stays selected if it stops and drops down. The list
  * scrolls to it after a key, never because data arrived.
  */
 function useSelection(found: AgentEntry[]) {
@@ -24,6 +25,10 @@ function useSelection(found: AgentEntry[]) {
     0,
     found.findIndex((e) => e.key === selected)
   );
+
+  if (selected === null && found[0]) {
+    setSelected(found[0].key);
+  }
 
   useEffect(() => {
     if (follow.current) {
