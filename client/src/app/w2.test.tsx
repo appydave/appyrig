@@ -12,7 +12,7 @@ import { page as wallPage } from '@client/pages/wall/index.js';
 import { seatFlags, STUCK_AFTER_MS, wallView } from '@client/domain/wall/model.js';
 import { pageFor, navGroups } from './registry.js';
 import type { PageContext } from './types.js';
-import { verbSocket, type Answers } from '@client/pages/page-test-kit.js';
+import { macSwitch, verbSocket, type Answers } from '@client/pages/page-test-kit.js';
 
 const NOW = Date.parse('2026-10-18T12:00:00.000Z');
 
@@ -26,6 +26,7 @@ function makeCtx(
   return {
     machines,
     allMachines: machines,
+    macs: macSwitch(),
     rigs,
     activeRig: rigs.find((r) => r.name === 'starter') ?? rigs[0] ?? null,
     chooseRig: vi.fn(),

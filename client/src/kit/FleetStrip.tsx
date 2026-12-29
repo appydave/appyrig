@@ -1,21 +1,18 @@
 import type { FleetMachine } from '@appydave/shared';
-import { pressureOf } from '@client/domain/fleet/health.js';
-import { freshness, seatName, type TileRef } from '@client/domain/fleet/model.js';
+import { visibleMachines, type MacSwitch } from '@client/domain/fleet/macs/macs.js';
+import { BlockedMenu } from '@client/kit/blocked/BlockedMenu.js';
+import { MacChip } from '@client/kit/macs/MacChip.js';
+import '@client/kit/macs/macs.css';
 import type { HubLink } from '@client/domain/fleet/useFleet.js';
-import {
-  blockedBecause,
-  blockedDetail,
-  blockedLine,
-  blockedSeats,
-  countSeats,
-} from '@client/domain/fleet/blocked/blocked.js';
+import { blockedSeats, countSeats } from '@client/domain/fleet/blocked/blocked.js';
 
-const MAX_BLOCKED_ALERTS = 3;
 /** The collector's wording when nothing listens on the OpenRig port (collector/src/adapters/sources.ts). */
 const NO_DAEMON = /no OpenRig daemon running/;
 
 interface Props {
+  /** Every machine: a switched-off Mac keeps its pill, dimmed. */
   machines: FleetMachine[];
+  macs: MacSwitch;
   now: number;
   link: HubLink;
   received: boolean;
@@ -40,11 +37,13 @@ function hubMessage(link: HubLink, received: boolean): string | null {
   return null;
 }
 
-export default function FleetStrip({ machines, now, link, received, error, onOpen }: Props) {
-  const counts = countSeats(machines);
-  const blocked = blockedSeats(machines);
+export default function FleetStrip(props: Props) {
+  const { machines, macs, now, link, received, error, onOpen } = props;
+  const shown = visibleMachines(machines, macs.off);
+  const counts = countSeats(shown);
+  const blocked = blockedSeats(shown);
   const hub = hubMessage(link, received);
-  const asleep = machines.filter((m) => m.liveness === 'asleep');
+  const asleep = shown.filter((m) => m.liveness === 'asleep');
   const sourceProblems = machines.flatMap((fm) =>
     (['daemon', 'tmux'] as const)
       .filter((src) => !fm.snapshot.sources[src].ok)
@@ -79,59 +78,30 @@ export default function FleetStrip({ machines, now, link, received, error, onOpe
           {hub}
         </span>
       )}
-      {machines.map((fm) => {
-        const f = freshness(fm, now, link === 'connected');
-        const n = fm.snapshot.seats.length;
-
-        return (
-          <span
-            key={fm.machine.id}
-            className="machine"
-            data-testid="machine-chip"
-            data-machine-id={fm.machine.id}
-            data-liveness={fm.liveness}
-            data-level={f.level}
-            data-pip={f.level === 'live' ? 'working' : 'asleep'}
-          >
-            <span
-              className="dot"
-              style={{ background: 'var(--pip)' }}
-              data-pulse={f.level === 'live'}
-            />
-            {fm.machine.label}
-            {/* S6: the per-machine seat count is on the hover and the Machines card, so three
-                machines and their pressure marks stay on one row at 1440 px. */}
-            <span className="fresh" title={`${n} seat${n === 1 ? '' : 's'}`}>
-              {f.label}
-              {fm.liveness === 'asleep' ? ` · ${n} seat${n === 1 ? '' : 's'} paused` : ''}
-            </span>
-            {(() => {
-              // S6: memory pressure, glyph + word; the reason or detail on hover. A click toggles
-              // the strip's detail in place (StripShell); it never navigates.
-              const p = pressureOf(fm, now);
-              const short =
-                p.kind === 'no-data' ? 'no data' : p.kind === 'unavailable' ? 'n/a' : p.word;
-              const title =
-                p.kind === 'no-data' || p.kind === 'unavailable'
-                  ? `Memory pressure: ${p.word}. ${p.reason ?? ''}`
-                  : `Memory: ${p.word}. ${p.basis ?? ''} Open Machines for memory, swap and processes.`;
-
-              return (
-                <button
-                  type="button"
-                  className="health-mark"
-                  data-testid="health-mark"
-                  data-kind={p.kind}
-                  title={title}
-                  aria-label={`${fm.machine.label} ${title}`}
-                >
-                  {p.glyph} {short}
-                </button>
-              );
-            })()}
-          </span>
-        );
-      })}
+      {machines.map((fm) => (
+        <MacChip
+          key={fm.machine.id}
+          fm={fm}
+          now={now}
+          link={link}
+          macs={macs}
+          several={machines.length > 1}
+          shownCount={shown.length}
+        />
+      ))}
+      {machines.length > 1 && (
+        <button
+          type="button"
+          className="mac-all"
+          data-testid="mac-all"
+          disabled={macs.off.size === 0}
+          title="Show every Mac"
+          onClick={macs.showAll}
+        >
+          all
+        </button>
+      )}
+      <BlockedMenu machines={machines} macs={macs} onOpen={onOpen} />
       {received && machines.length === 0 && (
         <span className="fresh">No machine has reported to the hub yet.</span>
       )}
@@ -156,30 +126,6 @@ export default function FleetStrip({ machines, now, link, received, error, onOpe
         </span>
       )}
       <span className="strip-end">
-        {blocked.slice(0, MAX_BLOCKED_ALERTS).map((t: TileRef) => (
-          <button
-            key={t.key}
-            type="button"
-            className="alert"
-            data-testid="blocked-alert"
-            title={`${seatName(t.seat)} on ${t.machine.machine.label}: ${blockedLine(t.seat)}`}
-            onClick={() => onOpen(t.key)}
-          >
-            ▲ blocked · {seatName(t.seat)} · {t.machine.machine.label} · {blockedBecause(t.seat)}
-            {blockedDetail(t.seat) && (
-              // Long questions are cut with an ellipsis by CSS; the title has the full text.
-              <>
-                {' '}
-                <span className="alert-detail">— {blockedDetail(t.seat)}</span>
-              </>
-            )}
-          </button>
-        ))}
-        {blocked.length > MAX_BLOCKED_ALERTS && (
-          <span className="alert" data-kind="muted">
-            +{blocked.length - MAX_BLOCKED_ALERTS} more blocked
-          </span>
-        )}
         {sourceProblems.map((p) =>
           p.absent ? (
             <span key={p.key} className="alert" data-kind="muted" data-testid="no-openrig">

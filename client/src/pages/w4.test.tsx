@@ -32,6 +32,7 @@ import { sampleChanges } from '@client/domain/schema/model.js';
 import { CommandsPanel } from './learn/index.js';
 import { filterCommands, groupsOf, type RigCommands } from '@client/domain/learn/commands.js';
 import { socketWithEvents } from '@client/test/socketWithEvents.js';
+import { macSwitch } from '@client/pages/page-test-kit.js';
 
 const NOW = Date.parse('2026-10-10T08:00:00.000Z');
 
@@ -66,6 +67,7 @@ function ctxFor(machines: FleetMachine[], over: Partial<PageContext> = {}): Page
   return {
     machines,
     allMachines: machines,
+    macs: macSwitch(),
     rigs: listRigs(machines),
     activeRig: null,
     chooseRig: vi.fn(),

@@ -1,8 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import type { FleetMachine, QueueItem } from '@appydave/shared';
+import type { CallAnswer, FleetMachine, QueueItem } from '@appydave/shared';
 import { fleetMachine, snapshot } from '@client/test/fleetFixtures.js';
-import type { CallAnswer } from '@appydave/shared';
 import type { FleetSocket } from '@client/domain/fleet/useFleet.js';
 import type { PageContext } from '@client/app/types.js';
 import { page as needsYou } from './index.js';
@@ -15,6 +14,7 @@ import {
   waited,
   NEEDS_YOU_STALE_MS,
 } from '@client/domain/needs-you/model.js';
+import { macSwitch } from '@client/pages/page-test-kit.js';
 
 const NOW = Date.parse('2026-10-18T12:00:00.000Z');
 const ago = (ms: number) => new Date(NOW - ms).toISOString();
@@ -110,6 +110,7 @@ function ctxFor(
   return {
     machines,
     allMachines: machines,
+    macs: macSwitch(),
     rigs: [],
     activeRig: null,
     chooseRig: vi.fn(),
@@ -262,7 +263,6 @@ describe('Needs You page', () => {
     expect(screen.queryByTestId('ny-sample')).toBeNull();
     fireEvent.click(screen.getByTestId('ny-toggle-sample'));
     expect(screen.getByTestId('ny-toggle-sample')).toHaveTextContent('Hide sample cards');
-    // the sample section is labelled and its cards are marked sample
     expect(screen.getAllByTestId('sample-label').length).toBeGreaterThan(0);
 
     const sample = within(screen.getByTestId('ny-sample')).getAllByTestId('ny-card');

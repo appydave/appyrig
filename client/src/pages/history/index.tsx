@@ -1,3 +1,5 @@
+import { onShown } from '@client/domain/fleet/macs/macs.js';
+import { HiddenNote } from '@client/kit/macs/HiddenNote.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { callVerb } from '@client/domain/fleet/coreCall.js';
 import { seatKey } from '@client/domain/fleet/model.js';
@@ -136,12 +138,47 @@ const toInput = (q: Query, before?: string): Record<string, unknown> => ({
   ...(before ? { before } : {}),
 });
 
+/** The page's own picker narrows within the switch: a Mac switched off is no longer its choice. */
+function useShownPick(off: ReadonlySet<string>) {
+  const [picked, setPicked] = useState('');
+
+  return [off.has(picked) ? '' : picked, setPicked] as const;
+}
+
+function useOnShownMacs(rows: HistRow[], off: ReadonlySet<string>) {
+  return useMemo(() => rows.filter((r) => !off.has(r.machineId)), [rows, off]);
+}
+
+function MachineSelect({
+  machines,
+  value,
+  onChange,
+}: {
+  machines: PageProps['ctx']['machines'];
+  value: string;
+  onChange: (id: string) => void;
+}) {
+  return (
+    <label>
+      Machine{' '}
+      <select value={value} data-testid="hist-machine" onChange={(e) => onChange(e.target.value)}>
+        <option value="">all</option>
+        {machines.map((m) => (
+          <option key={m.machine.id} value={m.machine.id}>
+            {m.machine.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 function History({ ctx }: PageProps) {
   const label = useMachineLabel(ctx.allMachines);
   const [by, setBy] = useState<SearchBy>('text');
   const [text, setText] = useState('');
   const [state, setState] = useState('');
-  const [machine, setMachine] = useState('');
+  const [machine, setMachine] = useShownPick(ctx.macs.off);
   const [limit, setLimit] = useState(RENDER_STEP);
   const typed = useDebounced(text, SEARCH_DEBOUNCE_MS);
   // The query the hub is asked: the debounced text plus the filters. A change starts again from the newest page.
@@ -223,13 +260,14 @@ function History({ ctx }: PageProps) {
     [live, older, ctx.machines]
   );
   // Instant client-side narrowing over what is loaded (the hub already filtered; this only tightens).
-  const found = useMemo(
+  const inBox = useMemo(
     () => filterHistory(loaded, { text, state, machine }),
     [loaded, text, state, machine]
   );
+  const found = useOnShownMacs(inBox, ctx.macs.off);
   const shown = found.slice(0, limit);
-  const events = useMemo(() => sampleEvents(ctx.allMachines, ctx.now), [ctx.allMachines, ctx.now]);
-  const ok = live?.machines.filter((m) => m.status === 'ok') ?? [];
+  const events = useMemo(() => sampleEvents(ctx.machines, ctx.now), [ctx.machines, ctx.now]);
+  const ok = onShown(live?.machines ?? [], ctx.macs.off).filter((m) => m.status === 'ok');
   const held = ok.reduce((n, m) => n + m.held, 0);
   const filtering = !!(query.text.trim() || query.state || query.machine);
 
@@ -317,28 +355,14 @@ function History({ ctx }: PageProps) {
                 ))}
               </select>
             </label>
-            <label>
-              Machine{' '}
-              <select
-                value={machine}
-                data-testid="hist-machine"
-                onChange={(e) => setMachine(e.target.value)}
-              >
-                <option value="">all</option>
-                {ctx.allMachines.map((m) => (
-                  <option key={m.machine.id} value={m.machine.id}>
-                    {m.machine.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <MachineSelect machines={ctx.machines} value={machine} onChange={setMachine} />
           </div>
           <p className="quiet" data-testid="hist-count">
             {live ? (
               <>
                 {shown.length} on screen · {loaded.length} loaded
-                {found.length < loaded.length
-                  ? ` (${loaded.length - found.length} hidden by the box)`
+                {inBox.length < loaded.length
+                  ? ` (${loaded.length - inBox.length} hidden by the box)`
                   : ''}{' '}
                 · {live.total} {filtering ? 'match this search' : 'in all'} ({held} held across
                 machines, newest only).
@@ -352,6 +376,7 @@ function History({ ctx }: PageProps) {
               </>
             )}
           </p>
+          <HiddenNote items={inBox} what="loaded rows" macs={ctx.macs} />
           {found.length === 0 ? (
             <p data-testid="hist-empty">
               {loaded.length === 0 && !filtering

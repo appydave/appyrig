@@ -1,3 +1,4 @@
+import { onShown } from '@client/domain/fleet/macs/macs.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { callVerb } from '@client/domain/fleet/coreCall.js';
 import { MockMark, SampleData, SampleLabel, useFakeAction } from '@client/kit/index.js';
@@ -150,16 +151,13 @@ function SettingsPage({ ctx }: PageProps) {
 
   const label = (id: string) =>
     ctx.allMachines.find((m) => m.machine.id === id)?.machine.label ?? id;
-  const real: SettingsMachine[] =
-    loaded.state === 'ok' ? loaded.out.machines.filter((m) => m.status === 'ok') : [];
-  const missing =
-    loaded.state === 'ok'
-      ? loaded.out.machines
-          .filter((m) => m.status !== 'ok')
-          .map((m) => `${label(m.machine)}: ${m.status}${m.reason ? ` (${m.reason})` : ''}`)
-      : [];
+  const read = loaded.state === 'ok' ? onShown(loaded.out.machines, ctx.macs.off) : [];
+  const real: SettingsMachine[] = read.filter((m) => m.status === 'ok');
+  const missing = read
+    .filter((m) => m.status !== 'ok')
+    .map((m) => `${label(m.machine)}: ${m.status}${m.reason ? ` (${m.reason})` : ''}`);
   const sample = loaded.state !== 'loading' && real.length === 0;
-  const shown = sample ? sampleSettings(ctx.allMachines) : real;
+  const shown = sample ? sampleSettings(ctx.machines) : real;
   const groups = groupSettings(shown, changedOnly);
   const ids = shown.map((m) => m.machine);
 
@@ -301,7 +299,7 @@ function SettingsPage({ ctx }: PageProps) {
             </tr>
           </thead>
           <tbody>
-            {sampleSchedules(ctx.allMachines).map((s) => (
+            {sampleSchedules(ctx.machines).map((s) => (
               <tr key={s.id} data-testid="st2-schedule">
                 <td>{s.what}</td>
                 <td className="mono">{s.when}</td>

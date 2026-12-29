@@ -1,3 +1,4 @@
+import { onShown } from '@client/domain/fleet/macs/macs.js';
 import { useMemo } from 'react';
 import {
   Coverage,
@@ -42,14 +43,22 @@ function SpecList({ specs, label }: { specs: WorkflowSpec[]; label: (id: string)
   );
 }
 
+function shownWorkflows(value: WorkflowListOutput, off: ReadonlySet<string>) {
+  return {
+    machines: onShown(value.machines, off),
+    specs: onShown(value.specs, off),
+    instances: onShown(value.instances, off),
+  };
+}
+
 function Workflows({ ctx }: PageProps) {
   const label = useMachineLabel(ctx.allMachines);
   const s = useVerb<WorkflowListOutput>(ctx.getSocket, 'workflow.list', {});
   const src = pick(s, (v) => v.machines, label);
-  const specsSample = useMemo(() => sampleSpecs(ctx.allMachines), [ctx.allMachines]);
-  const inst = useMemo(() => sampleInstance(ctx.allMachines), [ctx.allMachines]);
+  const specsSample = useMemo(() => sampleSpecs(ctx.machines), [ctx.machines]);
+  const inst = useMemo(() => sampleInstance(ctx.machines), [ctx.machines]);
 
-  const live = src.kind === 'live' ? src.value : null;
+  const live = src.kind === 'live' ? shownWorkflows(src.value, ctx.macs.off) : null;
   const specsRead = live?.machines.some((m) => m.status === 'ok' && m.specsRead) ?? false;
   const instancesRead = live?.machines.some((m) => m.status === 'ok' && m.instancesRead) ?? false;
   // Per machine: a machine whose list was not read is never described as having none.

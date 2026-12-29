@@ -5,6 +5,8 @@ import { isLiveStatus } from '@client/domain/fleet/views/core/rigState.js';
 import '@client/kit/data/coverage.css';
 import { FakeControl, MockMark, MockNote, PageHeader, SampleData } from '@client/kit/index.js';
 import type { PageDef, PageProps } from '@client/app/types.js';
+import { HiddenNote } from '@client/kit/macs/HiddenNote.js';
+import './needs.css';
 import { emptyWords } from '@client/domain/needs-you/emptyWords.js';
 import {
   FILTERS,
@@ -68,6 +70,25 @@ function ItemActions({ item }: { item: NeedItem }) {
   );
 }
 
+function KindAndMac({ item }: { item: NeedItem }) {
+  return (
+    <>
+      <span className="ny-kind">{KIND_LABEL[item.kind]}</span>
+      <span className="ny-mac" data-testid="ny-mac">
+        {item.machineLabel}
+      </span>
+    </>
+  );
+}
+
+/** Every Mac's items (for the hidden count) and the shown Macs' ones. */
+function useShownNeeds({ allMachines, macs, now }: PageProps['ctx'], gates: GatesByRig) {
+  const every = useMemo(() => buildNeeds(allMachines, gates, now), [allMachines, gates, now]);
+  const real = useMemo(() => every.filter((i) => !macs.off.has(i.machineId)), [every, macs.off]);
+
+  return { every, real };
+}
+
 function Card({ item, ctx }: { item: NeedItem; ctx: PageProps['ctx'] }) {
   const rigRef = item.rig
     ? ctx.rigs.find((r) => r.machineId === item.machineId && r.name === item.rig)
@@ -82,7 +103,7 @@ function Card({ item, ctx }: { item: NeedItem; ctx: PageProps['ctx'] }) {
       data-id={item.id}
     >
       <div className="ny-top">
-        <span className="ny-kind">{KIND_LABEL[item.kind]}</span>
+        <KindAndMac item={item} />
         <span className="ny-wait" data-testid="ny-wait" title={new Date(item.since).toISOString()}>
           waited {waited(item.waitedMs)}
           {item.stale && ' · stale'}
@@ -158,14 +179,15 @@ interface GatesState {
 /**
  * Gates per rig, read through the read-only rig.waiting verb for every live (running or partly running) rig on a live
  * machine. Re-asked every GATES_REFRESH_MS and whenever queue activity on a rig changes (its
- * newest updatedAt is part of the signature), so a gate answered or raised shows up.
+ * newest updatedAt is part of the signature), so a gate answered or raised shows up. Every Mac is
+ * asked, so what a switched-off one holds can still be counted.
  */
 function useGates(ctx: PageProps['ctx']): GatesState {
   const [state, setState] = useState<GatesState>({ byRig: {}, unread: 0, loaded: false });
   const [tick, setTick] = useState(0);
   const targets = useMemo(
     () =>
-      ctx.machines
+      ctx.allMachines
         .filter((m) => m.liveness !== 'asleep')
         .flatMap((m) =>
           m.snapshot.rigs
@@ -176,7 +198,7 @@ function useGates(ctx: PageProps['ctx']): GatesState {
               at: rigQueue(m, r.name).reduce((a, q) => (q.updatedAt > a ? q.updatedAt : a), ''),
             }))
         ),
-    [ctx.machines]
+    [ctx.allMachines]
   );
   const sig = targets.map((t) => `${t.machine}:${t.rig}@${t.at}`).join('|');
   const { getSocket } = ctx;
@@ -231,11 +253,8 @@ function NeedsYou({ ctx }: PageProps) {
   const [showSamples, setShowSamples] = useState(false);
   const { byRig: gates, unread, loaded } = useGates(ctx);
   const sweeps = useMemo(() => sweepCount(ctx.machines), [ctx.machines]);
-  const real = useMemo(
-    () => buildNeeds(ctx.machines, gates, ctx.now),
-    [ctx.machines, gates, ctx.now]
-  );
-  const sample = useMemo(() => sampleNeeds(ctx.allMachines, ctx.now), [ctx.allMachines, ctx.now]);
+  const { every, real } = useShownNeeds(ctx, gates);
+  const sample = useMemo(() => sampleNeeds(ctx.machines, ctx.now), [ctx.machines, ctx.now]);
   const counts = countsByFilter(real);
   const shown = real.filter((i) => matches(i, filter));
   const fresh = shown.filter((i) => !i.stale);
@@ -342,6 +361,8 @@ function NeedsYou({ ctx }: PageProps) {
           ))}
         </ul>
       )}
+
+      <HiddenNote items={every.filter((i) => matches(i, filter))} macs={ctx.macs} />
 
       {stale.length > 0 && (
         <section className="ny-stale-band" data-testid="ny-stale-band">

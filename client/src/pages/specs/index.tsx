@@ -1,3 +1,4 @@
+import { onShown } from '@client/domain/fleet/macs/macs.js';
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import type { RigCommandsOutput, RigSpecsOutput } from '@appydave/shared';
 import { callVerb } from '@client/domain/fleet/coreCall.js';
@@ -441,21 +442,29 @@ function useSelectedSpec(ctx: PageProps['ctx'], specs: ShownSpec[], loaded: bool
   return { selected, setPicked, list };
 }
 
+/** Read against every Mac (a spec on one may run on another), then narrowed to the shown ones. */
+function useShownSpecs(value: RigSpecsOutput | null, { allMachines, macs }: PageProps['ctx']) {
+  return useMemo(() => {
+    const on = (id: string | null) => !!id && !macs.off.has(id);
+
+    return shownSpecs(value, allMachines).filter((s) => on(s.machine) || on(s.liveMachine));
+  }, [value, allMachines, macs.off]);
+}
+
 function RigSpecs({ ctx }: PageProps) {
   const label = useMachineLabel(ctx.allMachines);
   const specsQ = usePolledVerb<RigSpecsOutput>(ctx.getSocket, 'rig.specs', SPECS_POLL_MS);
   const cmdsQ = usePolledVerb<RigCommandsOutput>(ctx.getSocket, 'rig.commands', COMMANDS_POLL_MS);
   const specsValue = valueOf(specsQ);
-  const specs = useMemo(
-    () => shownSpecs(specsValue, ctx.allMachines),
-    [specsValue, ctx.allMachines]
-  );
+  const specs = useShownSpecs(specsValue, ctx);
   const [allRigs, setAllRigs] = useState(false);
   const { selected, setPicked, list } = useSelectedSpec(ctx, specs, specsValue !== null);
   const cmds = valueOf(cmdsQ);
 
   const drafts = specs.filter((s) => s.state === 'draft').length;
-  const pending = (specsValue?.machines ?? []).filter((m) => m.status !== 'ok');
+  const pending = onShown(specsValue?.machines ?? [], ctx.macs.off).filter(
+    (m) => m.status !== 'ok'
+  );
   const cmdStatus =
     cmdsQ.phase === 'refused' && !cmds
       ? 'The hub does not have the command feed yet (it runs an older AppyRig), so no commands can be shown.'
@@ -513,7 +522,7 @@ function RigSpecs({ ctx }: PageProps) {
             specsQ.phase === 'loading' && <p className="quiet">Reading the rig specs…</p>
           )}
           <Commands
-            rows={cmds?.commands ?? []}
+            rows={onShown(cmds?.commands ?? [], ctx.macs.off)}
             selected={selected && liveNames(selected)}
             allRigs={allRigs}
             setAllRigs={setAllRigs}

@@ -1,5 +1,5 @@
 import { readStored, writeStored } from '@client/lib/storage/storage.js';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { FleetMachine, Seat } from '@appydave/shared';
 import { PIP, pipFor, seatKey, seatName } from '@client/domain/fleet/model.js';
 import { RIG_STATE } from '@client/domain/fleet/views/core/rigState.js';
@@ -38,7 +38,7 @@ interface Props {
   /** The agent the panel (or the Agent page) is open on: a tile key, or null. */
   highlightAgentKey: string | null;
   /** What the pick did, in words. */
-  scope: string;
+  scope: ReactNode;
   onChooseRig: (key: string) => void;
   onOpenAgent: (key: string) => void;
   /** The Agent panel is open: a pinned drawer gives way (tab only) when the page would get too narrow. */

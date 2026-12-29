@@ -259,7 +259,7 @@ function Missions({ ctx }: PageProps) {
   const allMissions = useMemo(() => deriveMissions(ctx.machines), [ctx.machines]);
   const unresolved = useMemo(() => untaggedMissionCount(ctx.machines), [ctx.machines]);
   const allLoose = useMemo(() => deriveUnattributed(ctx.machines), [ctx.machines]);
-  const sample = useMemo(() => sampleMission(ctx.allMachines), [ctx.allMachines]);
+  const sample = useMemo(() => sampleMission(ctx.machines), [ctx.machines]);
   const [openId, setOpenId] = useState<string | null>(null);
   // Navigation model: a rig picked in the Rigs drawer filters Missions to that rig, until the viewer
   // asks for "× all rigs" (remembered for that pick only: a new pick filters again).

@@ -9,6 +9,7 @@ import type { FrozenFile } from '@client/app/frozen/frozenSocket.js';
 import type { PageContext } from '@client/app/types.js';
 import { groupOf, navGroups } from '@client/app/registry.js';
 import { page } from './index.js';
+import { macSwitch } from '@client/pages/page-test-kit.js';
 
 function busy(): { machines: FleetMachine[]; now: number } {
   const file = JSON.parse(
@@ -40,6 +41,7 @@ function ctxFor(rigKey: string | null): PageContext {
   return {
     machines,
     allMachines: machines,
+    macs: macSwitch(),
     rigs,
     activeRig: rigs.find((r) => r.key === rigKey) ?? null,
     chooseRig: vi.fn(),

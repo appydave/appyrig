@@ -67,6 +67,21 @@ function Changes({ c }: { c: SchemaChanges }) {
   );
 }
 
+/** The table browser over the shown Macs; it starts again when the switch changes them. */
+function ShownTables({ ctx }: PageProps) {
+  const machines = ctx.machines.map((m) => ({ id: m.machine.id, label: m.machine.label }));
+
+  return (
+    <SchemaView
+      key={machines.map((m) => m.id).join()}
+      socket={ctx.getSocket()}
+      machines={machines}
+      now={ctx.now}
+      keys={ctx.keys}
+    />
+  );
+}
+
 /**
  * v2 OpenRig DB: first, version to version, per machine: which OpenRig version each database was
  * read under, what it is compared with, and the change itself as a readable diff (+ added,
@@ -109,7 +124,7 @@ function SchemaPage({ ctx }: PageProps) {
   return (
     <main className="view w4-page db2-page" data-testid="ar-schema">
       <ul className="db2-lines" data-testid="db2-versions" aria-label="OpenRig version per machine">
-        {ctx.allMachines.map((fm) => {
+        {ctx.machines.map((fm) => {
           const a = answers[fm.machine.id];
           const o = a?.ok ? a.out : null;
 
@@ -130,12 +145,7 @@ function SchemaPage({ ctx }: PageProps) {
           );
         })}
       </ul>
-      <SchemaView
-        socket={ctx.getSocket()}
-        machines={ctx.allMachines.map((m) => ({ id: m.machine.id, label: m.machine.label }))}
-        now={ctx.now}
-        keys={ctx.keys}
-      />
+      <ShownTables ctx={ctx} />
       {!anyChanged && outs.length > 0 && (
         <details className="db2-details db2-sample" data-testid="db2-sample-details">
           <summary>What a change will look like (sample)</summary>
