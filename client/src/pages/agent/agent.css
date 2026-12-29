@@ -29,14 +29,18 @@
   flex-shrink: 0;
 }
 
-/* The header's badge and ⋯ button are taller than a line of text: centred in a taller row, neither is
-   cut off (baseline alignment in the one-line header pushed both past its edges). */
+/* The badge and the ⋯ button are taller than a line of text: centred in the one-line header neither is
+   cut off (baseline alignment pushed both past its edges). */
 .ar-agent .ar-agent-head .ar-page-head {
-  height: 40px;
   align-items: center;
 }
 .ar-agent .ar-agent-head .ar-page-facts {
   align-items: center;
+}
+
+/* an inline badge's padding spills out of its line, and the facts box cuts what spills */
+.ar-agent .ar-agent-head .state-badge {
+  display: inline-block;
 }
 
 /* "working" breathes: colour only, so nothing moves. */

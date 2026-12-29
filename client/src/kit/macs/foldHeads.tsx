@@ -21,7 +21,7 @@ export function WallMachine({
     <div className="ar-wall-machine" data-testid="ar-wall-machine">
       {title && (
         <h2 className="ar-wall-machine-head" data-testid="ar-wall-machine-head">
-          <FoldButton folds={folds} id={id} machines={machines}>
+          <FoldButton folds={folds} id={id} machines={machines} counted>
             {title}
           </FoldButton>
         </h2>

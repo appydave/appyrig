@@ -57,7 +57,8 @@ describe('folding a Mac', () => {
     fireEvent.click(fold(wallMac('Roamy')));
     expect(groups(wallMac('Roamy'))).toBe(0);
     expect(fold(wallMac('Roamy'))).toHaveAttribute('aria-expanded', 'false');
-    expect(fold(wallMac('Roamy'))).toHaveTextContent(/\d blocked/);
+    // the Wall's heading already counts them, so its mark does not say the number again
+    expect(within(wallMac('Roamy')).getByTestId('mac-fold-blocked').textContent).toBe('▲');
     expect(groups(wallMac('M4'))).toBeGreaterThan(0);
     view.unmount();
     start('/');

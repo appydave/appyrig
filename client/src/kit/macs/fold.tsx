@@ -59,11 +59,13 @@ export interface FoldButtonProps {
   id: string;
   /** To say what is blocked on a folded Mac: folding never hides trouble. */
   machines: FleetMachine[];
+  /** The heading already says how many are blocked: mark it, without the number. */
+  counted?: boolean;
   /** The heading itself. */
   children: ReactNode;
 }
 
-export function FoldButton({ folds, id, machines, children }: FoldButtonProps) {
+export function FoldButton({ folds, id, machines, counted, children }: FoldButtonProps) {
   const folded = folds.has(id);
   const blocked = folded ? blockedSeats(machines).filter((t) => t.machine.machine.id === id) : [];
 
@@ -79,7 +81,11 @@ export function FoldButton({ folds, id, machines, children }: FoldButtonProps) {
       {/* drawn by CSS, so the heading reads as it did */}
       <span className="mac-fold-caret" aria-hidden="true" />
       {children}
-      {blocked.length > 0 && <span className="mac-fold-blocked">▲ {blocked.length} blocked</span>}
+      {blocked.length > 0 && (
+        <span className="mac-fold-blocked" data-testid="mac-fold-blocked">
+          {counted ? '▲' : `▲ ${blocked.length} blocked`}
+        </span>
+      )}
     </button>
   );
 }
