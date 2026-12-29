@@ -32,6 +32,17 @@ const m2With = (...queue: QueueItem[]): FleetMachine => ({
     rigs: m2Base.snapshot.rigs.map((r, i) => (i ? r : { ...r, status: 'running' })),
   },
 });
+
+/** A second Mac with nothing asked. */
+function calmM4(): FleetMachine {
+  const calm = fleetMachine(snapshot('m2'));
+
+  calm.machine.id = 'm4';
+  calm.snapshot = { ...calm.snapshot, machine: calm.machine, queue: [] };
+
+  return calm;
+}
+
 const HOUR = 3600_000;
 const OLD = NEEDS_YOU_STALE_MS + HOUR;
 
@@ -122,11 +133,7 @@ describe('asks to David on hidden Macs', () => {
   });
 
   it('never says nothing is waiting when what waits is on a hidden Mac', async () => {
-    const calm = fleetMachine(snapshot('m2'));
-
-    calm.machine.id = 'm4';
-    calm.snapshot = { ...calm.snapshot, machine: calm.machine, queue: [] };
-    start('/?page=needs-you&off=m2', [m2With(ask('a', HOUR)), calm]);
+    start('/?page=needs-you&off=m2', [m2With(ask('a', HOUR)), calmM4()]);
 
     const page = screen.getByTestId('ar-needs-you');
 
@@ -136,6 +143,27 @@ describe('asks to David on hidden Macs', () => {
     expect(within(page).getByTestId('ny-total')).toHaveTextContent('1 waiting on hidden Macs');
     expect(within(page).getByTestId('ny-total')).not.toHaveTextContent('0 waiting');
     expect(page).not.toHaveTextContent('on every machine');
+  });
+
+  it('still says what waits on a hidden Mac under a filter that has none of it', async () => {
+    start('/?page=needs-you&off=m2', [m2With(ask('a', HOUR), ask('b', HOUR)), calmM4()]);
+    fireEvent.click(screen.getByTestId('ny-filter-blocked'));
+
+    const page = screen.getByTestId('ar-needs-you');
+
+    expect(within(page).getByTestId('ny-total')).toHaveTextContent('2 waiting on hidden Macs');
+    expect(await within(page).findByTestId('ny-empty')).toHaveTextContent(
+      "Nothing under Blocked on the Macs you're showing; 2 waiting on hidden Macs"
+    );
+  });
+
+  it('does not say nothing is waiting under a filter while other filters hold asks', async () => {
+    start('/?page=needs-you', [m2With(ask('a', HOUR))]);
+    fireEvent.click(screen.getByTestId('ny-filter-blocked'));
+
+    expect(await screen.findByTestId('ny-empty')).toHaveTextContent(
+      'Nothing under Blocked; 1 waiting under other filters'
+    );
   });
 });
 

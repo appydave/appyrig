@@ -174,6 +174,9 @@ function Card({ item, ctx }: { item: NeedItem; ctx: PageProps['ctx'] }) {
   );
 }
 
+const filterName = (filter: NeedFilter) =>
+  filter === 'all' ? null : FILTERS.find((f) => f.key === filter)!.label;
+
 /** The filter's name, when it is one nothing real is collected for yet. */
 const uncollectedLabel = (filter: NeedFilter) =>
   filter === 'approval' || filter === 'shipped' || filter === 'progress'
@@ -237,10 +240,8 @@ function NeedsYou({ ctx }: PageProps) {
   const { every, real } = useShownNeeds(ctx, gates);
   const sample = useMemo(() => sampleNeeds(ctx.machines, ctx.now), [ctx.machines, ctx.now]);
   const counts = countsByFilter(real);
-  const hidden = onHiddenMacs(
-    every.filter((i) => matches(i, filter)),
-    ctx.macs.off
-  ).count;
+  // across every filter: a picked filter must not turn what is waiting into "nothing"
+  const hidden = onHiddenMacs(every, ctx.macs.off).count;
   const shown = real.filter((i) => matches(i, filter));
   const fresh = shown.filter((i) => !i.stale);
   const stale = shown.filter((i) => i.stale);
@@ -327,6 +328,8 @@ function NeedsYou({ ctx }: PageProps) {
             uncollected: uncollectedLabel(filter),
             machineCount: ctx.machines.length,
             hidden,
+            waiting: real.length,
+            filter: filterName(filter),
             asleep: asleep.map((m) => m.machine.label),
             gatesUnread: unread > 0 || !loaded,
           })}
