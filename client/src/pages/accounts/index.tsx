@@ -88,6 +88,17 @@ const claudeSeats = (fm: FleetMachine) =>
     (s) => s.status !== 'stopped' && (s.runtime === 'claude-code' || /^claude-/.test(s.model ?? ''))
   ).length;
 
+/** Built from every Mac (one borrows another's usage reading), then narrowed to the shown ones. */
+function shownAccounts({ allMachines, machines }: PageProps['ctx']) {
+  const built = buildAccounts(allMachines);
+  const shown = new Set(machines.map((m) => m.machine.label));
+
+  return {
+    accounts: built.accounts.filter((a) => a.machines.some((m) => shown.has(m))),
+    unknown: built.unknown.filter((u) => shown.has(u.label)),
+  };
+}
+
 /**
  * v2 Accounts: each Claude account's 5-hour and weekly allowance with its burn rate, time to reset
  * and when it runs dry at that pace; then every machine: which login it caches, whether it reads
@@ -95,7 +106,7 @@ const claudeSeats = (fm: FleetMachine) =>
  */
 function AccountsPage({ ctx }: PageProps) {
   const now = ctx.now;
-  const { accounts, unknown } = buildAccounts(ctx.allMachines);
+  const { accounts, unknown } = shownAccounts(ctx);
 
   return (
     <main className="view w4-page" data-testid="ar-accounts">
@@ -103,8 +114,8 @@ function AccountsPage({ ctx }: PageProps) {
         <b>
           {accounts.length} account{accounts.length === 1 ? '' : 's'}
         </b>{' '}
-        across {ctx.allMachines.length} machines · burn = share used per hour at the reading · the
-        bar: filled = used, | = now in the window, ◆ = where it lands at this pace
+        across {ctx.machines.length} machines · burn = share used per hour at the reading · the bar:
+        filled = used, | = now in the window, ◆ = where it lands at this pace
       </p>
       {accounts.map((a) => (
         <section key={a.email} className="w4-card ac2-account" data-testid="ac2-account">
@@ -140,7 +151,7 @@ function AccountsPage({ ctx }: PageProps) {
             </tr>
           </thead>
           <tbody>
-            {ctx.allMachines.map((fm) => {
+            {ctx.machines.map((fm) => {
               const acct = fm.snapshot.account;
 
               return (

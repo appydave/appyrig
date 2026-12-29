@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
-import { readRigWaiting } from '@client/kit/data/rigReads.js';
-import { rigQueue } from '@client/domain/fleet/views/core/queue.js';
-import { isLiveStatus } from '@client/domain/fleet/views/core/rigState.js';
+import { useMemo, useState } from 'react';
 import '@client/kit/data/coverage.css';
 import { FakeControl, MockMark, MockNote, PageHeader, SampleData } from '@client/kit/index.js';
 import type { PageDef, PageProps } from '@client/app/types.js';
+import { useGates } from '@client/kit/data/useGates.js';
+import { onHiddenMacs } from '@client/domain/fleet/macs/macs.js';
+import { HiddenNote } from '@client/kit/macs/HiddenNote.js';
+import './needs.css';
 import { emptyWords } from '@client/domain/needs-you/emptyWords.js';
 import {
   FILTERS,
@@ -68,6 +69,34 @@ function ItemActions({ item }: { item: NeedItem }) {
   );
 }
 
+function KindAndMac({ item }: { item: NeedItem }) {
+  return (
+    <>
+      <span className="ny-kind">{KIND_LABEL[item.kind]}</span>
+      <span className="ny-mac" data-testid="ny-mac">
+        {item.machineLabel}
+      </span>
+    </>
+  );
+}
+
+/** Every Mac's items (for the hidden count) and the shown Macs' ones. */
+function useShownNeeds({ allMachines, macs, now }: PageProps['ctx'], gates: GatesByRig) {
+  const every = useMemo(() => buildNeeds(allMachines, gates, now), [allMachines, gates, now]);
+  const real = useMemo(() => every.filter((i) => !macs.off.has(i.machineId)), [every, macs.off]);
+
+  return { every, real };
+}
+
+/** The ask; a reworded reason keeps the sent text on hover. */
+function Summary({ item }: { item: NeedItem }) {
+  return (
+    <p className="ny-summary" title={item.raw}>
+      {item.summary}
+    </p>
+  );
+}
+
 function Card({ item, ctx }: { item: NeedItem; ctx: PageProps['ctx'] }) {
   const rigRef = item.rig
     ? ctx.rigs.find((r) => r.machineId === item.machineId && r.name === item.rig)
@@ -82,13 +111,13 @@ function Card({ item, ctx }: { item: NeedItem; ctx: PageProps['ctx'] }) {
       data-id={item.id}
     >
       <div className="ny-top">
-        <span className="ny-kind">{KIND_LABEL[item.kind]}</span>
+        <KindAndMac item={item} />
         <span className="ny-wait" data-testid="ny-wait" title={new Date(item.since).toISOString()}>
           waited {waited(item.waitedMs)}
           {item.stale && ' · stale'}
         </span>
       </div>
-      <p className="ny-summary">{item.summary}</p>
+      <Summary item={item} />
       <p className="ny-meta">
         asked by <b>{item.from}</b>
         {item.to ? (
@@ -145,79 +174,8 @@ function Card({ item, ctx }: { item: NeedItem; ctx: PageProps['ctx'] }) {
   );
 }
 
-const GATES_REFRESH_MS = 60_000;
-
-interface GatesState {
-  byRig: GatesByRig;
-  /** Running rigs whose gates could not be read (refused or timed out): "unread", not "none". */
-  unread: number;
-  /** True once the first read has finished. */
-  loaded: boolean;
-}
-
-/**
- * Gates per rig, read through the read-only rig.waiting verb for every live (running or partly running) rig on a live
- * machine. Re-asked every GATES_REFRESH_MS and whenever queue activity on a rig changes (its
- * newest updatedAt is part of the signature), so a gate answered or raised shows up.
- */
-function useGates(ctx: PageProps['ctx']): GatesState {
-  const [state, setState] = useState<GatesState>({ byRig: {}, unread: 0, loaded: false });
-  const [tick, setTick] = useState(0);
-  const targets = useMemo(
-    () =>
-      ctx.machines
-        .filter((m) => m.liveness !== 'asleep')
-        .flatMap((m) =>
-          m.snapshot.rigs
-            .filter((r) => isLiveStatus(r.status))
-            .map((r) => ({
-              machine: m.machine.id,
-              rig: r.name,
-              at: rigQueue(m, r.name).reduce((a, q) => (q.updatedAt > a ? q.updatedAt : a), ''),
-            }))
-        ),
-    [ctx.machines]
-  );
-  const sig = targets.map((t) => `${t.machine}:${t.rig}@${t.at}`).join('|');
-  const { getSocket } = ctx;
-
-  useEffect(() => {
-    const id = setInterval(() => setTick((n) => n + 1), GATES_REFRESH_MS);
-
-    return () => clearInterval(id);
-  }, []);
-  useEffect(() => {
-    let live = true;
-    const socket = getSocket();
-
-    void Promise.all(
-      targets.map((t) =>
-        readRigWaiting(socket, { machine: t.machine, rig: t.rig }).then((a) => ({
-          key: `${t.machine}:${t.rig}`,
-          gates: a.ok ? a.value.gates : null,
-        }))
-      )
-    ).then((rows) => {
-      if (!live) {
-        return;
-      }
-
-      setState({
-        byRig: Object.fromEntries(rows.filter((r) => r.gates).map((r) => [r.key, r.gates!])),
-        unread: rows.filter((r) => !r.gates).length,
-        loaded: true,
-      });
-    });
-
-    return () => {
-      live = false;
-    };
-    // `sig` stands for `targets` (a new snapshot with the same rigs and activity asks nothing).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sig, tick, getSocket]);
-
-  return state;
-}
+const filterName = (filter: NeedFilter) =>
+  filter === 'all' ? null : FILTERS.find((f) => f.key === filter)!.label;
 
 /** The filter's name, when it is one nothing real is collected for yet. */
 const uncollectedLabel = (filter: NeedFilter) =>
@@ -225,18 +183,65 @@ const uncollectedLabel = (filter: NeedFilter) =>
     ? FILTERS.find((f) => f.key === filter)!.label.toLowerCase()
     : null;
 
+/** The count beside the title. With everything on hidden Macs it says so, never "0 waiting". */
+function TotalLine({
+  total,
+  fresh,
+  stale,
+  hidden,
+  machines,
+}: {
+  total: number;
+  fresh: number;
+  stale: number;
+  hidden: number;
+  machines: number;
+}) {
+  if (total === 0 && hidden > 0) {
+    return (
+      <span className="ny-summary-line" data-testid="ny-total">
+        Nothing on the Macs you&apos;re showing · {hidden} waiting on hidden Macs
+      </span>
+    );
+  }
+
+  return (
+    <span className="ny-summary-line" data-testid="ny-total">
+      {fresh === 0 && stale > 0 ? (
+        <>
+          Nothing new waiting · <b>{stale}</b> stale
+        </>
+      ) : (
+        <>
+          <b>{total}</b> waiting ({fresh} fresh, {stale} stale in this view)
+        </>
+      )}{' '}
+      across {machines} {machines === 1 ? 'machine' : 'machines'}.
+    </span>
+  );
+}
+
+function Explainer({ someOff }: { someOff: boolean }) {
+  return (
+    <p className="quiet ar-explainer">
+      Everything waiting on David, on {someOff ? 'the machines you’re showing' : 'every machine'},
+      in one list. The longest wait is first; anything older than {STALE_DAYS} days is filed under
+      Stale at the bottom.
+    </p>
+  );
+}
+
 function NeedsYou({ ctx }: PageProps) {
   const [filter, setFilter] = useState<NeedFilter>('all');
   const [showStale, setShowStale] = useState(false);
   const [showSamples, setShowSamples] = useState(false);
-  const { byRig: gates, unread, loaded } = useGates(ctx);
+  const { byRig: gates, unread, loaded } = useGates(ctx.allMachines, ctx.getSocket);
   const sweeps = useMemo(() => sweepCount(ctx.machines), [ctx.machines]);
-  const real = useMemo(
-    () => buildNeeds(ctx.machines, gates, ctx.now),
-    [ctx.machines, gates, ctx.now]
-  );
-  const sample = useMemo(() => sampleNeeds(ctx.allMachines, ctx.now), [ctx.allMachines, ctx.now]);
+  const { every, real } = useShownNeeds(ctx, gates);
+  const sample = useMemo(() => sampleNeeds(ctx.machines, ctx.now), [ctx.machines, ctx.now]);
   const counts = countsByFilter(real);
+  // across every filter: a picked filter must not turn what is waiting into "nothing"
+  const hidden = onHiddenMacs(every, ctx.macs.off).count;
   const shown = real.filter((i) => matches(i, filter));
   const fresh = shown.filter((i) => !i.stale);
   const stale = shown.filter((i) => i.stale);
@@ -251,28 +256,20 @@ function NeedsYou({ ctx }: PageProps) {
       <PageHeader
         title="Needs You"
         facts={[
-          <span key="total" className="ny-summary-line" data-testid="ny-total">
-            {fresh.length === 0 && stale.length > 0 ? (
-              <>
-                Nothing new waiting · <b>{stale.length}</b> stale
-              </>
-            ) : (
-              <>
-                <b>{real.length}</b> waiting ({fresh.length} fresh, {stale.length} stale in this
-                view)
-              </>
-            )}{' '}
-            across {ctx.machines.length} {ctx.machines.length === 1 ? 'machine' : 'machines'}.
-          </span>,
+          <TotalLine
+            key="total"
+            total={real.length}
+            fresh={fresh.length}
+            stale={stale.length}
+            hidden={hidden}
+            machines={ctx.machines.length}
+          />,
         ]}
       />
       <MockNote>
         Approve, Reply, Snooze, Dismiss and Clear stale are mocks — nothing is sent
       </MockNote>
-      <p className="quiet ar-explainer">
-        Everything waiting on David, on every machine, in one list. The longest wait is first;
-        anything older than {STALE_DAYS} days is filed under Stale at the bottom.
-      </p>
+      <Explainer someOff={ctx.macs.off.size > 0} />
       {!ctx.hubConnected && (
         <p className="ar-note ar-note-warn" data-testid="ny-hub-down">
           The link to the hub is down: what is shown is the last thing it sent, and may be out of
@@ -330,6 +327,9 @@ function NeedsYou({ ctx }: PageProps) {
           {emptyWords({
             uncollected: uncollectedLabel(filter),
             machineCount: ctx.machines.length,
+            hidden,
+            waiting: real.length,
+            filter: filterName(filter),
             asleep: asleep.map((m) => m.machine.label),
             gatesUnread: unread > 0 || !loaded,
           })}
@@ -342,6 +342,8 @@ function NeedsYou({ ctx }: PageProps) {
           ))}
         </ul>
       )}
+
+      <HiddenNote items={every.filter((i) => matches(i, filter))} macs={ctx.macs} />
 
       {stale.length > 0 && (
         <section className="ny-stale-band" data-testid="ny-stale-band">

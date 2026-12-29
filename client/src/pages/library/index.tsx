@@ -1,3 +1,4 @@
+import { onShown } from '@client/domain/fleet/macs/macs.js';
 import { useMemo, useState } from 'react';
 import {
   Coverage,
@@ -8,6 +9,7 @@ import {
   type LibraryGetOutput,
   type LibraryItem,
   type LibraryListOutput,
+  type Source,
 } from '@client/kit/data/index.js';
 import { FakeControl, SampleData } from '@client/kit/index.js';
 import type { PageDef, PageProps } from '@client/app/types.js';
@@ -98,20 +100,34 @@ function Detail({
   );
 }
 
+/** What the shown Macs hold, and which of their lists were read. */
+function shownLibrary(
+  src: Source<LibraryListOutput>,
+  sample: LibraryItem[],
+  off: ReadonlySet<string>
+) {
+  const value = src.kind === 'live' ? src.value : null;
+
+  return {
+    items: onShown(value?.items ?? sample, off),
+    listed: onShown(value?.machines ?? [], off),
+  };
+}
+
 function Library({ ctx }: PageProps) {
   const label = useMachineLabel(ctx.allMachines);
   const s = useVerb<LibraryListOutput>(ctx.getSocket, 'library.list', LIST_INPUT);
   const src = pick(s, (v) => v.machines, label);
-  const sample = useMemo(() => sampleLibrary(ctx.allMachines), [ctx.allMachines]);
+  const sample = useMemo(() => sampleLibrary(ctx.machines), [ctx.machines]);
   const [filter, setFilter] = useState<LibFilter>('all');
   const [text, setText] = useState('');
   const [open, setOpen] = useState<string | null>(null);
   const [all, setAll] = useState(false);
 
   const live = src.kind === 'live';
-  const items = src.kind === 'live' ? src.value.items : sample;
+  const { items, listed } = shownLibrary(src, sample, ctx.macs.off);
   const counts = countByKind(items);
-  const unread = unreadByFilter(src.kind === 'live' ? src.value.machines : [], label);
+  const unread = unreadByFilter(listed, label);
   const found = filterLibrary(items, filter, text);
   const shown = all ? found : found.slice(0, SHOWN);
 

@@ -49,6 +49,15 @@ function useStable<A extends unknown[], R>(fn: (...a: A) => R): (...a: A) => R {
 /** How often the graph is rebuilt from the live fleet (the hub pushes about once a second). */
 const REBUILD_MS = 3000;
 
+const macIds = (list: PageProps['ctx']['machines']) => list.map((m) => m.machine.id).join();
+
+/** The throttle is for the fleet's pushes: a Mac switched on or off shows at once. */
+function useShownThrottled(now: PageProps['ctx']['machines']) {
+  const slow = useThrottled(now, REBUILD_MS);
+
+  return macIds(slow) === macIds(now) ? slow : now;
+}
+
 /**
  * The value, refreshed at most once per `ms`: the first value at once (leading edge), then the
  * latest one at the end of each window.
@@ -247,7 +256,7 @@ function flagCounts(groups: GraphRig[], hidden: (g: GraphRig) => boolean) {
 function GraphPage({ ctx, focusChosen = false }: PageProps & { focusChosen?: boolean }) {
   // The fleet arrives about once a second; the overview is rebuilt at most every REBUILD_MS.
   const bucket = Math.floor(ctx.now / 30_000);
-  const machines = useThrottled(ctx.machines, REBUILD_MS);
+  const machines = useShownThrottled(ctx.machines);
   const graph = useMemo(() => buildGraph(machines, bucket * 30_000), [machines, bucket]);
   const groups = useMemo(() => allGroups(graph), [graph]);
   const picked = ctx.activeRig?.key ?? null;

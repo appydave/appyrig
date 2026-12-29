@@ -25,6 +25,7 @@ import { routeLines } from '@client/domain/graph/lineRoute.js';
 import { relativeWidthLines } from '@client/kit/index.js';
 import RigBox, { lastWords } from './RigBox.js';
 import { socketWithEvents } from '@client/test/socketWithEvents.js';
+import { macSwitch } from '@client/pages/page-test-kit.js';
 
 const NOW = Date.parse('2026-10-10T08:00:00.000Z');
 
@@ -108,6 +109,7 @@ function ctxFor(machines: FleetMachine[], over: Partial<PageContext> = {}): Page
     received: true,
     getSocket: () => spy.socket,
     keys: true,
+    macs: macSwitch(),
     agentKey: null,
     openAgentPage: vi.fn(),
     openAgentPanel: vi.fn(),

@@ -1,0 +1,13 @@
+/* which Mac an item is on, readable at a glance */
+.ny-mac {
+  font-family: var(--ar-font-label);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ar-canvas);
+  background: var(--ar-ink);
+  border-radius: 4px;
+  padding: 0 8px;
+  margin-right: auto;
+  margin-left: 8px;
+}

@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import type { FleetMachine } from '@appydave/shared';
 import type { RigRef } from '@client/domain/fleet/views/core/types.js';
 import type { FleetSocket, HubLink } from '@client/domain/fleet/useFleet.js';
+import type { MacSwitch } from '@client/domain/fleet/macs/macs.js';
 
 /** A page key: one per page in the registry (app/registry.ts). */
 export type PageKey =
@@ -43,10 +44,12 @@ export interface AgentPanelTarget {
 
 /** What App lends every page: the fleet, the chosen rig, and the shell's navigation. */
 export interface PageContext {
-  /** Every machine (the same list as `allMachines`; the machine filter that split them is gone). */
+  /** The machines the Mac switch shows: what a screen that lists several Macs draws. */
   machines: FleetMachine[];
-  /** Every machine. */
+  /** Every machine: for looking up one named thing (an agent, a rig), which the switch never breaks. */
   allMachines: FleetMachine[];
+  macs: MacSwitch;
+  /** The rigs on the shown Macs, plus the chosen rig wherever it is. */
   rigs: RigRef[];
   /** The chosen rig, shared by the Map, Flow, Timeline and Run board. */
   activeRig: RigRef | null;

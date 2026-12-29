@@ -1,0 +1,66 @@
+.mac-hidden-note {
+  align-self: flex-start;
+  font: inherit;
+  font-size: 12px;
+  color: var(--ar-ink-muted);
+  background: transparent;
+  border: 1px dashed var(--ar-line);
+  border-radius: 999px;
+  padding: 3px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.strip .mac-hidden-note {
+  align-self: center;
+}
+
+/* ---- the Mac pills are the switch ---- */
+.ar-app .mac-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.ar-app .machine[data-mac-off] {
+  color: var(--ar-ink-muted);
+  border-style: dashed;
+  background: var(--ar-surface);
+}
+.ar-app .machine[data-mac-off] .dot {
+  opacity: 0.35;
+}
+.ar-app .mac-only,
+.ar-app .mac-all {
+  font-family: var(--ar-font-label);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ar-link-hover);
+  background: transparent;
+  border: 0;
+  padding: 0 2px;
+  cursor: pointer;
+}
+.ar-app .mac-only:disabled,
+.ar-app .mac-all:disabled {
+  color: var(--ar-ink-muted);
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* The Agent panel narrows the page: the pills keep to their switch so the strip stays one row and
+   nothing below it moves. */
+html[data-agent-panel='peek'] .ar-app .mac-only,
+html[data-agent-panel='peek'] .ar-app .mac-all,
+html[data-agent-panel='peek'] .ar-app .ar-strip-summary {
+  display: none;
+}

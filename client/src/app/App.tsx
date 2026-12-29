@@ -10,7 +10,6 @@ import RigFiles from '@client/kit/RigFiles.js';
 import { Legend2 } from '@client/kit/index.js';
 import { isShortcutBlocked, isTextEntry } from '@client/lib/keys.js';
 import { orderedMachines, seatName } from '@client/domain/fleet/model.js';
-import { listRigs } from '@client/domain/fleet/views/core/rigList.js';
 import {
   getFleetSocket,
   useFleet,
@@ -18,14 +17,17 @@ import {
   type FleetSocket,
 } from '@client/domain/fleet/useFleet.js';
 import { usePages } from './usePages.js';
-import { busiestRig } from '@client/domain/fleet/rigs.js';
+import { useMacSwitch } from './macs/useMacSwitch.js';
+import { useRigChoice } from './macs/useRigChoice.js';
+import { FindAgentControl } from '@client/kit/find/FindAgent.js';
 import { frozenNow, type FrozenMeta } from './frozen/frozenSocket.js';
 import RigDrawer from '@client/shell/RigDrawer.js';
 import StripShell from '@client/shell/StripShell.js';
 import MoreMenu from '@client/shell/MoreMenu.js';
 import V1Archive from '@client/kit/V1Archive.js';
+import { HiddenBlocked } from '@client/kit/macs/HiddenNote.js';
 import AgentPanel from '@client/kit/drawer/AgentPanel.js';
-import { readUrlState, rigFromParam, rigToParam, writeParams } from '@client/shell/urlState.js';
+import { rigFromParam, rigToParam, writeParams } from '@client/shell/urlState.js';
 import '@client/shell/shell.css';
 import { findSeat } from '@client/domain/fleet/blocked/blocked.js';
 
@@ -64,6 +66,11 @@ function settler(fn: () => void, ms: number) {
   };
 }
 
+const seatTarget = (key: string) => ({
+  machineId: key.slice(0, key.indexOf('/')),
+  seatKey: key,
+});
+
 export default function App({ getSocket = getFleetSocket, frozen }: Props) {
   const { state, link } = useFleet(getSocket);
   const now = frozenNow(useNow(), frozen);
@@ -71,37 +78,19 @@ export default function App({ getSocket = getFleetSocket, frozen }: Props) {
   const [legend, setLegend] = useState<Record<string, 'on' | 'off'>>(() =>
     readStoredRecord(LEGEND2_KEY, isOnOff)
   );
-  const [rigKey, setRigKey] = useState<string | null>(() => readUrlState().rig);
-  /** The viewer clicked a rig; the first rig chosen by default is no pick. */
-  const [rigPicked, setRigPicked] = useState(() => !!readUrlState().rig);
   const [archiveOpen, setArchiveOpen] = useState(false);
   /** The rig whose files are open (rig.yaml, mission and culture notes). */
   const [filesFor, setFilesFor] = useState<{ machineId: string; rig: string } | null>(null);
   const filesOpener = useRef<HTMLElement | null>(null);
 
   const allMachines = useMemo(() => orderedMachines(state.machines), [state.machines]);
-  const seatCount = allMachines.reduce((n, m) => n + m.snapshot.seats.length, 0);
+  // The Mac switch is applied here, once: `machines` is what the screens list, `allMachines` is for
+  // looking up one named thing.
+  const { macs, machines } = useMacSwitch(allMachines);
+  const seatCount = machines.reduce((n, m) => n + m.snapshot.seats.length, 0);
   const hubConnected = link === 'connected';
-  const rigs = useMemo(() => listRigs(allMachines), [allMachines]);
-
-  // The chosen rig HOLDS: the busiest rig is chosen once and kept; it changes only on a pick. A chosen
-  // rig that stops being reported shows nothing in its place, and comes back if it returns.
-  useEffect(() => {
-    if (rigKey === null && rigs.length) {
-      setRigKey(busiestRig(rigs)!.key);
-    }
-  }, [rigKey, rigs]);
-
-  const goneRig = rigKey !== null && rigs.length > 0 && !rigs.some((r) => r.key === rigKey);
-  const activeRig = goneRig ? null : (rigs.find((r) => r.key === rigKey) ?? busiestRig(rigs));
-  /** Bumped on every rig pick (even a repeat), so a fleet page can re-focus the rig. */
-  const [focusNonce, setFocusNonce] = useState(0);
-  const chooseRig = useCallback((key: string) => {
-    setFocusNonce((n) => n + 1);
-    writeParams({ rig: rigToParam(key) }, 'replace');
-    setRigKey(key);
-    setRigPicked(true);
-  }, []);
+  const rigChoice = useRigChoice(allMachines, macs.off);
+  const { activeRig, pickedRig, chooseRig } = rigChoice;
 
   const openFiles = useCallback((machineId: string, rig: string) => {
     const active = document.activeElement;
@@ -119,16 +108,6 @@ export default function App({ getSocket = getFleetSocket, frozen }: Props) {
     }
   }, []);
 
-  /** Back or Forward to an address: restore its rig (or none). */
-  const onUrlRig = useCallback((key: string | null) => {
-    setFocusNonce((n) => n + 1);
-    if (key) {
-      setRigKey(key);
-      setRigPicked(true);
-    } else {
-      setRigPicked(false);
-    }
-  }, []);
   // The Graph's open rigs live in the address (`open=`), so reload and a copied link restore them.
   // The list is held here; the address shows `open=` only while the Graph is on screen.
   const [openRigs, setOpenRigs] = useState<string[]>(() =>
@@ -138,18 +117,19 @@ export default function App({ getSocket = getFleetSocket, frozen }: Props) {
       .filter((k): k is string => k !== null)
   );
   const frame = usePages({
-    onUrlRig,
+    onUrlRig: rigChoice.onUrlRig,
     frozen,
     ctx: {
-      machines: allMachines,
+      machines,
       allMachines,
-      rigs,
+      macs,
+      rigs: rigChoice.shown,
       activeRig,
-      focusNonce,
+      focusNonce: rigChoice.focusNonce,
       openRigs,
       setOpenRigs,
       chooseRig,
-      pickedRig: rigPicked ? activeRig : null,
+      pickedRig,
       now,
       link,
       hubConnected,
@@ -182,17 +162,11 @@ export default function App({ getSocket = getFleetSocket, frozen }: Props) {
   const drawerTile = drawerAgent ? findSeat(state.machines, drawerAgent) : null;
   const agentRig =
     drawerTile && drawerTile.seat.rig
-      ? (rigs.find(
+      ? (rigChoice.all.find(
           (r) => r.machineId === drawerTile.machine.machine.id && r.name === drawerTile.seat.rig
         ) ?? null)
       : null;
-  const drawerRig = drawerTile
-    ? agentRig
-    : RIG_PAGES.includes(frame.page)
-      ? activeRig
-      : rigPicked
-        ? activeRig
-        : null;
+  const drawerRig = drawerTile ? agentRig : RIG_PAGES.includes(frame.page) ? activeRig : pickedRig;
   const drawerScope = (() => {
     if (drawerTile) {
       return `Agent ${seatName(drawerTile.seat)} · ${
@@ -285,7 +259,7 @@ export default function App({ getSocket = getFleetSocket, frozen }: Props) {
         )
         .join('')
     : 'your machines';
-  const seatsSummary = `${seatCount} seat${seatCount === 1 ? '' : 's'} · ${allMachines.length} machine${allMachines.length === 1 ? '' : 's'}`;
+  const seatsSummary = `${seatCount} seat${seatCount === 1 ? '' : 's'} · ${machines.length} machine${machines.length === 1 ? '' : 's'}`;
 
   // L shows or hides the legend for this page.
   useEffect(() => {
@@ -321,6 +295,15 @@ export default function App({ getSocket = getFleetSocket, frozen }: Props) {
         </span>
         {frame.nav}
         {frame.controls}
+        <FindAgentControl
+          machines={allMachines}
+          off={macs.off}
+          onPick={(target) => {
+            setArchiveOpen(false);
+            setFilesFor(null);
+            frame.ctx.openAgentPanel(target);
+          }}
+        />
         <button
           type="button"
           className="pill-btn"
@@ -366,11 +349,15 @@ export default function App({ getSocket = getFleetSocket, frozen }: Props) {
       </header>
       <div className="app-body">
         <RigDrawer
-          machines={allMachines}
-          rigs={rigs}
+          machines={machines}
+          rigs={rigChoice.shown}
           highlightRigKey={drawerRig?.key ?? null}
           highlightAgentKey={drawerAgent}
-          scope={drawerScope}
+          scope={
+            <>
+              {drawerScope} <HiddenBlocked machines={allMachines} macs={macs} />
+            </>
+          }
           panelOpen={!!frame.ctx.agentPanel}
           // a pick closes the agent panel so the page's response is visible, not hidden behind it
           onChooseRig={(key) => {
@@ -408,17 +395,15 @@ export default function App({ getSocket = getFleetSocket, frozen }: Props) {
           <StripShell summary={seatsSummary} onMachines={() => frame.ctx.goTo('machines')}>
             <FleetStrip
               machines={allMachines}
+              macs={macs}
               now={now}
               link={link}
               received={state.received}
               error={state.error}
+              getSocket={getSocket}
+              page={frame.page}
               // a blocked-seat alert opens that agent in the panel
-              onOpen={(key) =>
-                frame.ctx.openAgentPanel({
-                  machineId: key.slice(0, key.indexOf('/')),
-                  seatKey: key,
-                })
-              }
+              onOpen={(key) => frame.ctx.openAgentPanel(seatTarget(key))}
             />
           </StripShell>
           {legendOpen && <Legend2 page={frame.page} onClose={toggleLegend} />}
@@ -445,7 +430,7 @@ export default function App({ getSocket = getFleetSocket, frozen }: Props) {
           }
           rig={filesFor.rig}
           title={
-            rigs.find((r) => r.machineId === filesFor.machineId && r.name === filesFor.rig)
+            rigChoice.all.find((r) => r.machineId === filesFor.machineId && r.name === filesFor.rig)
               ?.displayName ?? filesFor.rig
           }
           onClose={closeFiles}

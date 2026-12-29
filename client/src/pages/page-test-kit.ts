@@ -60,10 +60,20 @@ function unknownVerbSocket(): FleetSocket {
   return s as unknown as FleetSocket;
 }
 
+/** Test helper: the Mac switch with these Macs off. */
+export const macSwitch = (...off: string[]) => ({
+  off: new Set(off),
+  toggle: vi.fn(),
+  only: vi.fn(),
+  showAll: vi.fn(),
+  show: vi.fn(),
+});
+
 export function pageCtx(machines: FleetMachine[], socket: FleetSocket, now: number): PageContext {
   return {
     machines,
     allMachines: machines,
+    macs: macSwitch(),
     rigs: listRigs(machines),
     activeRig: null,
     focusNonce: 0,

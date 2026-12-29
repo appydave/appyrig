@@ -6,6 +6,7 @@ import type { FleetSocket } from '@client/domain/fleet/useFleet.js';
 import type { PageContext } from '@client/app/types.js';
 import { page as missions } from './index.js';
 import { deriveMissions } from '@client/domain/missions/model.js';
+import { macSwitch } from '@client/pages/page-test-kit.js';
 
 /**
  * Run board brief, lane 2 (2026-10-19): Missions keeps machines apart. The same mission id on two
@@ -84,6 +85,7 @@ function ctxFor(ms: FleetMachine[], calls: { verb: string; input: Record<string,
     keys: true,
     onOpenFiles: vi.fn(),
     goTo: vi.fn(),
+    macs: macSwitch(),
     agentKey: null,
     openAgentPage: vi.fn(),
     openAgentPanel: vi.fn(),

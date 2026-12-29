@@ -13,6 +13,7 @@ import {
   sliceOf,
   untaggedMissionCount,
 } from '@client/domain/missions/model.js';
+import { macSwitch } from '@client/pages/page-test-kit.js';
 
 const T = '2026-10-18T10:00:00.000Z';
 
@@ -75,6 +76,7 @@ function ctxFor(ms: FleetMachine[]): PageContext {
   return {
     machines: ms,
     allMachines: ms,
+    macs: macSwitch(),
     rigs: [],
     activeRig: null,
     chooseRig: vi.fn(),

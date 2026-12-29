@@ -391,10 +391,10 @@
   },
   "client/src/kit/FleetStrip.tsx": {
     "max-lines-per-function": {
-      "count": 2
+      "count": 1
     },
     "sonarjs/cyclomatic-complexity": {
-      "count": 2
+      "count": 1
     }
   },
   "client/src/kit/FocusTerminal.tsx": {
@@ -927,10 +927,7 @@
       "count": 1
     },
     "max-lines-per-function": {
-      "count": 3
-    },
-    "sonarjs/cognitive-complexity": {
-      "count": 1
+      "count": 2
     },
     "sonarjs/cyclomatic-complexity": {
       "count": 2

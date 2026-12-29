@@ -80,7 +80,8 @@ test.describe('v2 shell (frozen busy snapshot, 1440 px)', () => {
 
     await expect(strip).toHaveAttribute('data-expanded', 'false');
     await expect(page.getByTestId('fleet-counts')).toBeHidden();
-    await page.locator('[data-testid="machine-chip"]').first().click();
+    // a pill is its Mac's switch; its memory mark still opens the detail
+    await page.getByTestId('health-mark').first().click();
     await expect(strip).toHaveAttribute('data-expanded', 'true');
     await expect(page.getByTestId('fleet-counts')).toBeVisible();
     // the whole box is the toggle (V2/V3, 260753e): there is no separate arrow any more

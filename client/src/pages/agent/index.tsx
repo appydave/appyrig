@@ -82,8 +82,17 @@ function MaybeSample({
   );
 }
 
+/** The shown Macs' agents, plus the one on screen wherever it is. */
+function useShownTiles({ allMachines, macs }: PageContext, current: string) {
+  return useMemo(
+    () =>
+      allTiles(allMachines).filter((t) => !macs.off.has(t.machine.machine.id) || t.key === current),
+    [allMachines, macs.off, current]
+  );
+}
+
 function Picker({ ctx, current }: { ctx: PageContext; current: string }) {
-  const tiles = useMemo(() => allTiles(ctx.allMachines), [ctx.allMachines]);
+  const tiles = useShownTiles(ctx, current);
   const groups = useMemo(() => {
     const m = new Map<string, TileRef[]>();
 
@@ -523,7 +532,7 @@ export function defaultAgent(machines: FleetMachine[], rigName: string | null): 
 
 function AgentPage({ ctx }: PageProps) {
   const found = findTile(ctx.allMachines, ctx.agentKey);
-  const fallback = defaultAgent(ctx.allMachines, ctx.activeRig?.name ?? null);
+  const fallback = defaultAgent(ctx.machines, ctx.activeRig?.name ?? null);
   // With no agent chosen, the first default is pinned once, so the page never jumps to another
   // agent as states change underneath it.
   const [auto, setAuto] = useState<string | null>(null);

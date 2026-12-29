@@ -283,7 +283,7 @@ function HealthPage({ ctx }: PageProps) {
         </details>
       </div>
       <ul className="hl2-summary" data-testid="hl2-summary">
-        {ctx.allMachines.map((fm) => {
+        {ctx.machines.map((fm) => {
           const row = rowOf(fm.machine.id);
           const v = verdictFor(row, {
             refusal,
@@ -299,7 +299,7 @@ function HealthPage({ ctx }: PageProps) {
         })}
       </ul>
       <div className="hl2-grid">
-        {ctx.allMachines.map((fm) => (
+        {ctx.machines.map((fm) => (
           <MachineHealth
             key={fm.machine.id}
             fm={fm}
