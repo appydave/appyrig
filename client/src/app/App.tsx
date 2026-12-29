@@ -66,6 +66,11 @@ function settler(fn: () => void, ms: number) {
   };
 }
 
+const seatTarget = (key: string) => ({
+  machineId: key.slice(0, key.indexOf('/')),
+  seatKey: key,
+});
+
 export default function App({ getSocket = getFleetSocket, frozen }: Props) {
   const { state, link } = useFleet(getSocket);
   const now = frozenNow(useNow(), frozen);
@@ -395,13 +400,10 @@ export default function App({ getSocket = getFleetSocket, frozen }: Props) {
               link={link}
               received={state.received}
               error={state.error}
+              getSocket={getSocket}
+              page={frame.page}
               // a blocked-seat alert opens that agent in the panel
-              onOpen={(key) =>
-                frame.ctx.openAgentPanel({
-                  machineId: key.slice(0, key.indexOf('/')),
-                  seatKey: key,
-                })
-              }
+              onOpen={(key) => frame.ctx.openAgentPanel(seatTarget(key))}
             />
           </StripShell>
           {legendOpen && <Legend2 page={frame.page} onClose={toggleLegend} />}

@@ -11,6 +11,10 @@
   white-space: nowrap;
 }
 
+.strip .mac-hidden-note {
+  align-self: center;
+}
+
 /* ---- the Mac pills are the switch ---- */
 .ar-app .mac-switch {
   display: inline-flex;

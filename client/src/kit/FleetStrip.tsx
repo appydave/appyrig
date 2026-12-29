@@ -1,9 +1,9 @@
 import type { FleetMachine } from '@appydave/shared';
 import { visibleMachines, type MacSwitch } from '@client/domain/fleet/macs/macs.js';
-import { BlockedMenu } from '@client/kit/blocked/BlockedMenu.js';
 import { MacChip } from '@client/kit/macs/MacChip.js';
 import '@client/kit/macs/macs.css';
-import type { HubLink } from '@client/domain/fleet/useFleet.js';
+import { StripAttention } from '@client/kit/blocked/StripAttention.js';
+import type { FleetSocket, HubLink } from '@client/domain/fleet/useFleet.js';
 import { blockedSeats, countSeats } from '@client/domain/fleet/blocked/blocked.js';
 
 /** The collector's wording when nothing listens on the OpenRig port (collector/src/adapters/sources.ts). */
@@ -17,6 +17,9 @@ interface Props {
   link: HubLink;
   received: boolean;
   error: string | null;
+  getSocket: () => FleetSocket;
+  /** The screen showing. */
+  page: string;
   /** A blocked-seat alert opens that seat. */
   onOpen: (key: string) => void;
 }
@@ -38,7 +41,7 @@ function hubMessage(link: HubLink, received: boolean): string | null {
 }
 
 export default function FleetStrip(props: Props) {
-  const { machines, macs, now, link, received, error, onOpen } = props;
+  const { machines, macs, now, link, received, error } = props;
   const shown = visibleMachines(machines, macs.off);
   const counts = countSeats(shown);
   const blocked = blockedSeats(shown);
@@ -101,7 +104,7 @@ export default function FleetStrip(props: Props) {
           all
         </button>
       )}
-      <BlockedMenu machines={machines} macs={macs} onOpen={onOpen} />
+      <StripAttention {...props} />
       {received && machines.length === 0 && (
         <span className="fresh">No machine has reported to the hub yet.</span>
       )}

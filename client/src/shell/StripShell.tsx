@@ -13,7 +13,9 @@ import { useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'r
  */
 /** A button, link or alert inside the box keeps its own meaning (the health mark still toggles). */
 const ownsClick = (t: HTMLElement) =>
-  t.closest('button:not(.health-mark), a, .alert, .machine-filter, .counts, .blocked-menu');
+  t.closest(
+    'button:not(.health-mark), a, .alert, .machine-filter, .counts, .blocked-menu, .mac-hidden-note'
+  );
 
 export default function StripShell({
   summary,
