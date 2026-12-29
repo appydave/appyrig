@@ -14,7 +14,7 @@
       "require-safety-comment-for-type-assertion": 1
     },
     "client/src/app/usePages.tsx": {
-      "require-safety-comment-for-type-assertion": 2
+      "require-safety-comment-for-type-assertion": 1
     },
     "client/src/app/w2.test.tsx": {
       "no-chained-type-assertions": 1,

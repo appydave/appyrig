@@ -1,4 +1,4 @@
-import { onShown } from '@client/domain/fleet/macs/macs.js';
+import { isShown, onShown } from '@client/domain/fleet/macs/macs.js';
 import { HiddenNote } from '@client/kit/macs/HiddenNote.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { callVerb } from '@client/domain/fleet/coreCall.js';
@@ -142,11 +142,11 @@ const toInput = (q: Query, before?: string): Record<string, unknown> => ({
 function useShownPick(off: ReadonlySet<string>) {
   const [picked, setPicked] = useState('');
 
-  return [off.has(picked) ? '' : picked, setPicked] as const;
+  return [isShown(off, picked) ? picked : '', setPicked] as const;
 }
 
 function useOnShownMacs(rows: HistRow[], off: ReadonlySet<string>) {
-  return useMemo(() => rows.filter((r) => !off.has(r.machineId)), [rows, off]);
+  return useMemo(() => rows.filter((r) => isShown(off, r.machineId)), [rows, off]);
 }
 
 function MachineSelect({

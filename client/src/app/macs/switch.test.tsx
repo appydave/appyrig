@@ -163,7 +163,9 @@ describe('the Mac switch', () => {
     expect(address().get('off')).toBe('roamy');
 
     const headings = () =>
-      [...document.querySelectorAll('.rd-machine-h')].map((h) => h.childNodes[1]!.textContent);
+      [...document.querySelectorAll('.rd-machine-h')].map(
+        (h) => h.querySelector('button')!.childNodes[2]!.textContent
+      );
     const rigKeys = () =>
       screen
         .queryAllByTestId('drawer-rig')

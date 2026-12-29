@@ -208,7 +208,7 @@
       "count": 4
     },
     "sonarjs/cognitive-complexity": {
-      "count": 3
+      "count": 2
     },
     "sonarjs/cyclomatic-complexity": {
       "count": 5
@@ -840,7 +840,7 @@
       "count": 5
     },
     "sonarjs/cyclomatic-complexity": {
-      "count": 3
+      "count": 2
     }
   },
   "client/src/pages/health/index.tsx": {
@@ -1091,7 +1091,7 @@
       "count": 3
     },
     "sonarjs/cyclomatic-complexity": {
-      "count": 3
+      "count": 2
     }
   },
   "client/src/shell/StripShell.tsx": {

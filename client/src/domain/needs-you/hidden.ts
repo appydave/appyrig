@@ -22,7 +22,7 @@ function labelOf(fresh: number, old: number): string {
 
 function titleOf(fresh: number, old: number, facts: HiddenAsksFacts): string {
   const { unread, asleep, staleDays } = facts;
-  const notes = ['Show those Macs'];
+  const notes = ['Show those Macs', 'the asks are listed on Needs You'];
 
   if (fresh && old) {
     notes.push(`${old} more older than ${staleDays} days`);

@@ -1,6 +1,8 @@
 import { readStored, writeStored } from '@client/lib/storage/storage.js';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { FleetMachine, Seat } from '@appydave/shared';
+import { useFoldedMacs } from '@client/kit/macs/fold.js';
+import { DrawerMachine } from '@client/kit/macs/foldHeads.js';
 import { PIP, pipFor, seatKey, seatName } from '@client/domain/fleet/model.js';
 import { RIG_STATE } from '@client/domain/fleet/views/core/rigState.js';
 import { type RigRef } from '@client/domain/fleet/views/core/types.js';
@@ -57,6 +59,9 @@ const POD_NONE = '—';
 function Dot({ pip, state }: { pip?: string; state?: string }) {
   return <span className="rd-dot" data-pip={pip} data-state={state} aria-hidden="true" />;
 }
+
+const seatsOf = (fm: FleetMachine, rig: string): Seat[] =>
+  fm.snapshot.seats.filter((s) => s.rig === rig);
 
 export default function RigDrawer({
   machines,
@@ -115,6 +120,7 @@ export default function RigDrawer({
 
   /** Rigs the viewer opened (or closed) by hand; the highlighted rig is open until closed. */
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const folds = useFoldedMacs('rigs');
   /** Machines whose "Stopped (N)" fold is open. */
   const [stoppedOpen, setStoppedOpen] = useState<Record<string, boolean>>({});
 
@@ -166,9 +172,6 @@ export default function RigDrawer({
       }),
     [machines, rigs]
   );
-
-  const seatsOf = (fm: FleetMachine, rig: string): Seat[] =>
-    fm.snapshot.seats.filter((s) => s.rig === rig);
 
   const isOpen = (r: RigRef) => expanded[r.key] ?? r.key === highlightRigKey;
 
@@ -309,12 +312,12 @@ export default function RigDrawer({
             stoppedOpen[fm.machine.id] ?? stopped.some((r) => r.key === highlightRigKey);
 
           return (
-            <section key={fm.machine.id} className="rd-machine" data-liveness={fm.liveness}>
-              <h3 className="rd-machine-h">
-                <Dot pip={fm.liveness === 'asleep' ? 'asleep' : 'working'} />
-                {fm.machine.label}
-                <span className="rd-count">{live.length + stopped.length}</span>
-              </h3>
+            <DrawerMachine
+              key={fm.machine.id}
+              folds={folds}
+              fm={fm}
+              count={live.length + stopped.length}
+            >
               <ul className="rd-rigs">
                 {live.map((r) => rigRow(fm, r))}
                 {loose.length > 0 && (
@@ -344,7 +347,7 @@ export default function RigDrawer({
                   </li>
                 )}
               </ul>
-            </section>
+            </DrawerMachine>
           );
         })}
       </nav>

@@ -1,3 +1,4 @@
+import { isShown } from '@client/domain/fleet/macs/macs.js';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { FleetMachine, QueueItem, Seat } from '@appydave/shared';
 import {
@@ -33,6 +34,7 @@ import type { PageContext, PageDef, PageProps } from '@client/app/types.js';
 import { isOpenRigSeat, sampleDetail, type SeatDetailView } from '@client/domain/agent/detail.js';
 import { useAgentData } from './useAgentData.js';
 import './agent.css';
+import '@client/kit/drawer/working.css';
 import { blockedBecause } from '@client/domain/fleet/blocked/blocked.js';
 
 const RESUME_WHY =
@@ -86,7 +88,9 @@ function MaybeSample({
 function useShownTiles({ allMachines, macs }: PageContext, current: string) {
   return useMemo(
     () =>
-      allTiles(allMachines).filter((t) => !macs.off.has(t.machine.machine.id) || t.key === current),
+      allTiles(allMachines).filter(
+        (t) => isShown(macs.off, t.machine.machine.id) || t.key === current
+      ),
     [allMachines, macs.off, current]
   );
 }

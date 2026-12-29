@@ -36,6 +36,10 @@ import {
   type PairEdge,
 } from '@client/domain/graph/model.js';
 import './graph.css';
+import { useFoldedMacs } from '@client/kit/macs/fold.js';
+import { MachineHead } from './MachineHead.js';
+import { HiddenLines } from './HiddenLines.js';
+import { foldColumns, linesInto } from '@client/domain/fleet/macs/folded.js';
 
 /** A stable function that always calls the latest one: lets memo(RigBox) skip boxes whose rig has not changed. */
 function useStable<A extends unknown[], R>(fn: (...a: A) => R): (...a: A) => R {
@@ -277,23 +281,17 @@ function GraphPage({ ctx, focusChosen = false }: PageProps & { focusChosen?: boo
   const { openDocs, drawer: docsDrawer } = useDocsDrawer(ctx);
   const [pinned, setPinned] = useState<Pinned | null>(null);
 
+  const folds = useFoldedMacs('graph');
   // Stopped rigs are hidden unless asked for (or picked); a line to one is counted, not lost.
   const hiddenStopped = (r: GraphRig) => isStopped(r) && !showStopped && r.key !== picked;
   const shown = (r: GraphRig) => !hiddenStopped(r) && rigMatches(r, filter);
-  const columns = graph.machines.map((m) => ({
-    machine: m,
-    groups: [...m.rigs, ...(m.loose ? [m.loose] : [])].filter(shown),
-  }));
+  const columns = foldColumns(graph.machines, shown, folds.has);
   const visible = new Set(columns.flatMap((c) => c.groups.map((g) => g.key)));
+  const folded = new Set(columns.flatMap((c) => c.gone.map((g) => g.key)));
   const pairs = graph.pairs.filter((p) => visible.has(p.a) && visible.has(p.b));
   const stoppedHidden = new Set(groups.filter(hiddenStopped).map((g) => g.key));
-  const toHidden = graph.pairs.filter(
-    (p) =>
-      !(visible.has(p.a) && visible.has(p.b)) &&
-      (stoppedHidden.has(p.a) || stoppedHidden.has(p.b)) &&
-      (visible.has(p.a) || stoppedHidden.has(p.a)) &&
-      (visible.has(p.b) || stoppedHidden.has(p.b))
-  );
+  const toHidden = linesInto(graph.pairs, new Set([...visible, ...folded]), stoppedHidden);
+  const toFolded = linesInto(graph.pairs, visible, folded);
   const stoppedCount = groups.filter((g) => isStopped(g)).length;
 
   const names = useMemo(() => {
@@ -578,12 +576,7 @@ function GraphPage({ ctx, focusChosen = false }: PageProps & { focusChosen?: boo
                 {pairs.length} line{pairs.length === 1 ? '' : 's'} between rigs
               </b>{' '}
               ({linesTotal} handoffs)
-              {toHidden.length > 0 && (
-                <span data-testid="g2-hidden-lines">
-                  {' '}
-                  · {toHidden.length} to hidden stopped rig{toHidden.length === 1 ? '' : 's'}
-                </span>
-              )}
+              <HiddenLines stopped={toHidden.length} folded={toFolded.length} />
               {graph.unplaced.count > 0 && (
                 <span
                   className="g2-unplaced"
@@ -601,7 +594,8 @@ function GraphPage({ ctx, focusChosen = false }: PageProps & { focusChosen?: boo
               ? [
                   <span key="n" data-testid="g2-no-lines">
                     No handoffs between the rigs shown
-                    {toHidden.length > 0 ? ' (some go to hidden stopped rigs)' : ''}.
+                    {toHidden.length > 0 ? ' (some go to hidden stopped rigs)' : ''}
+                    {toFolded.length > 0 ? ' (some go to folded Macs)' : ''}.
                   </span>,
                 ]
               : []),
@@ -640,7 +634,7 @@ function GraphPage({ ctx, focusChosen = false }: PageProps & { focusChosen?: boo
       )}
       <div className="g2-canvas" ref={canvas} data-testid="g2-canvas">
         <div className="g2-machines" style={{ ['--g2-n' as string]: Math.max(1, columns.length) }}>
-          {columns.map(({ machine, groups: gs }) => (
+          {columns.map(({ machine, groups: gs, marks }) => (
             <section
               key={machine.id}
               className="g2-machine"
@@ -649,19 +643,8 @@ function GraphPage({ ctx, focusChosen = false }: PageProps & { focusChosen?: boo
               data-testid="g2-machine"
               aria-label={`${machine.label}: ${gs.length} rigs`}
             >
-              <header className="g2-machine-head">
-                <b>{machine.label}</b>
-                <i>
-                  {machine.liveness} · {machine.rigs.length} rig
-                  {machine.rigs.length === 1 ? '' : 's'} ·{' '}
-                  {[...machine.rigs, ...(machine.loose ? [machine.loose] : [])].reduce(
-                    (n, r) => n + r.agents,
-                    0
-                  )}{' '}
-                  agents
-                </i>
-              </header>
-              {gs.length === 0 && (
+              <MachineHead machine={machine} folds={folds} machines={ctx.machines} marks={marks} />
+              {gs.length === 0 && !folds.has(machine.id) && (
                 <p className="quiet g2-col-empty" data-testid="g2-col-empty">
                   {filter
                     ? 'Nothing here matches the filter.'

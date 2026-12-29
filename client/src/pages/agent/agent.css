@@ -28,3 +28,17 @@
   flex-wrap: nowrap;
   flex-shrink: 0;
 }
+
+/* The badge and the ⋯ button are taller than a line of text: centred in the one-line header neither is
+   cut off (baseline alignment pushed both past its edges). */
+.ar-agent .ar-agent-head .ar-page-head {
+  align-items: center;
+}
+.ar-agent .ar-agent-head .ar-page-facts {
+  align-items: center;
+}
+
+/* an inline badge's padding spills out of its line, and the facts box cuts what spills */
+.ar-agent .ar-agent-head .state-badge {
+  display: inline-block;
+}

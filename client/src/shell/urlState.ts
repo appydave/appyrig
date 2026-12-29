@@ -10,6 +10,7 @@ import { useCallback, useEffect, useState } from 'react';
  * - `agent`  the agent the panel (or, on the Agent page, the page) is open on, `<seatId>@<machineId>`.
  *            A seat id is already `<name>@<rig>` for rig members, so this reads `<seat>@<rig>@<machine>`.
  *            Opening the panel uses pushState (Back closes it); closing it replaces when it can't go back.
+ * - `tab`    the Agent panel's tab (Documents is left out). Changing it replaces the entry.
  * - `job`, `open`  owned by pages (the Run board's job, the Graph's open rigs): use `useUrlParam`.
  *
  * Every other parameter (`v`, `frozen`, ...) is kept as it is. Reload restores the state; a copied
@@ -23,6 +24,15 @@ export interface UrlState {
   /** A fleet tile key, `m2/dev-build@d09-crew`. */
   agent: string | null;
 }
+
+/** `tab=`: the Agent panel's tab. Documents is the default and stays out of the address. */
+export function readPanelTab(): 'documents' | 'terminal' | 'messages' {
+  const tab = new URLSearchParams(window.location.search).get('tab');
+
+  return tab === 'terminal' || tab === 'messages' ? tab : 'documents';
+}
+
+export const tabToParam = (tab: string): string | null => (tab === 'documents' ? null : tab);
 
 /** `m2:d09-crew` to `d09-crew@m2`. */
 export function rigToParam(key: string): string {
