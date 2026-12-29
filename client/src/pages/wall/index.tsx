@@ -24,6 +24,8 @@ import { groupRank } from '@client/domain/fleet/model.js';
 import { FakeControl, MockNote, PageHeader, WallCard } from '@client/kit/index.js';
 import { useUrlParam } from '@client/shell/urlState.js';
 import TeamPicker from './TeamPicker.js';
+import { useFoldedMacs } from '@client/kit/macs/fold.js';
+import { WallMachine } from '@client/kit/macs/foldHeads.js';
 import './wall.css';
 import type { PageDef, PageProps } from '@client/app/types.js';
 import type { RigRef } from '@client/domain/fleet/views/core/types.js';
@@ -354,6 +356,7 @@ function WallPage({ ctx }: PageProps) {
   // and "Only this rig" narrows the Wall to it. A repeat pick (focusNonce) focuses again.
   const root = useRef<HTMLElement>(null);
   const picked = ctx.pickedRig;
+  const folds = useFoldedMacs('wall', picked, ctx.focusNonce);
   const focusKey = picked?.key ?? null;
   const [only, setOnly] = useState(false);
 
@@ -513,16 +516,13 @@ function WallPage({ ctx }: PageProps) {
         data-order={busyFirst ? 'busy' : 'machine'}
       >
         {shownSections.map((sec) => (
-          <div
+          <WallMachine
             key={sec.machineId || 'all'}
-            className="ar-wall-machine"
-            data-testid="ar-wall-machine"
+            folds={folds}
+            id={sec.machineId}
+            machines={view.machines}
+            title={busyFirst ? '' : machineCounts(sec.label, sec.groups)}
           >
-            {!busyFirst && (
-              <h2 className="ar-wall-machine-head" data-testid="ar-wall-machine-head">
-                {machineCounts(sec.label, sec.groups)}
-              </h2>
-            )}
             {sec.groups.map((g) => {
               const open = isOpen(g);
               const plain = !g.rig;
@@ -586,7 +586,7 @@ function WallPage({ ctx }: PageProps) {
                 </section>
               );
             })}
-          </div>
+          </WallMachine>
         ))}
       </div>
       <p className="ar-wall-notread quiet" data-testid="ar-wall-not-read">

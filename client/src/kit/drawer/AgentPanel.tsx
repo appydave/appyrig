@@ -17,13 +17,8 @@ import { plainLine } from '@client/domain/fleet/terminal.js';
 import { useRead } from '@client/kit/data/index.js';
 import { DocsLayout } from './DocsDrawer.js';
 import { useTopOffset } from './useTopOffset.js';
+import { PanelTabs } from './PanelTabs.js';
 import './docs.css';
-
-const TABS: { id: AgentPanelTab; label: string }[] = [
-  { id: 'documents', label: 'Documents' },
-  { id: 'terminal', label: 'Terminal' },
-  { id: 'messages', label: 'Messages' },
-];
 
 /** `machineId`, `seatKey` (`machine/seat`, or a bare seat id) and `tab` (default Documents) come from the shared target. */
 export interface AgentPanelProps extends AgentPanelTarget {
@@ -208,21 +203,13 @@ export default function AgentPanel(p: AgentPanelProps) {
           </div>
         )}
       </dl>
-      <div className="apanel-tabs" role="tablist" aria-label="Agent panel">
-        {TABS.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            role="tab"
-            className="apanel-tab"
-            data-testid={`apanel-tab-${t.id}`}
-            aria-selected={tab === t.id}
-            onClick={() => setTab(t.id)}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
+      <PanelTabs
+        tab={tab}
+        onPick={(id) => {
+          setTab(id);
+          p.onTab?.(id);
+        }}
+      />
       <div className="apanel-body" role="tabpanel" data-testid={`apanel-body-${tab}`}>
         {tab === 'documents' && (
           <DocsLayout getSocket={ctx.getSocket} target={{ machineId, seat }} />

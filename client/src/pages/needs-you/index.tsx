@@ -3,7 +3,7 @@ import '@client/kit/data/coverage.css';
 import { FakeControl, MockMark, MockNote, PageHeader, SampleData } from '@client/kit/index.js';
 import type { PageDef, PageProps } from '@client/app/types.js';
 import { useGates } from '@client/kit/data/useGates.js';
-import { onHiddenMacs } from '@client/domain/fleet/macs/macs.js';
+import { isShown, onHiddenMacs } from '@client/domain/fleet/macs/macs.js';
 import { HiddenNote } from '@client/kit/macs/HiddenNote.js';
 import './needs.css';
 import { emptyWords } from '@client/domain/needs-you/emptyWords.js';
@@ -83,7 +83,10 @@ function KindAndMac({ item }: { item: NeedItem }) {
 /** Every Mac's items (for the hidden count) and the shown Macs' ones. */
 function useShownNeeds({ allMachines, macs, now }: PageProps['ctx'], gates: GatesByRig) {
   const every = useMemo(() => buildNeeds(allMachines, gates, now), [allMachines, gates, now]);
-  const real = useMemo(() => every.filter((i) => !macs.off.has(i.machineId)), [every, macs.off]);
+  const real = useMemo(
+    () => every.filter((i) => isShown(macs.off, i.machineId)),
+    [every, macs.off]
+  );
 
   return { every, real };
 }

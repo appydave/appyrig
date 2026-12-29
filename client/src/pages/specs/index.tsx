@@ -1,4 +1,4 @@
-import { onShown } from '@client/domain/fleet/macs/macs.js';
+import { isShown, onShown } from '@client/domain/fleet/macs/macs.js';
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import type { RigCommandsOutput, RigSpecsOutput } from '@appydave/shared';
 import { callVerb } from '@client/domain/fleet/coreCall.js';
@@ -445,7 +445,7 @@ function useSelectedSpec(ctx: PageProps['ctx'], specs: ShownSpec[], loaded: bool
 /** Read against every Mac (a spec on one may run on another), then narrowed to the shown ones. */
 function useShownSpecs(value: RigSpecsOutput | null, { allMachines, macs }: PageProps['ctx']) {
   return useMemo(() => {
-    const on = (id: string | null) => !!id && !macs.off.has(id);
+    const on = (id: string | null) => !!id && isShown(macs.off, id);
 
     return shownSpecs(value, allMachines).filter((s) => on(s.machine) || on(s.liveMachine));
   }, [value, allMachines, macs.off]);

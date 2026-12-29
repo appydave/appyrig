@@ -1,3 +1,4 @@
+import { isShown } from '@client/domain/fleet/macs/macs.js';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { FleetMachine } from '@appydave/shared';
 import { busiestRig } from '@client/domain/fleet/rigs.js';
@@ -29,7 +30,7 @@ function useRigKey() {
   return { rigKey, setRigKey, picked, focusNonce, chooseRig, onUrlRig };
 }
 
-const isOn = (r: RigRef, off: ReadonlySet<string>) => !off.has(r.machineId);
+const isOn = (r: RigRef, off: ReadonlySet<string>) => isShown(off, r.machineId);
 
 /** A default choice (never a pick) moves to a shown Mac; so does no choice at all. */
 function useDefaultRig(

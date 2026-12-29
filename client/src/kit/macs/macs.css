@@ -64,3 +64,35 @@ html[data-agent-panel='peek'] .ar-app .mac-all,
 html[data-agent-panel='peek'] .ar-app .ar-strip-summary {
   display: none;
 }
+
+/* ---- a Mac's heading folds it: it looks like the heading it replaces ---- */
+.mac-fold {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.mac-fold-caret {
+  width: 1em;
+}
+.mac-fold-caret::before {
+  content: '▾';
+}
+.mac-fold[aria-expanded='false'] .mac-fold-caret::before {
+  content: '▸';
+}
+.mac-fold-blocked {
+  font-family: var(--ar-font-label);
+  font-size: 12px;
+  color: var(--ar-blocked-ink);
+  background: var(--ar-blocked-bg);
+  border-radius: 999px;
+  padding: 0 8px;
+}

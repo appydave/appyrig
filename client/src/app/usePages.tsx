@@ -2,9 +2,10 @@ import { PAGE_PURPOSE, PageInfo } from '@client/kit/index.js';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { FrozenMeta } from './frozen/frozenSocket.js';
 import { groupOf, navGroups, navLabel, pageFor } from './registry.js';
-import type { AgentPanelTarget, NavGroupKey, PageKey, PageContext } from './types.js';
+import type { NavGroupKey, PageKey, PageContext } from './types.js';
 import { NavProvider } from '@client/shell/NavContext.js';
-import { PANEL_ENTRY, agentToParam, readUrlState, writeParams } from '@client/shell/urlState.js';
+import { agentToParam, readUrlState, writeParams } from '@client/shell/urlState.js';
+import { useAgentPanel } from './panel/useAgentPanel.js';
 import './app.css';
 import './w2.css';
 
@@ -61,12 +62,14 @@ function formatRecorded(iso: string | null): string {
       });
 }
 
-function panelFromUrl(): AgentPanelTarget | null {
-  const u = readUrlState();
+/** An address as a place to go back to: the Mac switch and the panel's tab do not make a new one. */
+function placeOf(href: string): string {
+  const url = new URL(href);
 
-  return u.agent && u.page !== 'agent'
-    ? { machineId: u.agent.slice(0, u.agent.indexOf('/')), seatKey: u.agent, tab: 'documents' }
-    : null;
+  url.searchParams.delete('off');
+  url.searchParams.delete('tab');
+
+  return url.href;
 }
 
 export function usePages({ frozen, ctx, onUrlRig }: UsePagesArgs): PageFrame {
@@ -77,35 +80,8 @@ export function usePages({ frozen, ctx, onUrlRig }: UsePagesArgs): PageFrame {
     readUrlState().page === 'agent' ? readUrlState().agent : null
   );
   /** The Agent panel: open on top of whatever page is showing. */
-  const [agentPanel, setAgentPanel] = useState<AgentPanelTarget | null>(panelFromUrl);
-  const openAgentPanel = useCallback((t: AgentPanelTarget) => {
-    const key = t.seatKey.startsWith(`${t.machineId}/`) ? t.seatKey : `${t.machineId}/${t.seatKey}`;
-
-    // Opening an agent never changes the focused rig: the panel opens on a new entry, `rig=` stays.
-    setAgentPanel({ machineId: t.machineId, seatKey: key, tab: t.tab ?? 'documents' });
-    // a new history entry, so Back closes the panel
-    writeParams({ agent: agentToParam(key) }, 'push', PANEL_ENTRY);
-  }, []);
-  const closePanelQuiet = useCallback(() => {
-    if (readUrlState().agent) {
-      writeParams({ agent: null }, 'replace');
-    }
-
-    setAgentPanel(null);
-  }, []);
-  const closeAgentPanel = useCallback(() => {
-    const st = window.history.state as { ar?: string } | null;
-
-    if (st?.ar === PANEL_ENTRY && readUrlState().agent) {
-      // the entry that opened it is the one before: go Back, and the pop handler closes it
-      window.history.back();
-
-      return;
-    }
-
-    writeParams({ agent: null }, 'replace');
-    setAgentPanel(null);
-  }, []);
+  const panel = useAgentPanel();
+  const { drop: dropPanel, restore: restorePanel } = panel;
 
   // The group shown under the nav follows the page, until the viewer opens another group.
   useEffect(() => setOpenGroup(null), [page]);
@@ -137,7 +113,7 @@ export function usePages({ frozen, ctx, onUrlRig }: UsePagesArgs): PageFrame {
   }, []);
 
   const rememberScroll = useCallback(() => {
-    scrollMemory.current.set(window.location.href, liveY.current);
+    scrollMemory.current.set(placeOf(window.location.href), liveY.current);
   }, []);
   const firstScroll = useRef(true);
 
@@ -179,10 +155,10 @@ export function usePages({ frozen, ctx, onUrlRig }: UsePagesArgs): PageFrame {
     (p: PageKey) => {
       // the panel belongs to the page it was opened on
       rememberScroll();
-      setAgentPanel(null);
+      dropPanel();
       setPage(p);
     },
-    [rememberScroll]
+    [rememberScroll, dropPanel]
   );
 
   // ---- the URL is the state: page pushes, Back and Forward restore -------------------------
@@ -204,7 +180,7 @@ export function usePages({ frozen, ctx, onUrlRig }: UsePagesArgs): PageFrame {
     }
 
     writeParams(
-      { page, agent: page === 'agent' && agentKey ? agentToParam(agentKey) : null },
+      { page, agent: page === 'agent' && agentKey ? agentToParam(agentKey) : null, tab: null },
       first ? 'replace' : 'push'
     );
     // agentKey is written by its own effect below
@@ -223,15 +199,15 @@ export function usePages({ frozen, ctx, onUrlRig }: UsePagesArgs): PageFrame {
       const p = urlPage() ?? 'wall';
 
       // popstate fires before the page re-renders: the scroll is still the page being left
-      scrollMemory.current.set(curHref.current, liveY.current);
+      scrollMemory.current.set(placeOf(curHref.current), liveY.current);
       curHref.current = window.location.href;
-      restoreY.current = scrollMemory.current.get(window.location.href) ?? 0;
+      restoreY.current = scrollMemory.current.get(placeOf(window.location.href)) ?? 0;
       setPage(p);
       if (p === 'agent') {
         setAgentKey(u.agent);
-        setAgentPanel(null);
+        dropPanel();
       } else {
-        setAgentPanel(panelFromUrl());
+        restorePanel();
       }
 
       onUrlRig?.(u.rig);
@@ -240,7 +216,7 @@ export function usePages({ frozen, ctx, onUrlRig }: UsePagesArgs): PageFrame {
     window.addEventListener('popstate', onPop);
 
     return () => window.removeEventListener('popstate', onPop);
-  }, [onUrlRig]);
+  }, [onUrlRig, dropPanel, restorePanel]);
 
   const openAgentPage = useCallback(
     (key: string) => {
@@ -250,11 +226,11 @@ export function usePages({ frozen, ctx, onUrlRig }: UsePagesArgs): PageFrame {
       }
 
       rememberScroll();
-      setAgentPanel(null);
+      dropPanel();
       setAgentKey(key);
       setPage('agent');
     },
-    [rememberScroll]
+    [rememberScroll, dropPanel]
   );
 
   // Clicking a group opens a page of that group: the one last visited there, else its first.
@@ -288,9 +264,9 @@ export function usePages({ frozen, ctx, onUrlRig }: UsePagesArgs): PageFrame {
     goTo,
     agentKey,
     openAgentPage,
-    openAgentPanel,
-    closeAgentPanel,
-    agentPanel,
+    openAgentPanel: panel.open,
+    closeAgentPanel: panel.close,
+    agentPanel: panel.target,
   };
   const Page = pageFor(page)?.component;
   const navView = navGroups().map((g) => ({
@@ -371,7 +347,7 @@ export function usePages({ frozen, ctx, onUrlRig }: UsePagesArgs): PageFrame {
     body,
     banner,
     openAgent: openAgentPage,
-    closePanelQuiet,
+    closePanelQuiet: panel.closeQuiet,
     ctx: fullCtx,
   };
 }

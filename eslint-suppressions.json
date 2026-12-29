@@ -1091,7 +1091,7 @@
       "count": 3
     },
     "sonarjs/cyclomatic-complexity": {
-      "count": 3
+      "count": 2
     }
   },
   "client/src/shell/StripShell.tsx": {

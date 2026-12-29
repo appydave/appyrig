@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { FleetMachine } from '@appydave/shared';
 import { blockedRows } from '@client/domain/fleet/blocked/rows.js';
-import type { MacSwitch } from '@client/domain/fleet/macs/macs.js';
+import { isShown, type MacSwitch } from '@client/domain/fleet/macs/macs.js';
 import { HiddenNote } from '@client/kit/macs/HiddenNote.js';
 import './blocked.css';
 
@@ -91,7 +91,7 @@ function useMenu() {
 export function BlockedMenu({ machines, macs, onOpen }: Props) {
   const { open, root, close, flip } = useMenu();
   const all = blockedRows(machines);
-  const rows = all.filter((r) => !macs.off.has(r.machineId));
+  const rows = all.filter((r) => isShown(macs.off, r.machineId));
   const pick = (key: string) => {
     close();
     onOpen(key);

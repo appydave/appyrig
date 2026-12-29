@@ -40,6 +40,8 @@ export interface AgentPanelTarget {
   machineId: string;
   seatKey: string;
   tab?: AgentPanelTab;
+  /** The panel says which tab the viewer chose, so it can be kept (set by the panel's host). */
+  onTab?: (tab: AgentPanelTab) => void;
 }
 
 /** What App lends every page: the fleet, the chosen rig, and the shell's navigation. */

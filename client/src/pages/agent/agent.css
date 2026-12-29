@@ -28,3 +28,30 @@
   flex-wrap: nowrap;
   flex-shrink: 0;
 }
+
+/* The header's badge and ⋯ button are taller than a line of text: centred in a taller row, neither is
+   cut off (baseline alignment in the one-line header pushed both past its edges). */
+.ar-agent .ar-agent-head .ar-page-head {
+  height: 40px;
+  align-items: center;
+}
+.ar-agent .ar-agent-head .ar-page-facts {
+  align-items: center;
+}
+
+/* "working" breathes: colour only, so nothing moves. */
+.ar-agent .ar-agent-head .state-badge[data-pip='working'],
+.apanel-head .state-badge[data-pip='working'] {
+  animation: agent-working 2s ease-in-out infinite;
+}
+@keyframes agent-working {
+  50% {
+    background: color-mix(in srgb, var(--ar-working) 38%, var(--ar-surface));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ar-agent .ar-agent-head .state-badge[data-pip='working'],
+  .apanel-head .state-badge[data-pip='working'] {
+    animation: none;
+  }
+}

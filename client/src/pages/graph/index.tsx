@@ -36,6 +36,8 @@ import {
   type PairEdge,
 } from '@client/domain/graph/model.js';
 import './graph.css';
+import { useFoldedMacs } from '@client/kit/macs/fold.js';
+import { MachineHead } from './MachineHead.js';
 
 /** A stable function that always calls the latest one: lets memo(RigBox) skip boxes whose rig has not changed. */
 function useStable<A extends unknown[], R>(fn: (...a: A) => R): (...a: A) => R {
@@ -277,12 +279,13 @@ function GraphPage({ ctx, focusChosen = false }: PageProps & { focusChosen?: boo
   const { openDocs, drawer: docsDrawer } = useDocsDrawer(ctx);
   const [pinned, setPinned] = useState<Pinned | null>(null);
 
+  const folds = useFoldedMacs('graph', ctx.pickedRig, ctx.focusNonce);
   // Stopped rigs are hidden unless asked for (or picked); a line to one is counted, not lost.
   const hiddenStopped = (r: GraphRig) => isStopped(r) && !showStopped && r.key !== picked;
   const shown = (r: GraphRig) => !hiddenStopped(r) && rigMatches(r, filter);
   const columns = graph.machines.map((m) => ({
     machine: m,
-    groups: [...m.rigs, ...(m.loose ? [m.loose] : [])].filter(shown),
+    groups: folds.has(m.id) ? [] : [...m.rigs, ...(m.loose ? [m.loose] : [])].filter(shown),
   }));
   const visible = new Set(columns.flatMap((c) => c.groups.map((g) => g.key)));
   const pairs = graph.pairs.filter((p) => visible.has(p.a) && visible.has(p.b));
@@ -649,19 +652,8 @@ function GraphPage({ ctx, focusChosen = false }: PageProps & { focusChosen?: boo
               data-testid="g2-machine"
               aria-label={`${machine.label}: ${gs.length} rigs`}
             >
-              <header className="g2-machine-head">
-                <b>{machine.label}</b>
-                <i>
-                  {machine.liveness} · {machine.rigs.length} rig
-                  {machine.rigs.length === 1 ? '' : 's'} ·{' '}
-                  {[...machine.rigs, ...(machine.loose ? [machine.loose] : [])].reduce(
-                    (n, r) => n + r.agents,
-                    0
-                  )}{' '}
-                  agents
-                </i>
-              </header>
-              {gs.length === 0 && (
+              <MachineHead machine={machine} folds={folds} machines={ctx.machines} />
+              {gs.length === 0 && !folds.has(machine.id) && (
                 <p className="quiet g2-col-empty" data-testid="g2-col-empty">
                   {filter
                     ? 'Nothing here matches the filter.'

@@ -85,6 +85,7 @@ describe('asks to David on hidden Macs', () => {
 
     expect(note).toHaveTextContent('1 ask on hidden Macs');
     expect(note.getAttribute('title')).toContain('1 more older than 3 days');
+    expect(note.getAttribute('title')).toContain('listed on Needs You');
     fireEvent.click(note);
     expect(button()).toBeNull();
     expect(new URLSearchParams(window.location.search).get('off')).toBe('none');

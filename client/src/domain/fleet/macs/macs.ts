@@ -54,6 +54,9 @@ export function visibleMachines<T extends { machine: { id: string } }>(
   return off.size ? machines.filter((m) => !off.has(m.machine.id)) : machines;
 }
 
+/** Whether this Mac is switched on. */
+export const isShown = (off: ReadonlySet<string>, id: string) => !off.has(id);
+
 /** How many of `items` sit on a switched-off Mac, and which Macs to turn on to see them. */
 export function onHiddenMacs(
   items: readonly { machineId: string }[],
