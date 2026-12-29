@@ -95,13 +95,17 @@ describe('Find agent', () => {
     press('ArrowDown');
 
     const key = selected().getAttribute('data-agent-key');
-    const extra = { ...seat, id: `aaa-first@${seat.rig}`, rig: seat.rig };
+    // a newcomer with the same name that sorts above everyone the query found
+    const extra = { ...seat, id: `${name}@000-first`, rig: '000-first' };
+    const count = rows().length;
 
     push([
       roamy,
       { ...m2, snapshot: { ...m2.snapshot, seats: [extra, ...m2.snapshot.seats] } },
       m4,
     ]);
+    expect(rows()).toHaveLength(count + 1);
+    expect(rows()[0]!.getAttribute('data-agent-key')).toBe(`m2/${extra.id}`);
     expect(selected().getAttribute('data-agent-key')).toBe(key);
   });
 
@@ -136,6 +140,8 @@ describe('the Mac switch', () => {
     expect(pill('roamy')).toHaveAttribute('aria-pressed', 'false');
     expect(address().get('off')).toBe('roamy');
 
+    const headings = () =>
+      [...document.querySelectorAll('.rd-machine-h')].map((h) => h.childNodes[1]!.textContent);
     const rigKeys = () =>
       screen
         .queryAllByTestId('drawer-rig')
@@ -143,6 +149,7 @@ describe('the Mac switch', () => {
 
     fireEvent.click(screen.getByTestId('rig-drawer-tab'));
     expect(rigKeys()).not.toContain('roamy');
+    expect(headings()).toEqual(['M2', 'M4']);
     first.view.unmount();
     history.replaceState(null, '', '/');
     start();
