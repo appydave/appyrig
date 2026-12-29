@@ -10,6 +10,7 @@ const PLAIN_REASON: Record<string, string> = {
   permission_request_unverified: 'May be asking for permission',
   selection_prompt: 'Wants you to pick an option',
   needs_input: 'Waiting for your answer',
+  dialog_owns_input: 'A dialog on its screen is waiting for you',
   usage_limit: 'Out of usage until the limit resets',
 };
 

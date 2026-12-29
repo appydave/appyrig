@@ -38,6 +38,17 @@ function useDismiss(open: boolean, root: RefObject<HTMLSpanElement | null>, clos
   }, [open, root, close]);
 }
 
+/** The list opens under its pill, pulled left as far as it takes to stay in the window. */
+function fitInWindow(list: HTMLDivElement | null) {
+  if (list) {
+    list.style.marginLeft = '0px';
+
+    const over = list.getBoundingClientRect().right - (window.innerWidth - 12);
+
+    list.style.marginLeft = `${Math.min(0, -over)}px`;
+  }
+}
+
 function BlockedRow({ row, onPick }: { row: Row; onPick: (key: string) => void }) {
   return (
     <button
@@ -103,7 +114,7 @@ export function BlockedMenu({ machines, macs, onOpen }: Props) {
         ▲ Blocked {rows.length || `· ${all.length} on hidden Macs`} ▾
       </button>
       {open && (
-        <div className="blocked-list" data-testid="blocked-list">
+        <div className="blocked-list" data-testid="blocked-list" ref={fitInWindow}>
           {rows.map((r) => (
             <BlockedRow key={r.key} row={r} onPick={pick} />
           ))}

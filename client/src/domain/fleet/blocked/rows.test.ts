@@ -15,6 +15,7 @@ describe('blockedRows', () => {
   it.each([
     ['hook_trust_gate', 'Wants you to review its hooks'],
     ['permission prompt', 'Asking for permission'],
+    ['dialog owns input', 'A dialog on its screen is waiting for you'],
     ['usage limit', 'Out of usage until the limit resets'],
     ['some_new_gate', 'Some new gate'],
     [null, 'Needs input (no reason given)'],
