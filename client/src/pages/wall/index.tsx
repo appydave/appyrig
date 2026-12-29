@@ -356,7 +356,7 @@ function WallPage({ ctx }: PageProps) {
   // and "Only this rig" narrows the Wall to it. A repeat pick (focusNonce) focuses again.
   const root = useRef<HTMLElement>(null);
   const picked = ctx.pickedRig;
-  const folds = useFoldedMacs('wall', picked, ctx.focusNonce);
+  const folds = useFoldedMacs('wall');
   const focusKey = picked?.key ?? null;
   const [only, setOnly] = useState(false);
 

@@ -279,7 +279,7 @@ function GraphPage({ ctx, focusChosen = false }: PageProps & { focusChosen?: boo
   const { openDocs, drawer: docsDrawer } = useDocsDrawer(ctx);
   const [pinned, setPinned] = useState<Pinned | null>(null);
 
-  const folds = useFoldedMacs('graph', ctx.pickedRig, ctx.focusNonce);
+  const folds = useFoldedMacs('graph');
   // Stopped rigs are hidden unless asked for (or picked); a line to one is counted, not lost.
   const hiddenStopped = (r: GraphRig) => isStopped(r) && !showStopped && r.key !== picked;
   const shown = (r: GraphRig) => !hiddenStopped(r) && rigMatches(r, filter);

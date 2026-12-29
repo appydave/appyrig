@@ -9,12 +9,6 @@ export interface Folds {
   toggle: (id: string) => void;
 }
 
-/** A rig the viewer picked: its Mac unfolds, so the pick is never a no-op. */
-interface Picked {
-  machineId: string;
-  key: string;
-}
-
 const keyFor = (screen: string) => `appyrig.v2.folded.${screen}`;
 
 function readFolded(screen: string): string[] {
@@ -23,8 +17,27 @@ function readFolded(screen: string): string[] {
   return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : [];
 }
 
+/** The screens a rig pick can scroll to. The drawer keeps its own folds: a pick there is on show. */
+const PICK_SCREENS = ['wall', 'graph'];
+const UNFOLD = 'appyrig:unfold';
+
+/**
+ * The viewer picked a rig on this Mac, so it unfolds on the screens that show the pick, mounted or
+ * not. Only a real pick calls this: a reload, a page change or Back leaves folds as they are.
+ */
+export function unfoldMac(id: string): void {
+  for (const screen of PICK_SCREENS) {
+    writeStoredJson(
+      keyFor(screen),
+      readFolded(screen).filter((x) => x !== id)
+    );
+  }
+
+  window.dispatchEvent(new CustomEvent(UNFOLD, { detail: id }));
+}
+
 /** The Macs folded on one screen, remembered in this browser. Each screen keeps its own. */
-export function useFoldedMacs(screen: string, picked?: Picked | null, nonce?: number): Folds {
+export function useFoldedMacs(screen: string): Folds {
   const [ids, setIds] = useState(() => readFolded(screen));
   const change = useCallback(
     (next: (was: string[]) => string[]) =>
@@ -44,12 +57,20 @@ export function useFoldedMacs(screen: string, picked?: Picked | null, nonce?: nu
   );
 
   useEffect(() => {
-    if (picked) {
-      change((was) => was.filter((x) => x !== picked.machineId));
+    if (!PICK_SCREENS.includes(screen)) {
+      return;
     }
-    // a new pick, or the same rig picked again
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [picked?.key, nonce]);
+
+    const unfold = (e: Event) => {
+      if (e instanceof CustomEvent) {
+        setIds((was) => was.filter((x) => x !== e.detail));
+      }
+    };
+
+    window.addEventListener(UNFOLD, unfold);
+
+    return () => window.removeEventListener(UNFOLD, unfold);
+  }, [screen]);
 
   return { has: (id) => ids.includes(id), toggle };
 }

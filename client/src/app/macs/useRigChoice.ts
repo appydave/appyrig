@@ -4,6 +4,7 @@ import type { FleetMachine } from '@appydave/shared';
 import { busiestRig } from '@client/domain/fleet/rigs.js';
 import { listRigs } from '@client/domain/fleet/views/core/rigList.js';
 import type { RigRef } from '@client/domain/fleet/views/core/types.js';
+import { unfoldMac } from '@client/kit/macs/fold.js';
 import { readUrlState, rigToParam, writeParams } from '@client/shell/urlState.js';
 
 /** The chosen rig's key and whether the viewer picked it (the first default is no pick). */
@@ -13,6 +14,8 @@ function useRigKey() {
   /** Bumped on every rig pick (even a repeat), so a fleet page can re-focus the rig. */
   const [focusNonce, setFocusNonce] = useState(0);
   const chooseRig = useCallback((key: string) => {
+    // a rig key is `machine:rig`
+    unfoldMac(key.slice(0, key.indexOf(':')));
     setFocusNonce((n) => n + 1);
     writeParams({ rig: rigToParam(key) }, 'replace');
     setRigKey(key);

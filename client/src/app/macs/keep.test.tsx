@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { FLEET_EVENTS } from '@appydave/shared';
 import App from '@client/app/App.js';
@@ -95,6 +95,81 @@ describe('folding a Mac', () => {
     fireEvent.click(fold(wallMac('Roamy')));
     fireEvent.click(within(drawerMac(drawer(), 'Roamy')).getAllByTestId('drawer-rig')[0]!);
     expect(groups(wallMac('Roamy'))).toBeGreaterThan(0);
+  });
+});
+
+const panelGone = () => waitFor(() => expect(screen.queryByTestId('agent-panel')).toBeNull());
+
+describe('a folded Mac stays folded when one of its rigs was picked earlier', () => {
+  /** A Roamy rig picked from the drawer, then Roamy folded on the Wall. */
+  const pickThenFold = () => {
+    const view = start('/');
+
+    fireEvent.click(within(drawerMac(drawer(), 'Roamy')).getAllByTestId('drawer-rig')[0]!);
+    fireEvent.click(fold(wallMac('Roamy')));
+    expect(groups(wallMac('Roamy'))).toBe(0);
+    expect(new URLSearchParams(window.location.search).get('rig')).toContain('@roamy');
+
+    return view;
+  };
+
+  it('through a reload', () => {
+    pickThenFold().unmount();
+    start();
+    expect(groups(wallMac('Roamy'))).toBe(0);
+  });
+
+  it('through opening and closing the Agent panel', async () => {
+    pickThenFold();
+    fireEvent.keyDown(window, { key: 'k', metaKey: true });
+    fireEvent.keyDown(screen.getByTestId('find-input'), { key: 'Enter' });
+    fireEvent.click(screen.getByTestId('apanel-close'));
+    await panelGone();
+    await new Promise<void>((done) => queueMicrotask(done));
+    expect(groups(wallMac('Roamy'))).toBe(0);
+  });
+
+  it('through another page and back, by the menu and by Back', async () => {
+    pickThenFold();
+    fireEvent.click(screen.getByTestId('ar-group-work'));
+    fireEvent.click(screen.getByTestId('ar-group-fleet'));
+    expect(groups(wallMac('Roamy'))).toBe(0);
+    fireEvent.click(screen.getByTestId('ar-group-work'));
+    history.back();
+    await waitFor(() => expect(screen.getAllByTestId('ar-wall-machine').length).toBeGreaterThan(0));
+    expect(groups(wallMac('Roamy'))).toBe(0);
+  });
+
+  it('but a pick made on another page unfolds it', () => {
+    pickThenFold();
+    fireEvent.click(screen.getByTestId('ar-group-work'));
+    fireEvent.click(within(drawerMac(drawer(), 'Roamy')).getAllByTestId('drawer-rig')[0]!);
+    fireEvent.click(screen.getByTestId('ar-group-fleet'));
+    expect(groups(wallMac('Roamy'))).toBeGreaterThan(0);
+  });
+});
+
+describe('the scroll place', () => {
+  it('survives switching a Mac before going Back', async () => {
+    let y = 0;
+
+    vi.spyOn(window, 'scrollY', 'get').mockImplementation(() => y);
+
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(((_x: number, to: number) => {
+      y = to;
+    }) as typeof window.scrollTo);
+
+    start('/');
+    y = 300;
+    fireEvent.scroll(window);
+    fireEvent.click(screen.getByTestId('ar-group-work'));
+    expect(y).toBe(0);
+    // the browser says so when the new page jumps to the top
+    fireEvent.scroll(window);
+    fireEvent.click(within(q('[data-machine-id="m4"]')).getByTestId('mac-switch'));
+    history.back();
+    await waitFor(() => expect(scrollTo).toHaveBeenLastCalledWith(0, 300));
+    vi.restoreAllMocks();
   });
 });
 
