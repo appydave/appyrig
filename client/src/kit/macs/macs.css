@@ -52,3 +52,10 @@
   opacity: 0.45;
   cursor: default;
 }
+
+/* The Agent panel narrows the page: the pills keep to their switch so the strip stays one row and
+   nothing below it moves. */
+html[data-agent-panel='peek'] .ar-app .mac-only,
+html[data-agent-panel='peek'] .ar-app .mac-all {
+  display: none;
+}
