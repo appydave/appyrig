@@ -128,4 +128,17 @@ describe('Needs You from OpenRig’s attention list', () => {
     expect(screen.getByText('m2 queue ask')).toBeInTheDocument();
     expect(screen.getByTestId('ny-list-note')).toHaveTextContent('M2: queue unavailable');
   });
+
+  it('folds several unread sources into one count, named on hover', async () => {
+    const note = (source: string) => ({ source, state: 'partial', detail: 'made up' });
+
+    await show(
+      listed([entry('health:1', { kind: 'update' })], [note('proof: a'), note('proof: b')])
+    );
+
+    const line = screen.getByTestId('ny-list-note');
+
+    expect(line).toHaveTextContent('M2: 2 sources not read whole');
+    expect(line.getAttribute('title')).toContain('proof: b partial');
+  });
 });
