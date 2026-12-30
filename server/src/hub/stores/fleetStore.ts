@@ -15,6 +15,7 @@ import {
   MachineSnapshotSchema,
   SeatHistorySchema,
   HANDOFF_STORE_MAX,
+  OPEN_QUEUE_STATES,
   HANDOFF_BODY_MAX,
   type HandoffBodies,
   type FleetMachine,
@@ -75,6 +76,11 @@ export interface FleetStoreOptions {
  * on a graceful shutdown (flush()). A crash loses at most the last 20 s of a machine's state.
  */
 const PERSIST_EVERY_MS = 20_000;
+/**
+ * Added to an open row's age when choosing which queue bodies to drop, so an open row is kept ahead of
+ * any closed one however old it is: larger than any date.
+ */
+const OPEN_FIRST_MS = 1e15;
 
 export interface LivenessChange {
   machine: string;
@@ -387,7 +393,7 @@ export class FleetStore {
       const created = new Map(
         (this.machines.get(b.machineId)?.snapshot.queue ?? []).map((q) => [
           q.id,
-          Date.parse(q.createdAt),
+          Date.parse(q.createdAt) + (OPEN_QUEUE_STATES.includes(q.state) ? OPEN_FIRST_MS : 0),
         ])
       );
       const oldestFirst = [...m.keys()].sort(oldestThenId(created));

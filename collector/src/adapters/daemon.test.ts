@@ -1,9 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { parseGraphEdges, parseNodes, parsePs, parseQueue } from './daemon.js';
+import { parseGraphEdges, parseNodes, parsePs } from './daemon.js';
+import { mergeQueue } from './rows/queue.js';
 import { QueueItemSchema } from '@appydave/shared';
 import { readFixtureJson } from './fixtureSources.js';
 import { SeatSchema } from '@appydave/shared';
 import { redactDeep } from '@collector/redact.js';
+
+const parseQueue = (raw: unknown) => mergeQueue(raw, null).queue;
 
 const KERNEL = 'roamy--api-rig-kernel-01M4B5W1CNTZHHD8SY77Y03229-nodes.json';
 const syn = (name: string) => `synthetic/roamy--api-rig-starter-nodes--${name}.json`;

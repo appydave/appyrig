@@ -83,3 +83,40 @@ describe('queue body store cap (QA D1)', () => {
     expect(kept).toHaveLength(HANDOFF_STORE_MAX);
   });
 });
+
+describe('queue body store cap and open rows', () => {
+  it('keeps the body of an old open row over newer closed ones', () => {
+    const store = new FleetStore();
+    const ids = Array.from(
+      { length: HANDOFF_STORE_MAX + 1 },
+      (_, i) => `q${String(i).padStart(5, '0')}`
+    );
+    const snap = loadSnapshot('roamy');
+
+    store.put({
+      ...snap,
+      queue: ids.map((id, i) => {
+        const at = new Date(Date.parse('2026-10-01T00:00:00.000Z') + i * 60_000).toISOString();
+
+        return {
+          id,
+          source: 'a@r',
+          destination: 'b@r',
+          // the oldest row of all is still open
+          state: i === 0 ? 'blocked' : 'done',
+          priority: null,
+          tags: [],
+          summary: null,
+          createdAt: at,
+          updatedAt: at,
+        };
+      }),
+    } as MachineSnapshot);
+    for (let i = 0; i < ids.length; i += 100) {
+      store.putHandoffs(bodies(ids.slice(i, i + 100)));
+    }
+
+    expect(store.getHandoff('roamy', ids[0]!)).toBeDefined();
+    expect(store.getHandoff('roamy', ids[1]!)).toBeUndefined();
+  });
+});

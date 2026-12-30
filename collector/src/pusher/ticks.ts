@@ -1,6 +1,7 @@
 import {
   HUB_CAPS,
   namesV2Key,
+  stripOpenQueue,
   stripSpecFields,
   stripV2Fields,
   type MachineSnapshot,
@@ -12,6 +13,7 @@ import { errorMessage } from '@collector/adapters/narrow/errors.js';
 import type { AckResult } from '@collector/pusher/emitAcked.js';
 import type { HubCaps } from '@collector/pusher/caps/hubCaps.js';
 import type { QuietLog } from '@collector/pusher/quietLog.js';
+import { fitLine, fitQueue } from '@collector/pusher/size/fitQueue.js';
 import { isOversize, oversizeLine } from '@collector/pusher/size/payloadSize.js';
 
 /** What a loop needs from the pusher, as functions so no copy of its state goes stale. */
@@ -127,6 +129,20 @@ async function buildWhileOn(job: SnapshotJob, on: LoopDeps): Promise<MachineSnap
   return stillOn() ? built : null;
 }
 
+/** The snapshot in the shape this hub takes, and whether that carries anything an older one refuses. */
+function shapeFor(caps: HubCaps, built: MachineSnapshot) {
+  const sendV2 = caps.offers(HUB_CAPS.V2_FIELDS);
+  const sendSpec = caps.offers(HUB_CAPS.SPEC_FIELDS);
+  const sendOpen = caps.offers(HUB_CAPS.QUEUE_OPEN);
+  const v2 = sendV2 ? built : stripV2Fields(built);
+  const spec = sendSpec ? v2 : stripSpecFields(v2);
+
+  return {
+    whole: sendOpen ? spec : stripOpenQueue(spec),
+    sentNewFields: sendV2 || sendSpec || sendOpen,
+  };
+}
+
 /**
  * One snapshot push: wait for the hub's caps, build, strip what the hub did not advertise, then
  * send, unless it is over the size guard: sending that would only cost the connection, every tick.
@@ -139,10 +155,13 @@ export async function pushSnapshot(job: SnapshotJob, on: LoopDeps): Promise<void
     return;
   }
 
-  const sendV2 = job.caps.offers(HUB_CAPS.V2_FIELDS);
-  const sendSpec = job.caps.offers(HUB_CAPS.SPEC_FIELDS);
-  const v2 = sendV2 ? built : stripV2Fields(built);
-  const snapshot = sendSpec ? v2 : stripSpecFields(v2);
+  const { whole, sentNewFields } = shapeFor(job.caps, built);
+  const snapshot = fitQueue(whole);
+  const cut = fitLine(whole, snapshot);
+
+  if (cut) {
+    job.log(cut);
+  }
 
   if (isOversize(snapshot)) {
     job.note(oversizeLine('snapshot'));
@@ -152,7 +171,7 @@ export async function pushSnapshot(job: SnapshotJob, on: LoopDeps): Promise<void
 
   const ack = await job.push(snapshot);
 
-  learnFromAck(job, ack, sendV2 || sendSpec);
+  learnFromAck(job, ack, sentNewFields);
   job.note(ackLine(ack, job.ackTimeoutMs, job.intervalMs));
 }
 

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NOW, SNAPSHOT_CASES } from '@collector/snapshotCases.js';
 import type { AckResult } from './emitAcked.js';
 import type { HubCaps } from './caps/hubCaps.js';
+import type { MachineSnapshot } from '@appydave/shared';
 import { loop, pushSnapshot, type LoopDeps, type SnapshotJob } from './ticks.js';
 
 /** G04 · the pusher's loop: runs a step while connected, logs a throw, and never re-arms once stopped. */
@@ -135,5 +136,54 @@ describe('Feature: a snapshot push re-checks the connection after its build', ()
 
     await pushSnapshot(job, deps);
     expect(push).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('Feature: a queue longer than 500 goes only to a hub that takes it', () => {
+  const pushed = async (caps: string[]) => {
+    const base = await SNAPSHOT_CASES[0]![1]();
+    const sent: MachineSnapshot[] = [];
+    const job: SnapshotJob = {
+      caps: {
+        current: () => new Set(caps),
+        offers: (c) => caps.includes(c),
+        learn: () => {},
+        refuseV2: () => {},
+        reset: () => {},
+        waitForFirst: async () => {},
+      },
+      build: async () => ({
+        ...base,
+        queue: Array.from({ length: 600 }, (_, i) => ({ ...base.queue[0]!, id: `q-${i}` })),
+        queueInfo: { closedSince: null, openLeftOut: 0, badRows: 0 },
+      }),
+      push: async (s) => {
+        sent.push(s);
+
+        return { ok: true, receivedAt: NOW.toISOString() };
+      },
+      note: () => {},
+      log: () => {},
+      intervalMs: 3000,
+      ackTimeoutMs: 1000,
+    };
+
+    await pushSnapshot(job, { isStopped: () => false, connected: () => true, note: () => {} });
+
+    return sent[0]!;
+  };
+
+  it('Scenario: an older hub gets 500 rows and no queueInfo', async () => {
+    const got = await pushed([]);
+
+    expect(got.queue).toHaveLength(500);
+    expect(got.queueInfo).toBeUndefined();
+  });
+
+  it('Scenario: a hub with queue-open gets every row', async () => {
+    const got = await pushed(['queue-open']);
+
+    expect(got.queue).toHaveLength(600);
+    expect(got.queueInfo).toBeDefined();
   });
 });

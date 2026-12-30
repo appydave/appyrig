@@ -267,8 +267,15 @@ export const RigSummarySchema = z.strictObject({
 });
 export type RigSummary = z.infer<typeof RigSummarySchema>;
 
-/** One queue row, body-free. The collector keeps the most recent QUEUE_MAX_ITEMS. */
+/**
+ * One queue row, body-free. The collector keeps the most recently updated QUEUE_MAX_ITEMS, and, for a
+ * hub with HUB_CAPS.QUEUE_OPEN, every open row as well (so a list may be longer, up to QUEUE_ROWS_MAX).
+ */
 export const QUEUE_MAX_ITEMS = 500;
+/** The most rows a snapshot's queue may carry: the newest window plus the open rows. */
+export const QUEUE_ROWS_MAX = 5000;
+/** OpenRig's open states: the ones its seat counts are made of. */
+export const OPEN_QUEUE_STATES: readonly string[] = ['pending', 'in-progress', 'blocked'];
 /** Longest free-text queue field kept (closure, blocked-on, intent, tier). */
 export const QUEUE_NOTE_MAX = 200;
 export const QueueItemSchema = z.strictObject({
@@ -293,6 +300,18 @@ export const QueueItemSchema = z.strictObject({
   tier: z.string().min(1).max(QUEUE_NOTE_MAX).optional(),
 });
 export type QueueItem = z.infer<typeof QueueItemSchema>;
+
+/** What the queue list leaves out, so a cut list is never mistaken for a whole one. */
+const QueueInfoSchema = z.strictObject({
+  /** Closed rows updated before this were left out. Null = no closed row was left out. */
+  closedSince: isoDate.nullable(),
+  /** Open rows not in the list. 0 = every open row is here; null = the open rows were not read by themselves. */
+  openLeftOut: z.number().int().nonnegative().nullable(),
+  /** Rows OpenRig sent that could not be read, and were dropped. */
+  badRows: z.number().int().nonnegative(),
+});
+
+export type QueueInfo = z.infer<typeof QueueInfoSchema>;
 
 /** Per-source health, so "no seats" and "could not read" never look the same. */
 export const SourceHealthSchema = z.strictObject({
@@ -358,7 +377,9 @@ export const MachineSnapshotSchema = z.strictObject({
   }),
   rigs: z.array(RigSummarySchema),
   seats: z.array(SeatSchema),
-  queue: z.array(QueueItemSchema).max(QUEUE_MAX_ITEMS),
+  queue: z.array(QueueItemSchema).max(QUEUE_ROWS_MAX),
+  /** Sent ONLY to a hub that advertised HUB_CAPS.QUEUE_OPEN (see stripOpenQueue). Absent = not said. */
+  queueInfo: QueueInfoSchema.optional(),
   /** Optional and additive (v1.1): older collectors omit it. Deploy the hub before the collectors. */
   account: AccountUsageSchema.nullable().optional(),
   /** v1.4 · S6, optional and additive: older collectors omit it (the hub then says "no health data yet"). Hub first. */
@@ -413,6 +434,8 @@ export const HUB_CAPS = {
   RIG_SPECS: 'rig-specs',
   /** N10: the hub listens for `collector:rigcommands` (the machine's log of `rig` commands). */
   RIG_COMMANDS: 'rig-commands',
+  /** The snapshot's queue may be longer than QUEUE_MAX_ITEMS and carry `queueInfo`. */
+  QUEUE_OPEN: 'queue-open',
 } as const;
 
 export const V2_SEAT_KEYS = ['tmuxAttachCommand'] as const;
@@ -451,6 +474,32 @@ export function stripSpecFields(snapshot: MachineSnapshot): MachineSnapshot {
   };
 }
 
+/** The snapshot as a hub without HUB_CAPS.QUEUE_OPEN accepts it: the newest rows only, no `queueInfo`. */
+export function stripOpenQueue(snapshot: MachineSnapshot): MachineSnapshot {
+  const { queueInfo, ...rest } = snapshot;
+  const bad = queueInfo?.badRows ?? 0;
+  const daemon = rest.sources.daemon;
+  const said = `${bad} queue row(s) unreadable, dropped`;
+
+  return {
+    ...rest,
+    queue: rest.queue.slice(0, QUEUE_MAX_ITEMS),
+    // an older hub has nowhere else to show a dropped row
+    ...(bad > 0
+      ? {
+          sources: {
+            ...rest.sources,
+            daemon: {
+              ...daemon,
+              ok: false,
+              error: daemon.error ? `${daemon.error} | ${said}` : said,
+            },
+          },
+        }
+      : {}),
+  };
+}
+
 /**
  * True when a hub refusal message names a v2-only or spec-only key (an older strict hub:
  * "Unrecognized key").
@@ -458,6 +507,7 @@ export function stripSpecFields(snapshot: MachineSnapshot): MachineSnapshot {
 export function namesV2Key(message: string): boolean {
   return (
     [...V2_SEAT_KEYS, ...V2_QUEUE_KEYS].some((k) => message.includes(k)) ||
-    SPEC_RIG_KEYS.some((k) => message.includes(`"${k}"`))
+    SPEC_RIG_KEYS.some((k) => message.includes(`"${k}"`)) ||
+    message.includes('"queueInfo"')
   );
 }

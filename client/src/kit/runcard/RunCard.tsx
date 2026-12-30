@@ -8,7 +8,7 @@ import PlanStrip from './PlanStrip.js';
 import RunOutputs from './RunOutputs.js';
 import { changeOrders, planIn, type PlanSource } from '@client/domain/fleet/plan.js';
 import { rigQueue } from '@client/domain/fleet/views/core/queue.js';
-import { queueCapped } from '@client/domain/fleet/views/core/queueCap.js';
+import { openRowsCut } from '@client/domain/fleet/views/core/queueCap.js';
 import {
   RUN_WORD,
   clip,
@@ -238,7 +238,7 @@ export default function RunCard({ machine, rig, now, socket, details }: Props) {
   // open items wait on David (a count only; Details lists them).
   // QA MEDIUM-1: open items to David plus the FliStudio gates Details lists, so the two agree.
   const waiting = model.toDavid.length + (typeof gates === 'number' ? gates : 0);
-  const waitingWords = waitingPhrase(waiting, gates, queueCapped(machine));
+  const waitingWords = waitingPhrase(waiting, gates, openRowsCut(machine));
   const lastWords = last
     ? `${ended ? 'ended with' : 'last'}: ${clip(last.text, 110)}`
     : 'no handoffs yet';

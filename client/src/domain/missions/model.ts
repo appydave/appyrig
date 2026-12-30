@@ -15,7 +15,7 @@ import { realNames } from '@client/domain/fleet/realNames.js';
 const WHOLE_MISSION = '(whole mission)';
 
 /** Closed states that mean the work did NOT get done. Other closed states (done, handed-off, closed) count as done. */
-const NOT_DONE = new Set(['cancelled', 'canceled', 'rejected', 'expired']);
+const NOT_DONE = new Set(['cancelled', 'canceled', 'rejected', 'expired', 'failed', 'denied']);
 
 type Outcome = 'open' | 'done' | 'closed-not-done';
 

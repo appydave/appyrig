@@ -13,6 +13,7 @@ import {
   SeatDocIdSchema,
   SeatLoadoutSchema,
   SeatSchema,
+  stripOpenQueue,
   stripSeatSpec,
   stripSpecFields,
   type MachineSnapshot,
@@ -131,7 +132,7 @@ describe('wire contract vs the 37947da base', () => {
     ['RigFileMeta', RigFileMetaSchema as unknown as Obj, BASE.rigFileMeta, []],
     ['RigFilesOutput', RigFilesOutputSchema as unknown as Obj, BASE.rigFilesOutput, ['specFiles']],
     ['RigFilesPush', RigFilesPushSchema as unknown as Obj, BASE.rigFilesPush, []],
-    ['MachineSnapshot', MachineSnapshotSchema as unknown as Obj, BASE.snapshot, []],
+    ['MachineSnapshot', MachineSnapshotSchema as unknown as Obj, BASE.snapshot, ['queueInfo']],
   ];
 
   it.each(schemas)(
@@ -149,6 +150,24 @@ describe('wire contract vs the 37947da base', () => {
     const caps = Object.values(HUB_CAPS) as string[];
 
     expect(BASE.caps.filter((c) => !caps.includes(c))).toEqual([]);
+  });
+
+  it('a snapshot stripped for an older hub has no queueInfo and at most 500 queue rows', () => {
+    const snap = {
+      queue: Array.from({ length: 700 }, (_, i) => ({ id: `q${i}` })),
+      queueInfo: { closedSince: null, openLeftOut: 0, badRows: 0 },
+      sources: { daemon: { ok: true, error: null, version: null } },
+    } as MachineSnapshot;
+    const old = stripOpenQueue(snap);
+
+    expect(Object.keys(old)).not.toContain('queueInfo');
+    expect(old.queue).toHaveLength(500);
+    expect(old.queue[0]!.id).toBe('q0');
+    expect(old.sources.daemon.ok).toBe(true);
+    // it has nowhere else to show a dropped row, so the source says it
+    expect(
+      stripOpenQueue({ ...snap, queueInfo: { ...snap.queueInfo!, badRows: 2 } }).sources.daemon
+    ).toMatchObject({ ok: false, error: '2 queue row(s) unreadable, dropped' });
   });
 
   it("the seat-document ids are exactly the ones the client's Record<LoadoutLayerId, …> lists", () => {

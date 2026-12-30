@@ -14,6 +14,8 @@ const CLOSED = new Set([
   'canceled',
   'rejected',
   'expired',
+  'failed',
+  'denied',
 ]);
 
 /** A stuck-sweep item: the sweeper's own nudge, never real work, so no view counts it. */

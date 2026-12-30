@@ -7,7 +7,7 @@ import {
   type Timeline,
 } from '@client/domain/fleet/timeline.js';
 import { endpointRig, isOpen, rigQueue } from '@client/domain/fleet/views/core/queue.js';
-import { queueCapped } from '@client/domain/fleet/views/core/queueCap.js';
+import { openRowsCut } from '@client/domain/fleet/views/core/queueCap.js';
 import { median } from '@client/domain/fleet/views/core/stats.js';
 import { STALE_MS } from '@client/domain/fleet/views/core/time.js';
 
@@ -150,7 +150,7 @@ export function buildRun(fm: FleetMachine, rig: string, now: number): RunView | 
     fresh: fresh.length,
     open: open.length,
     stopped: !!lastPhase && dotState(lastPhase.last.state) === 'stopped',
-    capped: queueCapped(fm),
+    capped: openRowsCut(fm),
   });
 
   // Who waited on whom: per sender → receiver, inside the rig (David and other rigs are flags, not seats).

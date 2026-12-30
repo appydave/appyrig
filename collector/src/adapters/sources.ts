@@ -5,13 +5,8 @@ import { createLaunchSpecs, createSpecIndex } from './rig/specs.js';
 import { createHealthSampler } from './health.js';
 import { createLaunchReader } from './narrow/launchRecords.js';
 import { createVersionReader } from './narrow/versionReader.js';
-import {
-  parseGraphEdges,
-  parseNodesWithRefs,
-  parsePs,
-  parseQueue,
-  parseQueueBodies,
-} from './daemon.js';
+import { parseGraphEdges, parseNodesWithRefs, parsePs } from './daemon.js';
+import { createQueueReader } from './rows/readQueue.js';
 import { capturePaneArgs, isNoServer, LIST_PANES_ARGS, parsePanes } from './tmux.js';
 import { AGENT_LIST_ARGS, parseAgentList } from './viewer.js';
 import type { RigEdge, RigSummary } from '@appydave/shared';
@@ -74,6 +69,10 @@ function forgetGoneRigs(cache: Map<string, unknown>, rigs: RigSummary[]): void {
     }
   }
 }
+
+/** One line for the rig and seat rows that were dropped, naming the first few. */
+const droppedWarning = (bad: string[]): string[] =>
+  bad.length > 0 ? [`${bad.length} row(s) dropped: ${bad.slice(0, 3).join(' | ')}`] : [];
 
 export function assertLoopback(url: string): void {
   const host = new URL(url).hostname;
@@ -138,41 +137,7 @@ export function createSources(opts: SourceOptions = {}): Sources {
     return res.json();
   };
 
-  let queueCache: {
-    at: number;
-    value: ReturnType<typeof parseQueue>;
-    bodies: Map<string, string>;
-  } | null = null;
-  const readQueue = async () => {
-    if (queueCache && Date.now() - queueCache.at < queueTtl) {
-      return queueCache.value;
-    }
-
-    const r = await run(rigBin, [
-      'queue',
-      'list',
-      '-a',
-      '-A',
-      '--full',
-      '--json',
-      '--limit',
-      '5000',
-    ]);
-
-    if (r.code !== 0) {
-      throw new Error(`rig queue list exited ${r.code}: ${r.stderr.trim().slice(0, 200)}`);
-    }
-
-    const parsedJson: unknown = JSON.parse(r.stdout);
-
-    queueCache = {
-      at: Date.now(),
-      value: parseQueue(parsedJson),
-      bodies: parseQueueBodies(parsedJson),
-    };
-
-    return queueCache.value;
-  };
+  const queueReader = createQueueReader(run, rigBin, queueTtl);
 
   /**
    * D09 W2: each rig's planned edges, by rig id. They change only when a rig is relaunched (which
@@ -213,7 +178,9 @@ export function createSources(opts: SourceOptions = {}): Sources {
 
   return {
     async daemon(): Promise<DaemonRead> {
-      const rigs = parsePs(await getJson('/api/ps'));
+      const badRows: string[] = [];
+      const onBad = (why: string) => badRows.push(why);
+      const rigs = parsePs(await getJson('/api/ps'), onBad);
       const seats: DaemonRead['seats'] = [];
       const failures: string[] = [];
       const dirs = new Map<string, string>();
@@ -223,7 +190,8 @@ export function createSources(opts: SourceOptions = {}): Sources {
       for (const rig of rigs) {
         try {
           const read = parseNodesWithRefs(
-            await getJson(`/api/rigs/${encodeURIComponent(rig.id)}/nodes`)
+            await getJson(`/api/rigs/${encodeURIComponent(rig.id)}/nodes`),
+            onBad
           );
 
           seats.push(...read.seats);
@@ -248,23 +216,20 @@ export function createSources(opts: SourceOptions = {}): Sources {
 
       // Partial success: a rig or the queue that cannot be read is reported in `warnings` (the
       // builder turns them into sources.daemon.ok=false) while everything readable still shows.
+      const launchWarnings = await launch.read(rigs);
+      const { queue, queueInfo, warnings: queueWarnings } = await queueReader.part();
       const warnings = [
         ...failures.map((f) => `nodes unreadable for ${f}`),
         ...graphFailures.map((f) => `graph unreadable for ${f} (no planned lines)`),
-        ...(await launch.read(rigs)),
+        ...launchWarnings,
+        ...queueWarnings,
+        ...droppedWarning(badRows),
       ];
-      let queue: DaemonRead['queue'] = [];
-
-      try {
-        queue = await readQueue();
-      } catch (e) {
-        warnings.push(`queue unreadable: ${errorMessage(e)}`);
-      }
 
       agentDirs = dirs;
       agentRefs = refs;
 
-      return { version: await readVersion(), rigs, seats, queue, warnings };
+      return { version: await readVersion(), rigs, seats, queue, queueInfo, warnings };
     },
 
     async tmuxPanes(): Promise<TmuxPane[]> {
@@ -300,11 +265,7 @@ export function createSources(opts: SourceOptions = {}): Sources {
     launchPaths: launch.paths,
     agentRefs: () => agentRefs,
     /** Bodies from the latest queue read (reads it if it is stale). */
-    async queueBodies() {
-      await readQueue();
-
-      return queueCache?.bodies ?? new Map<string, string>();
-    },
+    queueBodies: queueReader.bodies,
     ...specSource(opts.specFolders, launch.paths),
     async viewerAgents(): Promise<ViewerAgent[]> {
       const r = await run(viewerBin, AGENT_LIST_ARGS);

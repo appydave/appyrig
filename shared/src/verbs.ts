@@ -5,6 +5,7 @@ import {
   LivenessSchema,
   MachineIdentitySchema,
   QUEUE_MAX_ITEMS,
+  QUEUE_ROWS_MAX,
   QueueItemSchema,
   RigSummarySchema,
   SeatSchema,
@@ -54,7 +55,13 @@ export const QueueListInputSchema = z.strictObject({
   machine: MachineId.optional().describe('only this machine'),
   state: z.string().min(1).optional().describe('only rows in this state, e.g. pending'),
   destination: z.string().min(1).optional().describe('only rows sent to this seat'),
-  limit: z.number().int().min(1).max(QUEUE_MAX_ITEMS).optional().describe('most recent N'),
+  limit: z
+    .number()
+    .int()
+    .min(1)
+    .max(QUEUE_ROWS_MAX)
+    .optional()
+    .describe(`most recent N (default ${QUEUE_MAX_ITEMS})`),
 });
 
 export const MachineFilterSchema = z.strictObject({
