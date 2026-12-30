@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
-import type { AttentionListOutput, FleetMachine, QueueItem } from '@appydave/shared';
-import { fleetMachine, snapshot } from '@client/test/fleetFixtures.js';
+import type { AttentionListOutput, FleetMachine } from '@appydave/shared';
 import { NEEDS_YOU_STALE_MS } from '@client/domain/needs-you/model.js';
 import { answeringSocket, pageCtx } from '@client/pages/page-test-kit.js';
+import { machineHolding, pendingAsk } from '@client/test/queueFixtures.js';
 import { page as needsYou } from './index.js';
 
 const NOW = Date.parse('2026-10-18T12:00:00.000Z');
@@ -11,27 +11,10 @@ const H = 3600_000;
 const ago = (ms: number) => new Date(NOW - ms).toISOString();
 
 /** M2 and Roamy, each with one queue ask to David. */
-function twoMachines(): FleetMachine[] {
-  const ask = (id: string): QueueItem => ({
-    id,
-    source: 'orch-lead@fernbed-team',
-    destination: 'human@kernel',
-    state: 'pending',
-    priority: null,
-    tags: [],
-    summary: id,
-    createdAt: ago(H),
-    updatedAt: ago(H),
-  });
-
-  return ['m2', 'roamy'].map((id) => {
-    const fm = fleetMachine(snapshot(id === 'm2' ? 'm2' : 'roamy--blocked'));
-
-    fm.snapshot = { ...fm.snapshot, queue: [ask(`${id} queue ask`)] };
-
-    return fm;
-  });
-}
+const twoMachines = (): FleetMachine[] => [
+  machineHolding('m2', pendingAsk('m2 queue ask', ago(H))),
+  machineHolding('roamy--blocked', pendingAsk('roamy queue ask', ago(H))),
+];
 
 /** What `attention.list` answers when M2 sent OpenRig's list and Roamy's collector is older. */
 function listed(

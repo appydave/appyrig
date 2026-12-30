@@ -88,6 +88,20 @@ describe('reading the attention list', () => {
     expect(parseAttention(reply([])).items).toEqual([]);
   });
 
+  it('reads a reply that carries only what it must', () => {
+    const bare = { id: 'health:bare', kind: 'update', summary: 'A made-up note' };
+    const asked = { ...ask, humanQuestions: [{ question: 'No options here' }] };
+    const got = parseAttention({
+      items: [bare, asked],
+      sources: [{ source: 'proof', state: 'partial' }, { state: 'unnamed' }],
+    });
+
+    expect(got.items[0]).toMatchObject({ urgency: '', at: null, about: [], questions: [] });
+    expect(got.items[1]!.questions).toEqual([]);
+    expect(got.notes).toEqual([{ source: 'proof', state: 'partial', detail: '' }]);
+    expect(parseAttention({ items: [bare] }).notes).toEqual([]);
+  });
+
   it('cuts to what the hub takes and says how many are missing', () => {
     const many = Array.from({ length: ATTENTION_ITEMS_MAX + 3 }, (_, i) => ({
       ...update,
@@ -122,6 +136,14 @@ describe('the attention channel reader', () => {
     reader.reset();
     items = [ask];
     expect(await reader.next()).not.toBeNull();
+  });
+
+  it('sends with no host id when OpenRig names none', async () => {
+    const reader = new AttentionReader('m2', async (path) =>
+      path === '/healthz' ? {} : reply([ask])
+    );
+
+    expect((await reader.next())!.push.hostId).toBeNull();
   });
 
   it('says unsupported for a 404, and sends nothing on any other failure', async () => {
