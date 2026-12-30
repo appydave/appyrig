@@ -1,4 +1,4 @@
-import type { z } from 'zod';
+import { z } from 'zod';
 import { RigSpecSchema, type RigSpec } from './rigSpec.js';
 
 /**
@@ -9,6 +9,10 @@ import { RigSpecSchema, type RigSpec } from './rigSpec.js';
 
 export const SPEC_WARNINGS_MAX = 20;
 export const SPEC_WARNING_MAX = 200;
+
+/** A parsed rig.yaml as plain data; anything that is not (`.nan`, say) reads as null. */
+export const RigDocumentSchema = z.json().catch(null);
+export type RigDocument = z.infer<typeof RigDocumentSchema>;
 
 export interface RigSpecRead {
   /** null = the file is wrong in some other way than an unknown key. */
@@ -21,9 +25,18 @@ type Unknown = z.core.$ZodIssueUnrecognizedKeys;
 
 const isUnknownKey = (issue: Issue): issue is Unknown => issue.code === 'unrecognized_keys';
 
+/** One step down the document; null where there is nothing. */
+function child(node: RigDocument, step: PropertyKey): RigDocument {
+  if (Array.isArray(node)) {
+    return node[Number(step)] ?? null;
+  }
+
+  return typeof node === 'object' && node !== null ? (node[String(step)] ?? null) : null;
+}
+
 /** Removes the issue's keys from `doc` and words one warning for each. */
-function takeOut(doc: unknown, { path, keys }: Unknown): string[] {
-  const at = path.reduce<unknown>((node, step) => Reflect.get(Object(node), step), doc);
+function takeOut(doc: RigDocument, { path, keys }: Unknown): string[] {
+  const at = path.reduce<RigDocument>(child, doc);
 
   return keys.map((key) => {
     Reflect.deleteProperty(Object(at), key);
@@ -32,7 +45,7 @@ function takeOut(doc: unknown, { path, keys }: Unknown): string[] {
   });
 }
 
-export function readRigSpec(doc: unknown): RigSpecRead {
+export function readRigSpec(doc: RigDocument): RigSpecRead {
   const first = RigSpecSchema.safeParse(doc);
 
   if (first.success) {
@@ -45,7 +58,7 @@ export function readRigSpec(doc: unknown): RigSpecRead {
     return { spec: null, warnings: [] };
   }
 
-  const known: unknown = structuredClone(doc);
+  const known = structuredClone(doc);
   const warnings = unknown.flatMap((issue) => takeOut(known, issue));
   const again = RigSpecSchema.safeParse(known);
 

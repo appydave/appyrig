@@ -75,7 +75,7 @@ export function parseSpec(text: string): {
 
   const folded =
     typeof summary === 'string' ? redactString(summary.replace(/\s+/g, ' ').trim()) : '';
-  const { spec, warnings } = OpenRig.readRigSpec(doc);
+  const { spec, warnings } = OpenRig.readRigSpec(OpenRig.RigDocumentSchema.parse(doc));
 
   return {
     name: name.trim(),
@@ -116,7 +116,9 @@ export async function scanSpecs(folders: string[]): Promise<Map<string, SpecInfo
         const spec = parseSpec(await readFile(path, 'utf8'));
 
         if (spec && !found.has(spec.name)) {
-          found.set(spec.name, { ...spec, path, root: folder });
+          const { name, ...info } = spec;
+
+          found.set(name, { ...info, path, root: folder });
         }
       } catch {
         // unreadable file: skip it

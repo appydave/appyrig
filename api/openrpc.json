@@ -2342,6 +2342,15 @@
                               "specValid": {
                                 "type": "boolean"
                               },
+                              "specWarnings": {
+                                "maxItems": 20,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                }
+                              },
                               "pods": {
                                 "maxItems": 50,
                                 "type": "array",
@@ -12008,6 +12017,15 @@
                     "specValid": {
                       "type": "boolean"
                     },
+                    "specWarnings": {
+                      "maxItems": 20,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      }
+                    },
                     "pods": {
                       "maxItems": 50,
                       "type": "array",
@@ -12978,10 +12996,12 @@
                                           },
                                           "mechanic": {
                                             "type": "string"
-                                          }
+                                          },
+                                          "keep_alive": {}
                                         },
                                         "additionalProperties": false
-                                      }
+                                      },
+                                      "advisor": {}
                                     },
                                     "additionalProperties": false
                                   },
@@ -13167,7 +13187,8 @@
                                             },
                                             "mechanic": {
                                               "type": "string"
-                                            }
+                                            },
+                                            "keep_alive": {}
                                           },
                                           "additionalProperties": false
                                         },
@@ -13179,7 +13200,8 @@
                                             }
                                           },
                                           "additionalProperties": false
-                                        }
+                                        },
+                                        "adds": {}
                                       },
                                       "additionalProperties": false
                                     }
@@ -13648,6 +13670,15 @@
                     },
                     "specValid": {
                       "type": "boolean"
+                    },
+                    "specWarnings": {
+                      "maxItems": 20,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      }
                     },
                     "pods": {
                       "maxItems": 50,
@@ -17219,10 +17250,12 @@
                                       },
                                       "mechanic": {
                                         "type": "string"
-                                      }
+                                      },
+                                      "keep_alive": {}
                                     },
                                     "additionalProperties": false
-                                  }
+                                  },
+                                  "advisor": {}
                                 },
                                 "additionalProperties": false
                               },
@@ -17681,7 +17714,8 @@
                                           },
                                           "mechanic": {
                                             "type": "string"
-                                          }
+                                          },
+                                          "keep_alive": {}
                                         },
                                         "additionalProperties": false
                                       },
@@ -17693,7 +17727,8 @@
                                           }
                                         },
                                         "additionalProperties": false
-                                      }
+                                      },
+                                      "adds": {}
                                     },
                                     "additionalProperties": false
                                   },

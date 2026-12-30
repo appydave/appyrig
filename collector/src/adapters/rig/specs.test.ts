@@ -68,8 +68,8 @@ describe('parseSpec', () => {
     expect(ok.spec?.pods[0]).toMatchObject({ id: 'dev', label: 'Development' });
     expect(ok.spec?.pods[0]?.edges).toEqual([{ kind: 'delegates_to', from: 'build', to: 'qa' }]);
 
-    // an unknown top-level key: OpenRig refuses the spec, so nothing in it is trusted; still matched by name
-    const bad = parseSpec(`${yaml}mission_board: yes\n`)!;
+    // a value OpenRig refuses: nothing in the spec is trusted; still matched by name
+    const bad = parseSpec(yaml.replace('delegates_to', 'bosses_around'))!;
 
     expect(bad).toMatchObject({ name: 'demo', spec: null });
   });
@@ -392,7 +392,7 @@ describe('rig.yaml keys (parity step 7)', () => {
   });
 
   it('keeps warnings from a hub without spec-warnings', () => {
-    const base = readFixtureJson('../snapshots/m2.json') as MachineSnapshot;
+    const base = readFixtureJson('snapshots/m2.json') as MachineSnapshot;
     const rigs = [{ ...base.rigs[0]!, specWarnings: ['unknown key x'] }];
     const snap = { ...base, rigs };
     const push: RigSpecsPush = {
