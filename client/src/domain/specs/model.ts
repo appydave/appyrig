@@ -4,6 +4,7 @@ import {
   type RigCommandsOutput,
   type RigSpecsOutput,
   type SpecAgent,
+  verdictFields,
 } from '@appydave/shared';
 
 /**
@@ -49,6 +50,7 @@ export interface ShownSpec {
   summary: string | null;
   specPath: string | null;
   specValid: boolean;
+  specWarnings?: string[];
   state: SpecState;
   rigStatus: string | null;
   /**
@@ -125,7 +127,7 @@ export function shownSpecs(value: RigSpecsOutput | null, machines: FleetMachine[
       name: s.name,
       summary: s.summary,
       specPath: s.specPath,
-      specValid: s.specValid,
+      ...verdictFields(s),
       ...liveOf(s),
       pods:
         s.pods?.map((p) => ({
@@ -168,7 +170,7 @@ export function shownSpecs(value: RigSpecsOutput | null, machines: FleetMachine[
         name: rig.name,
         summary: rig.summary ?? null,
         specPath: rig.specPath ?? null,
-        specValid: rig.specValid ?? false,
+        ...verdictFields(rig),
         state: stateOf(true, rig.status),
         rigStatus: rig.status,
         liveMachine: fm.machine.id,

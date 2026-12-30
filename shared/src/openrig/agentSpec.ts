@@ -21,6 +21,7 @@ export const LifecycleSchema = z.object({
   compaction_strategy: z.string().optional(),
   restore_policy: z.enum(['resume_if_possible', 'relaunch_fresh', 'checkpoint_only']).optional(),
   mechanic: z.string().optional(),
+  keep_alive: z.unknown().optional(),
 });
 
 const IdPath = z.object({ id: z.string().min(1), path: z.string().min(1) });
@@ -78,6 +79,7 @@ export const AgentProfileSchema = z.object({
    * out-of-range value silently (default 3 seconds), so this is not range-checked here.
    */
   activity: z.object({ silence_window_seconds: z.number().optional() }).optional(),
+  adds: z.unknown().optional(),
 });
 
 export const AgentSpecSchema = z.object({
@@ -93,8 +95,10 @@ export const AgentSpecSchema = z.object({
       model: z.string().optional(),
       effort: z.string().optional(),
       lifecycle: LifecycleSchema.optional(),
+      advisor: z.unknown().optional(),
     })
     .optional(),
+  wraps: z.unknown().optional(),
   imports: z.array(z.object({ ref: z.string().min(1), version: z.string().optional() })).optional(),
   profiles: z.record(z.string(), AgentProfileSchema).optional(),
   resources: AgentResourcesSchema.optional(),

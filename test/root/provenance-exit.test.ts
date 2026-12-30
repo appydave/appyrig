@@ -18,7 +18,7 @@ const CHECK = join(ROOT, 'scripts/provenance/main.ts');
  * so it runs the same on every machine. No CLI is given, which skips the cross-check against the
  * installed OpenRig validator and keeps the result independent of what is installed.
  */
-const SOURCE = join(ROOT, 'test/root/fixtures/openrig-0.6.11-source');
+const SOURCE = join(ROOT, 'test/root/fixtures/openrig-0.8.6-source');
 const NO_CLI = { OPENRIG_CLI: join(tmpdir(), 'no-openrig-cli-here') };
 
 const scratch = mkdtempSync(join(tmpdir(), 'prov-exit-'));

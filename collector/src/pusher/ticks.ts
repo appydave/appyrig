@@ -3,6 +3,7 @@ import {
   namesV2Key,
   stripOpenQueue,
   stripSpecFields,
+  stripSpecWarnings,
   stripStateReasons,
   stripV2Fields,
   type MachineSnapshot,
@@ -135,6 +136,7 @@ const SHAPES = [
   [HUB_CAPS.V2_FIELDS, stripV2Fields],
   [HUB_CAPS.SPEC_FIELDS, stripSpecFields],
   [HUB_CAPS.STATE_REASONS, stripStateReasons],
+  [HUB_CAPS.SPEC_WARNINGS, stripSpecWarnings],
   [HUB_CAPS.QUEUE_OPEN, stripOpenQueue],
 ] as const;
 

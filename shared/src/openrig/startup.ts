@@ -77,4 +77,6 @@ export const BUILTIN_STARTUP_FILES = [
   'openrig-start.md',
   'openrig-onboarding-01.md',
   'openrig-onboarding-02.md',
+  'openrig-context-entry.md',
+  'openrig-seat-skills.md',
 ] as const;

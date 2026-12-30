@@ -220,6 +220,16 @@ export const RigSpecViewSchema = OpenRig.RigSpecSchema.pick({
 });
 export type RigSpecView = z.infer<typeof RigSpecViewSchema>;
 
+export const SpecWarningsSchema = z
+  .array(z.string().min(1).max(OpenRig.SPEC_WARNING_MAX))
+  .max(OpenRig.SPEC_WARNINGS_MAX);
+
+/** A rig.yaml's verdict, copied off a rig or a spec entry; no verdict reads as not valid. */
+export const verdictFields = (s: { specValid?: boolean; specWarnings?: string[] }) => ({
+  specValid: s.specValid ?? false,
+  specWarnings: s.specWarnings,
+});
+
 export const RigSummarySchema = z.strictObject({
   id: z.string().min(1),
   name: z.string().min(1),
@@ -261,6 +271,8 @@ export const RigSummarySchema = z.strictObject({
    * it, and `pods` / `specEdges` are then left out rather than read from a file OpenRig rejects.
    */
   specValid: z.boolean().optional(),
+  /** Keys in rig.yaml AppyRig does not know. Sent only to a hub that advertised HUB_CAPS.SPEC_WARNINGS. */
+  specWarnings: SpecWarningsSchema.optional(),
   /** The rig's pods, in rig.yaml order, with their pod-local edges. */
   pods: z.array(RigPodSchema).max(RIG_PODS_MAX).optional(),
   /**
@@ -452,6 +464,8 @@ export const HUB_CAPS = {
   ATTENTION: 'attention',
   /** Seats may carry SEAT_REASON_KEYS, and `queueInfo` may carry `readCut`. */
   STATE_REASONS: 'state-reasons',
+  /** Rigs and rig-spec entries may carry `specWarnings`. */
+  SPEC_WARNINGS: 'spec-warnings',
 } as const;
 
 export const V2_SEAT_KEYS = ['tmuxAttachCommand'] as const;
@@ -483,7 +497,7 @@ export function stripV2Fields(snapshot: MachineSnapshot): MachineSnapshot {
   };
 }
 
-export const SPEC_RIG_KEYS = ['specValid', 'pods', 'specEdges', 'rigSpec'] as const;
+export const SPEC_RIG_KEYS = ['specValid', 'specWarnings', 'pods', 'specEdges', 'rigSpec'] as const;
 
 /** The snapshot as a hub without HUB_CAPS.SPEC_FIELDS accepts it: every spec-only rig key removed. */
 export function stripSpecFields(snapshot: MachineSnapshot): MachineSnapshot {
@@ -501,6 +515,11 @@ export function stripStateReasons(snapshot: MachineSnapshot): MachineSnapshot {
     seats: seats.map((s) => without(s, SEAT_REASON_KEYS)),
     ...(queueInfo ? { queueInfo: without(queueInfo, ['readCut']) } : {}),
   };
+}
+
+/** The snapshot as a hub without HUB_CAPS.SPEC_WARNINGS accepts it. */
+export function stripSpecWarnings(snapshot: MachineSnapshot): MachineSnapshot {
+  return { ...snapshot, rigs: snapshot.rigs.map((r) => without(r, ['specWarnings'])) };
 }
 
 /** The snapshot as a hub without HUB_CAPS.QUEUE_OPEN accepts it: the newest rows only, no `queueInfo`. */
@@ -539,6 +558,7 @@ export function namesV2Key(message: string): boolean {
     SPEC_RIG_KEYS.some((k) => message.includes(`"${k}"`)) ||
     message.includes('"queueInfo"') ||
     message.includes('"readCut"') ||
+    message.includes('"specWarnings"') ||
     SEAT_REASON_KEYS.some((k) => message.includes(`"${k}"`))
   );
 }

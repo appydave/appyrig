@@ -143,7 +143,10 @@ export const MEMBER_ENV_NAMES_MAX = 100;
  * The seat's member entry in rig.yaml: OpenRig's MemberSpec as authored, plus the pod it sits in,
  * with env reduced to its names. Collector-set from a rig.yaml OpenRig would accept.
  */
-export const MemberViewSchema = OpenRig.MemberSpecSchema.omit({ env: true }).extend({
+export const MemberViewSchema = OpenRig.MemberSpecSchema.omit({
+  env: true,
+  ...OpenRig.MEMBER_LATER_KEYS,
+}).extend({
   pod: z.string().min(1),
   envNames: z.array(z.string().min(1).max(120)).max(MEMBER_ENV_NAMES_MAX).optional(),
 });

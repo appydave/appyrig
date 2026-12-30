@@ -10,6 +10,7 @@ import { COMMANDS_POLL_MS, SPECS_POLL_MS, page as specsPage } from './index.js';
 import { shownSpecs } from '@client/domain/specs/model.js';
 import { shownCommands } from '@client/domain/specs/focus.js';
 import { STATE_HELP } from '@client/domain/specs/stateHelp.js';
+import { Verdict } from './SpecParts.js';
 
 const NOW = Date.parse('2026-10-20T12:00:00.000Z');
 
@@ -452,5 +453,15 @@ describe('a partial rig is not "launched, not running" (AFTER audit)', () => {
     const shown = shownSpecs(specsAnswer('m2', rig.name, 'partial'), [m2]);
 
     expect(shown.find((s) => s.name === rig.name)!.state).toBe('partial');
+  });
+});
+
+describe('rig spec warnings', () => {
+  it('names each unknown key, and draws nothing when there is none', () => {
+    const { rerender } = render(<Verdict valid warnings={['unknown key pods.0.paint']} />);
+
+    expect(screen.getByTestId('rs-warnings')).toHaveTextContent('unknown key pods.0.paint');
+    rerender(<Verdict valid />);
+    expect(screen.queryByTestId('rs-warnings')).toBeNull();
   });
 });

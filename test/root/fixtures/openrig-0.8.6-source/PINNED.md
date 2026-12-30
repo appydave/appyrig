@@ -1,0 +1,1 @@
+Files copied unchanged from mvschwarz/openrig at commit 93092072d923c2946c4e75f6c83112696cbab7e4 (@openrig/cli 0.8.6), Apache-2.0, see LICENSE. Used only by test/root/provenance-exit.test.ts; re-copy when the pin in shared/src/openrig/PROVENANCE.json moves.

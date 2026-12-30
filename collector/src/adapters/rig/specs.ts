@@ -15,6 +15,12 @@ import type { Sources } from '@collector/adapters/types.js';
  * never guessed at.
  */
 
+/** `specValid` and, when there is something to say, `specWarnings`, as a rig or spec entry has them. */
+export const verdictOf = ({ spec, warnings }: SpecInfo) => ({
+  specValid: spec !== null,
+  ...(warnings ? { specWarnings: warnings } : {}),
+});
+
 export interface SpecInfo {
   /** Absolute path of the rig.yaml. */
   path: string;
@@ -28,6 +34,8 @@ export interface SpecInfo {
    * the rig is still matched on `name:`.
    */
   spec: OpenRig.RigSpec | null;
+  /** Keys in the file this mirror does not know (OpenRig.readRigSpec). Absent = none. */
+  warnings?: string[];
 }
 
 const MAX_DEPTH = 5;
@@ -41,9 +49,12 @@ export const specVariant = (name: string): string | null =>
 
 const SKIP = new Set(['node_modules', '.git', 'dist', 'build']);
 
-export function parseSpec(
-  text: string
-): { name: string; summary: string | null; spec: OpenRig.RigSpec | null } | null {
+export function parseSpec(text: string): {
+  name: string;
+  summary: string | null;
+  spec: OpenRig.RigSpec | null;
+  warnings?: string[];
+} | null {
   let doc: unknown;
 
   try {
@@ -64,12 +75,13 @@ export function parseSpec(
 
   const folded =
     typeof summary === 'string' ? redactString(summary.replace(/\s+/g, ' ').trim()) : '';
-  const valid = OpenRig.RigSpecSchema.safeParse(doc);
+  const { spec, warnings } = OpenRig.readRigSpec(OpenRig.RigDocumentSchema.parse(doc));
 
   return {
     name: name.trim(),
     summary: folded ? folded.slice(0, RIG_SUMMARY_MAX) : null,
-    spec: valid.success ? valid.data : null,
+    spec,
+    ...(warnings.length > 0 ? { warnings } : {}),
   };
 }
 
@@ -104,7 +116,9 @@ export async function scanSpecs(folders: string[]): Promise<Map<string, SpecInfo
         const spec = parseSpec(await readFile(path, 'utf8'));
 
         if (spec && !found.has(spec.name)) {
-          found.set(spec.name, { path, root: folder, summary: spec.summary, spec: spec.spec });
+          const { name, ...info } = spec;
+
+          found.set(name, { ...info, path, root: folder });
         }
       } catch {
         // unreadable file: skip it

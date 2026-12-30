@@ -39,7 +39,7 @@ It is deterministic and read-only. No LLM, no network, no install. OpenRig files
    - `agent-manifest.ts`: the keys `normalizeAgentSpec`, `normalizeProfile`, `normalizeResources` and `normalizeLifecycle` actually read (top level, defaults, imports, profile, uses, resources, lifecycle), plus the compaction strategies.
    - `startup-validation.ts`: delivery hints, action types, phases, `applies_on`.
    - `startup-resolver.ts` `StartupLayerInputs`: the 7 layers, **in order**.
-   - `builtin-startup-files.ts`: the 4 built-in startup files.
+   - `builtin-startup-files.ts`: the built-in startup files.
    - `types.ts` workspace kinds, `built-in-runtimes.ts`, `policy-ref.ts` built-in policies, `managed-blocks.ts` files, `slice-indexer.ts` slice statuses.
    - Chain files: the topology names from `chain-file-convention.md` plus `RECAP_FILENAME` plus every `topology/*.md` OpenRig ships, and the project-tree names from the same doc.
 2. **Examples.** It parses every `rig*.yaml` and `agent.yaml` under `packages/daemon/specs` **at the ref under test** with our schemas, and with OpenRig's own validator (`validateRigSpecImport`, `validateAgentSpecFromYaml`). If our schema refuses a file OpenRig ships, or disagrees with OpenRig's verdict, that is drift.
@@ -64,7 +64,7 @@ The aim is to run the check when OpenRig ships a release, not on a timer that mo
 3. **New version:** `git -C <clone> fetch --tags`, then resolve the release commit. Use the tag `v<version>` if one exists. If not, use the `gitHead` field from `npm view @openrig/cli@<version> gitHead`. If neither is there, use the tarball itself: `npm pack @openrig/cli@<version>` into a temp dir. The tarball ships `daemon/dist/**/*.js`, where the `Set`/`Map` literals survive the build. Then run `npm run provenance -- --source <unpacked>` (the source paths differ, so this needs a dist path map; it isn't built).
 4. **Exit 0:** run again with `--update-pin` on a branch and leave it for appyrig-orch to merge. **Exit 1:** wake the repair agent (`AGENT.md`) with `out/report.json`. **Exit 2:** notify David; don't wake the agent.
 
-This only gives a signal when `@openrig/cli` publishes. OpenRig's main branch moves between releases (the pin today is 202 commits past `v0.6.10`, still versioned 0.6.11), so a second, weekly run watches main.
+This only gives a signal when `@openrig/cli` publishes. OpenRig's main branch moves between releases (the pin today is the `v0.8.6` tag), so a second, weekly run watches main.
 
 ### Weekly early warning (design only, nothing scheduled)
 

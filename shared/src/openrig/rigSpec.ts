@@ -6,7 +6,7 @@ import { StartupBlockSchema } from './startup.js';
  * The rig, its pods and its members (seats) are all defined in this one file: a pod has no file of
  * its own.
  *
- * Mirrors: OpenRig `packages/daemon/src/domain/types.ts` (RigSpec, RigSpecPod, RigSpecPodMember,
+ * Mirrors: OpenRig 0.8.6 `packages/daemon/src/domain/types.ts` (RigSpec, RigSpecPod, RigSpecPodMember,
  * RigSpecPodEdge, RigSpecCrossPodEdge, WorkspaceSpec, RigServicesSpec, ContinuityPolicySpec,
  * SessionSourceSpec, StarterRefSpec) and `packages/daemon/src/domain/rigspec-schema.ts` (the YAML
  * keys). Doc: `docs/reference/rig-spec.md`.
@@ -61,7 +61,15 @@ export const COMPACTION_STRATEGIES = [
   'handover',
   'apprentice-handover',
 ] as const;
-export const RUNTIMES = ['claude-code', 'codex', 'pi', 'omp', 'terminal', 'stub'] as const;
+export const RUNTIMES = [
+  'claude-code',
+  'codex',
+  'pi',
+  'omp',
+  'omp-tui',
+  'terminal',
+  'stub',
+] as const;
 
 /** Mirrors types.ts SessionSourceSpec (fork | rebuild | agent_image). */
 const SessionSourceSchema = z.discriminatedUnion('mode', [
@@ -85,6 +93,32 @@ const SessionSourceSchema = z.discriminatedUnion('mode', [
     }),
   }),
 ]);
+
+/**
+ * Member keys OpenRig 0.8.6 added. Their shapes are not mirrored (OpenRig checks them), and some can
+ * name credentials or commands, so a seat's member view leaves every one out.
+ */
+export const MEMBER_LATER_KEYS = {
+  advisor: true,
+  claude_permissions: true,
+  claude_auto_mode: true,
+  claude_token: true,
+  claude_mcp: true,
+  codex_permissions: true,
+  launch_wrapper: true,
+  process_limits: true,
+  statusline_throttle: true,
+  claude_remote_control: true,
+  pool: true,
+  keep_alive: true,
+  cold_start: true,
+  agent_file: true,
+  append_system_prompt_file: true,
+  plugin_dirs: true,
+  plugin_channels: true,
+} as const;
+
+const later = z.unknown().optional();
 
 /**
  * A pod member: one SEAT's spec. Its session name is `{pod}-{member}@{rig}` and its logical id
@@ -115,6 +149,23 @@ export const MemberSpecSchema = z.strictObject({
   startup: StartupBlockSchema.optional(),
   session_source: SessionSourceSchema.optional(),
   starter_ref: z.object({ name: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/) }).optional(),
+  advisor: later,
+  claude_permissions: later,
+  claude_auto_mode: later,
+  claude_token: later,
+  claude_mcp: later,
+  codex_permissions: later,
+  launch_wrapper: later,
+  process_limits: later,
+  statusline_throttle: later,
+  claude_remote_control: later,
+  pool: later,
+  keep_alive: later,
+  cold_start: later,
+  agent_file: later,
+  append_system_prompt_file: later,
+  plugin_dirs: later,
+  plugin_channels: later,
 });
 export type MemberSpec = z.infer<typeof MemberSpecSchema>;
 
@@ -147,6 +198,7 @@ export const PodSpecSchema = z.strictObject({
   startup: StartupBlockSchema.optional(),
   members: z.array(MemberSpecSchema),
   edges: z.array(PodEdgeSchema).optional(),
+  cold_start: later,
 });
 export type PodSpec = z.infer<typeof PodSpecSchema>;
 
@@ -223,6 +275,9 @@ export const RigSpecSchema = z.strictObject({
   workspace: RigWorkspaceSchema.optional(),
   pods: z.array(PodSpecSchema).min(1),
   edges: z.array(CrossPodEdgeSchema).optional(),
+  seat_slice: later,
+  default_onboarding_pack: later,
+  watchdogs: later,
 });
 export type RigSpec = z.infer<typeof RigSpecSchema>;
 

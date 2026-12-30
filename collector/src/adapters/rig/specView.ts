@@ -1,8 +1,11 @@
 import {
+  MEMBER_ENV_NAMES_MAX,
+  MemberViewSchema,
   POD_MEMBERS_MAX,
   RIG_EDGES_MAX,
   RIG_ENV_NAMES_MAX,
   RIG_SUMMARY_MAX,
+  type MemberView,
   type OpenRig,
   type RigPod,
   type RigSpecView,
@@ -81,6 +84,22 @@ export function rigSpecOf(spec: OpenRig.RigSpec): RigSpecView {
 
   if (spec.env) {
     out.envNames = Object.keys(spec.env).slice(0, RIG_ENV_NAMES_MAX);
+  }
+
+  return out;
+}
+
+/**
+ * One member of a validated rig.yaml as it may leave this Mac: text redacted, env as names. Parsed
+ * with the view's own schema, stripped not spread, so a key the view does not list (a token
+ * reference, a wrapper command) never travels and never gets a push refused.
+ */
+export function memberViewOf(podId: string, member: OpenRig.MemberSpec): MemberView {
+  const { env, ...rest } = member;
+  const out = MemberViewSchema.strip().parse({ ...redactDeep(rest), pod: podId });
+
+  if (env) {
+    out.envNames = Object.keys(env).slice(0, MEMBER_ENV_NAMES_MAX);
   }
 
   return out;

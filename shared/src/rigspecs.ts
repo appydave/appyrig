@@ -8,6 +8,7 @@ import {
   RIG_SUMMARY_MAX,
   RigPodSchema,
   RigSpecViewSchema,
+  SpecWarningsSchema,
 } from './snapshot.js';
 import * as OpenRig from './openrig/index.js';
 
@@ -77,6 +78,8 @@ export const RigSpecEntrySchema = z.strictObject({
   summary: z.string().max(RIG_SUMMARY_MAX).nullable(),
   /** The file passes OpenRig's RigSpec schema. false: pods / edges / agents are left out. */
   specValid: z.boolean(),
+  /** Keys AppyRig does not know. Sent only to a hub that advertised HUB_CAPS.SPEC_WARNINGS. */
+  specWarnings: SpecWarningsSchema.optional(),
   pods: z.array(SpecPodSchema).max(RIG_PODS_MAX).optional(),
   specEdges: z.array(OpenRig.CrossPodEdgeSchema).max(RIG_EDGES_MAX).optional(),
   rigSpec: RigSpecViewSchema.optional(),
@@ -91,6 +94,12 @@ export const RigSpecsPushSchema = z.strictObject({
   specs: z.array(RigSpecEntrySchema).max(RIG_SPECS_MAX),
 });
 export type RigSpecsPush = z.infer<typeof RigSpecsPushSchema>;
+
+/** A push as a hub without HUB_CAPS.SPEC_WARNINGS accepts it. */
+export const stripSpecEntryWarnings = (push: RigSpecsPush): RigSpecsPush => ({
+  ...push,
+  specs: push.specs.map(({ specWarnings: _left, ...entry }) => entry),
+});
 
 // ── rig commands ───────────────────────────────────────────────────────────────────────────────
 

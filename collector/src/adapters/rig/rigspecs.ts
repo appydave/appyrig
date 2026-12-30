@@ -3,7 +3,6 @@ import { dirname, isAbsolute, join, normalize, sep } from 'node:path';
 import { parse } from 'yaml';
 import {
   OpenRig,
-  MEMBER_ENV_NAMES_MAX,
   POD_MEMBERS_MAX,
   RIG_EDGES_MAX,
   RIG_PODS_MAX,
@@ -17,8 +16,8 @@ import {
   type SpecSeat,
 } from '@appydave/shared';
 import { redactDeep, redactString } from '@collector/redact.js';
-import type { SpecInfo } from './specs.js';
-import { podOf, rigSpecOf } from './specView.js';
+import { verdictOf, type SpecInfo } from './specs.js';
+import { memberViewOf, podOf, rigSpecOf } from './specView.js';
 import { SentMarks } from '@collector/adapters/narrow/sentMarks.js';
 
 /**
@@ -134,18 +133,7 @@ async function readSpecAgent(ref: string, spec: SpecInfo, usedBy: string[]): Pro
 }
 
 function seatOf(rig: string, pod: OpenRig.PodSpec, m: OpenRig.MemberSpec): SpecSeat {
-  const { env, ...rest } = m;
-  const out: SpecSeat = {
-    ...redactDeep(rest),
-    pod: pod.id,
-    session: OpenRig.sessionName(rig, pod.id, m.id),
-  };
-
-  if (env) {
-    out.envNames = Object.keys(env).slice(0, MEMBER_ENV_NAMES_MAX);
-  }
-
-  return out;
+  return { ...memberViewOf(pod.id, m), session: OpenRig.sessionName(rig, pod.id, m.id) };
 }
 
 /** One spec as the Rig specs page shows it. */
@@ -154,7 +142,7 @@ export async function specEntryOf(name: string, spec: SpecInfo): Promise<RigSpec
     name,
     specPath: spec.path,
     summary: spec.summary ? spec.summary.slice(0, RIG_SUMMARY_MAX) : null,
-    specValid: spec.spec !== null,
+    ...verdictOf(spec),
   };
   const s = spec.spec;
 

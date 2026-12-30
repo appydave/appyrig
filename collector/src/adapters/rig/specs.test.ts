@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createSpecIndex, parseSpec, scanSpecs } from './specs.js';
+import { createSpecIndex, parseSpec, scanSpecs, verdictOf, type SpecInfo } from './specs.js';
 import { enrichRigs } from '@collector/builder.js';
 import { specFoldersOf } from '@collector/config.js';
 import {
@@ -12,6 +12,18 @@ import {
   type RigSummary,
   type Seat,
 } from '@appydave/shared';
+import {
+  MachineSnapshotSchema,
+  OpenRig,
+  RigSpecsPushSchema,
+  stripSpecEntryWarnings,
+  stripSpecWarnings,
+  type MachineSnapshot,
+  type RigSpecsPush,
+} from '@appydave/shared';
+import { specEntryOf } from './rigspecs.js';
+import { memberOf } from '@collector/adapters/loadout.js';
+import { readFixtureJson } from '@collector/adapters/fixtureSources.js';
 
 const dirs: string[] = [];
 const tmp = () => {
@@ -58,8 +70,8 @@ describe('parseSpec', () => {
     expect(ok.spec?.pods[0]).toMatchObject({ id: 'dev', label: 'Development' });
     expect(ok.spec?.pods[0]?.edges).toEqual([{ kind: 'delegates_to', from: 'build', to: 'qa' }]);
 
-    // an unknown top-level key: OpenRig refuses the spec, so nothing in it is trusted; still matched by name
-    const bad = parseSpec(`${yaml}mission_board: yes\n`)!;
+    // a value OpenRig refuses: nothing in the spec is trusted; still matched by name
+    const bad = parseSpec(yaml.replace('delegates_to', 'bosses_around'))!;
 
     expect(bad).toMatchObject({ name: 'demo', spec: null });
   });
@@ -324,5 +336,85 @@ describe('enrichRigs', () => {
     expect(a).not.toHaveProperty('pods');
     expect(a).not.toHaveProperty('specEdges');
     expect(a).not.toHaveProperty('rigSpec');
+  });
+});
+
+/** A made-up rig with a key OpenRig 0.8.6 added and, when asked, one nobody knows. */
+const yaml = (extra: string) => `
+version: "0.2"
+name: made-up-shed
+pods:
+  - id: dev
+    label: Dev
+    members:
+      - id: build
+        agent_ref: "local:agents/build"
+        profile: default
+        runtime: claude-code
+        cwd: .
+        claude_token: made-up-token-name
+        ${extra}
+`;
+const infoOf = (text: string): SpecInfo => ({
+  ...parseSpec(text)!,
+  path: '/x/rig.yaml',
+  root: '/x',
+});
+
+describe('rig.yaml keys (parity step 7)', () => {
+  it('reads a 0.8.6 key as valid, with no warning', () => {
+    const read = parseSpec(yaml(''))!;
+
+    expect(read.spec).not.toBeNull();
+    expect(read.warnings).toBeUndefined();
+  });
+
+  it('warns about a key it does not know and keeps the rig', () => {
+    const read = infoOf(yaml('paint_colour: green'));
+
+    expect(read.spec!.pods[0]!.members).toHaveLength(1);
+    expect(verdictOf(read)).toEqual({
+      specValid: true,
+      specWarnings: ['unknown key pods.0.members.0.paint_colour'],
+    });
+  });
+
+  it('still refuses a file that is wrong in another way', () => {
+    const wrong = yaml('paint_colour: green').replace('profile: default', 'profile: 3');
+
+    expect(OpenRig.readRigSpec({ name: 'x' })).toEqual({ spec: null, warnings: [] });
+    expect(parseSpec(wrong)!.spec).toBeNull();
+  });
+
+  it('leaves the later member keys out of the seat’s view', () => {
+    const member = memberOf(infoOf(yaml('')), 'dev.build')!;
+
+    expect(member).toMatchObject({ id: 'build', pod: 'dev' });
+    expect(member).not.toHaveProperty('claude_token');
+  });
+
+  it('keeps warnings from a hub without spec-warnings', () => {
+    const base = readFixtureJson('snapshots/m2.json') as MachineSnapshot;
+    const rigs = [{ ...base.rigs[0]!, specWarnings: ['unknown key x'] }];
+    const snap = { ...base, rigs };
+    const push: RigSpecsPush = {
+      machineId: 'm2',
+      collectedAt: base.collectedAt,
+      specs: [
+        { name: 'x', specPath: '/x', summary: null, specValid: true, specWarnings: ['unknown'] },
+      ],
+    };
+
+    expect(MachineSnapshotSchema.safeParse(snap).success).toBe(true);
+    expect(stripSpecWarnings(snap).rigs[0]).not.toHaveProperty('specWarnings');
+    expect(stripSpecEntryWarnings(push).specs[0]).not.toHaveProperty('specWarnings');
+  });
+
+  it('sends a rig with later member keys in a shape the hub accepts', async () => {
+    const entry = await specEntryOf('made-up-shed', infoOf(yaml('')));
+    const push = { machineId: 'm2', collectedAt: '2026-10-18T12:00:00.000Z', specs: [entry] };
+
+    expect(RigSpecsPushSchema.safeParse(push).success).toBe(true);
+    expect(entry.pods![0]!.seats[0]).not.toHaveProperty('claude_token');
   });
 });

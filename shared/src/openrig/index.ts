@@ -9,6 +9,7 @@
  */
 export * from './startup.js';
 export * from './rigSpec.js';
+export * from './lenient.js';
 export * from './agentSpec.js';
 export * from './chainFiles.js';
 export * from './project.js';

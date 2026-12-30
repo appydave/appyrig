@@ -1342,6 +1342,7 @@ describe('v1.4 S7 — rig files and the OpenRig database shape', () => {
         'queue-open',
         'attention',
         'state-reasons',
+        'spec-warnings',
       ],
     });
     // and announced on connection, before any push
@@ -1358,6 +1359,7 @@ describe('v1.4 S7 — rig files and the OpenRig database shape', () => {
         'queue-open',
         'attention',
         'state-reasons',
+        'spec-warnings',
       ],
     ]);
 
