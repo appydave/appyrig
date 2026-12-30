@@ -490,12 +490,7 @@ export function stripSpecFields(snapshot: MachineSnapshot): MachineSnapshot {
   return { ...snapshot, rigs: snapshot.rigs.map((r) => without(r, SPEC_RIG_KEYS)) };
 }
 
-export const SEAT_REASON_KEYS = [
-  'nodeId',
-  'attentionReason',
-  'contextFresh',
-  'contextSampledAt',
-] as const;
+const SEAT_REASON_KEYS = ['nodeId', 'attentionReason', 'contextFresh', 'contextSampledAt'] as const;
 
 /** The snapshot as a hub without HUB_CAPS.STATE_REASONS accepts it. */
 export function stripStateReasons(snapshot: MachineSnapshot): MachineSnapshot {

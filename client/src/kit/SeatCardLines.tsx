@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { attachLine, copyText } from './WaitingOnDavid.js';
-import { roleWord } from '@client/domain/fleet/model.js';
+import type { Seat } from '@appydave/shared';
+import { contextAge, roleWord } from '@client/domain/fleet/model.js';
 
 /**
  * D09 W3: what a seat card says about who the seat is. The role comes from its OpenRig agent_ref
@@ -60,6 +61,12 @@ interface Reading {
   contextAge: string | null;
   contextTokens: number | null;
 }
+
+/** A seat's context figure for its card and, when it is stale, its age. */
+export const seatContext = (seat: Seat, now: number) => ({
+  contextPct: seat.contextUsedPct,
+  contextAge: contextAge(seat, now),
+});
 
 /** A map seat's context props for its card. */
 export const cardContext = ({ contextPct, contextAge }: Reading) => ({ contextPct, contextAge });

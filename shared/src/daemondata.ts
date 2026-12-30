@@ -226,7 +226,7 @@ const HealthFindingSchema = z.strictObject({
   suggestedInspection: TextN(TEXT_XXXLONG_MAX).optional(),
 });
 
-export const FINDING_REASON_KEYS = [
+const FINDING_REASON_KEYS = [
   'scope',
   'status',
   'startedAt',

@@ -24,6 +24,7 @@ import { tailLine } from '@client/domain/fleet/terminal.js';
 import { TerminalCard, WallCard } from '@client/kit/index.js';
 import { cardBody } from '@client/domain/wall/model.js';
 import { findTile } from '@client/domain/fleet/seats.js';
+import { NeedsMeFlag } from './NeedsMeFlag.js';
 
 interface Props {
   map: RigMap;
@@ -379,15 +380,7 @@ export default function RigInside({
         <span className="g2-status-meta mono" data-testid="g2-status-meta">
           {rig.machineLabel} · {rig.agents} agent{rig.agents === 1 ? '' : 's'} · {rig.active} active
         </span>
-        {rig.flags.needsMe > 0 && (
-          <span
-            className="g2-flag"
-            data-flag="needsMe"
-            title="Needs you: blocked, or asked you something"
-          >
-            ▲ {rig.flags.needsMe}
-          </span>
-        )}
+        <NeedsMeFlag count={rig.flags.needsMe} />
         {rig.flags.stuck > 0 && (
           <span className="g2-flag" data-flag="stuck" title={rig.stuckReasons.join('\n')}>
             ⌛ {rig.flags.stuck}

@@ -39,7 +39,8 @@ import {
   type WallFilter,
 } from '@client/domain/wall/model.js';
 import { blockedLine } from '@client/domain/fleet/blocked/blocked.js';
-import { attentionOf, seatContext } from '@client/domain/fleet/blocked/attention.js';
+import { attentionOf } from '@client/domain/fleet/blocked/attention.js';
+import { seatContext } from '@client/kit/SeatCardLines.js';
 
 const MACHINE_ORDER_TEXT =
   'Order: by machine, as in the Rigs drawer · its rigs, then its plain tmux sessions, then its stopped rigs · stopped rigs collapsed';

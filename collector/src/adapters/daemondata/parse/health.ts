@@ -35,12 +35,14 @@ const firstText = (values: unknown[], max: number, redact = false): string | nul
 
 /** What a finding is about; null when it names no type of thing. */
 function scopeOf(v: unknown): Finding['scope'] {
-  const s = recOf(v);
-  const type = txt(s.type, TEXT_SHORT_MAX);
+  const { type: kind, rigId, seatId } = recOf(v);
+  const type = txt(kind, TEXT_SHORT_MAX);
 
-  return type
-    ? { type, rigId: txt(s.rigId, TEXT_LONG_MAX), seatId: txt(s.seatId, TEXT_LONG_MAX) }
-    : null;
+  if (!type) {
+    return null;
+  }
+
+  return { type, rigId: txt(rigId, TEXT_LONG_MAX), seatId: txt(seatId, TEXT_LONG_MAX) };
 }
 
 /** One finding; `index` names one that carries no id of its own. */

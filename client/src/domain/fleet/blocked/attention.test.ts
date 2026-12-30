@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Seat } from '@appydave/shared';
 import { fleetMachine, snapshot } from '@client/test/fleetFixtures.js';
-import { attentionOf, contextAge } from '@client/domain/fleet/blocked/attention.js';
+import { attentionOf } from '@client/domain/fleet/blocked/attention.js';
+import { contextAge } from '@client/domain/fleet/model.js';
 
 const NOW = Date.parse('2026-10-18T12:00:00.000Z');
 const base = fleetMachine(snapshot('m2')).snapshot.seats[0]!;

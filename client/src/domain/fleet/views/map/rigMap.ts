@@ -1,5 +1,5 @@
 import { type FleetMachine, type QueueItem, type Seat } from '@appydave/shared';
-import { modelChip, pipFor, seatKey, seatName } from '@client/domain/fleet/model.js';
+import { modelChip, pipFor, seatKey, seatName, contextAge } from '@client/domain/fleet/model.js';
 import { type Endpoint } from '@client/domain/fleet/views/core/types.js';
 import { resolveEndpoint } from '@client/domain/fleet/views/core/endpoints.js';
 import { isOpen, rigQueue } from '@client/domain/fleet/views/core/queue.js';
@@ -14,7 +14,6 @@ import {
 import { NONE, homeLane, outsideLanes } from '@client/domain/fleet/views/map/lanes.js';
 import { oldestFirst, plannedEdges } from '@client/domain/fleet/views/map/edges.js';
 import { STALE_MS, ms } from '@client/domain/fleet/views/core/time.js';
-import { contextAge } from '@client/domain/fleet/blocked/attention.js';
 
 /** D09 W2: a spec edge kind in words, for the line's label ("delegates", "observes"). */
 export function plannedWord(kind: string): string {

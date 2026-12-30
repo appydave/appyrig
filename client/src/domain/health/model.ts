@@ -6,8 +6,7 @@ import {
   type HealthFindingsOutput,
   type SettingsGetOutput,
 } from '@appydave/shared';
-import { freshness, seatName } from '@client/domain/fleet/model.js';
-import { contextAge } from '@client/domain/fleet/blocked/attention.js';
+import { freshness, seatName, contextAge } from '@client/domain/fleet/model.js';
 
 /** One machine's row of health.findings (shared/src/daemondata.ts). */
 export type HealthFindingsMachine = HealthFindingsOutput['machines'][number];
