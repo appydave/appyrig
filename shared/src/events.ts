@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { AttentionPush } from './attention/index.js';
 import type { SeatHistory } from './history.js';
 import type { HandoffBodies } from './handoffs.js';
 import type { RigFilesPush } from './rigfiles.js';
@@ -60,6 +61,8 @@ export const FLEET_EVENTS = {
   RIGSPECS: 'collector:rigspecs',
   /** collector → hub. Payload: RigCommandsPush (the newest `rig` commands, redacted). Acked with CollectorAck. N10. */
   RIGCOMMANDS: 'collector:rigcommands',
+  /** collector → hub. Payload: AttentionPush (OpenRig's needs-you list). Acked with CollectorAck. */
+  ATTENTION: 'collector:attention',
   /** hub → collector, once on connection: the HUB_CAPS this hub understands, so the first push is already right. */
   CAPS: 'hub:caps',
 } as const;
@@ -117,6 +120,7 @@ export interface CollectorClientToServerEvents {
   'collector:missionfiles': (push: MissionFilesPush, ack: (result: CollectorAck) => void) => void;
   'collector:rigspecs': (push: RigSpecsPush, ack: (result: CollectorAck) => void) => void;
   'collector:rigcommands': (push: RigCommandsPush, ack: (result: CollectorAck) => void) => void;
+  'collector:attention': (push: AttentionPush, ack: (result: CollectorAck) => void) => void;
 }
 
 /** Events on the `/collector` namespace, hub → collector. None in v1. */

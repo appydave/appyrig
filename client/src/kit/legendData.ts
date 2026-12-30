@@ -588,13 +588,13 @@ const PAGES: Partial<Record<PageKey, LegendSection[]>> = {
       entries: [
         {
           mark: 'Oldest first',
-          means: 'Everything waiting on you, across machines: real queue items and blocked seats.',
+          means:
+            'Everything waiting on you, across machines: OpenRig’s requests, blocked seats and open gates.',
         },
         { mark: 'Kind · waited', means: 'What sort of thing it is and how long it has waited.' },
         {
-          mark: 'Approve · Defer · …',
-          means: 'Pretend actions: approvals are sample data.',
-          swatch: 'mock',
+          mark: 'Updates',
+          means: 'Told to you, nothing to decide. Never counted as waiting.',
         },
       ],
     },

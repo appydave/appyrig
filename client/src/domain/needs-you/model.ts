@@ -1,29 +1,30 @@
-import type { FleetMachine, RigGate } from '@appydave/shared';
+import type {
+  AttentionListOutput,
+  AttentionQuestion,
+  FleetMachine,
+  RigGate,
+} from '@appydave/shared';
 import { agentActivityOf, seatKey, seatName } from '@client/domain/fleet/model.js';
 import { endpointRig, isOpen, isSweep } from '@client/domain/fleet/views/core/queue.js';
-import { realNames } from '@client/domain/fleet/realNames.js';
 import { blockedLine } from '@client/domain/fleet/blocked/blocked.js';
 import { stoppedSummary } from '@client/domain/fleet/blocked/rows.js';
 
 /**
  * Needs You: everything waiting on David across every machine, as one list.
  *
- * REAL kinds (derived from the snapshot, no new data): `action` (an open queue item addressed to
- * `human@…`), `blocked` (a seat stopped on a prompt) and `gate` (a FliStudio gate a rig's handoffs
- * still call open, read per rig through the rig.waiting verb). SAMPLE kinds (`approval`, `shipped`,
- * `progress`) are made up from real names and never mixed into the real list or its counts.
+ * `action` is a request to decide: OpenRig's own attention list, or, for a machine that sends none,
+ * its open queue items addressed to `human@…`. `blocked` is a seat stopped on a prompt and `gate` a
+ * FliStudio gate a rig's handoffs still call open (the rig.waiting verb). `update` is something only
+ * told to David: listed apart and never counted as waiting.
  */
 
-export type NeedKind = 'action' | 'blocked' | 'gate' | 'approval' | 'shipped' | 'progress';
-export type NeedFilter = 'all' | 'action' | 'approval' | 'blocked' | 'shipped' | 'progress';
+export type NeedKind = 'action' | 'blocked' | 'gate' | 'update';
+export type NeedFilter = 'all' | 'action' | 'blocked';
 
 export const FILTERS: { key: NeedFilter; label: string }[] = [
   { key: 'all', label: 'All' },
   { key: 'action', label: 'Action required' },
-  { key: 'approval', label: 'Approvals' },
   { key: 'blocked', label: 'Blocked' },
-  { key: 'shipped', label: 'Shipped' },
-  { key: 'progress', label: 'Progress' },
 ];
 
 /** What a card is, in words. */
@@ -31,9 +32,7 @@ export const KIND_LABEL: Record<NeedKind, string> = {
   action: 'Asked you',
   blocked: 'Blocked',
   gate: 'Gate open',
-  approval: 'Approval',
-  shipped: 'Shipped',
-  progress: 'Progress',
+  update: 'Update',
 };
 
 /** A wait longer than this is "stale": filed away at the bottom, not at the top. */
@@ -44,8 +43,6 @@ export const NEEDS_YOU_STALE_MS = STALE_DAYS * 24 * 3600_000;
 export interface NeedItem {
   id: string;
   kind: NeedKind;
-  /** False for sample cards. */
-  real: boolean;
   /** The ask, in plain words. */
   summary: string;
   /** The reason as it was sent, when `summary` rewords it (the card's tooltip). */
@@ -65,24 +62,30 @@ export interface NeedItem {
   since: number;
   waitedMs: number;
   stale: boolean;
+  /** OpenRig's attention id, for an item read from its list. */
+  attentionId?: string;
+  /** The questions the asker gave, with their options. */
+  questions?: AttentionQuestion[];
+  /** What the answer lets go on, in OpenRig's words. */
+  unblocks?: string | null;
 }
 
 const bare = (raw: string | null) => (raw ?? '?').split('@')[0] || '?';
 const firstLine = (s: string | null) => (s ?? '').split('\n')[0]!.trim();
 
-type Draft = Omit<NeedItem, 'machineId' | 'machineLabel' | 'waitedMs' | 'stale' | 'real'>;
+type Draft = Omit<NeedItem, 'machineId' | 'machineLabel' | 'waitedMs' | 'stale'>;
 
 function item(fm: FleetMachine, now: number, p: Draft): NeedItem {
   const waitedMs = Math.max(0, now - p.since);
 
   return {
-    real: true,
     ...p,
     machineId: fm.machine.id,
     machineLabel: fm.machine.label,
     waitedMs,
-    // A seat stopped on a prompt right now is never filed away as stale: it is blocked until answered.
-    stale: p.kind !== 'blocked' && waitedMs > NEEDS_YOU_STALE_MS,
+    // Never filed away as stale: a seat stopped on a prompt is blocked until answered, and what
+    // OpenRig's own list still calls open is open.
+    stale: p.kind !== 'blocked' && !p.attentionId && waitedMs > NEEDS_YOU_STALE_MS,
   };
 }
 
@@ -103,6 +106,62 @@ function actionItems(fm: FleetMachine, now: number): NeedItem[] {
         since: Date.parse(q.createdAt),
       })
     );
+}
+
+type Listed = AttentionListOutput['items'][number];
+
+const seatOfAsker = (fm: FleetMachine, asker: string | null) =>
+  asker && fm.snapshot.seats.some((s) => s.id === asker) ? seatKey(fm.machine.id, asker) : null;
+
+/** One entry of OpenRig's attention list as a card. */
+function listedItem(fm: FleetMachine, now: number, a: Listed): NeedItem {
+  return item(fm, now, {
+    id: `${fm.machine.id}:a:${a.id}`,
+    attentionId: a.id,
+    kind: a.kind,
+    summary: a.summary,
+    from: a.asker ? bare(a.asker) : 'OpenRig',
+    to: a.recipient ? bare(a.recipient) : null,
+    rig: a.asker ? endpointRig(fm, a.asker) : null,
+    seatKey: seatOfAsker(fm, a.asker),
+    since: a.at ? Date.parse(a.at) : now,
+    questions: a.questions,
+    unblocks: a.unblocks,
+  });
+}
+
+/** True when this machine's OpenRig list can be taken as its requests: sent, and its queue was read. */
+export function hasList(attention: AttentionListOutput | null, machineId: string): boolean {
+  const m = attention?.machines.find((x) => x.machine === machineId);
+
+  return (
+    m?.status === 'ok' && !m.notes.some((n) => n.source === 'queue' && n.state === 'unavailable')
+  );
+}
+
+const listedOf = (fm: FleetMachine, attention: AttentionListOutput | null, kind: Listed['kind']) =>
+  (attention?.items ?? []).filter((a) => a.machine === fm.machine.id && a.kind === kind);
+
+/** The requests to decide on one machine: OpenRig's list, or its queue rows when it sends none. */
+function requestItems(
+  fm: FleetMachine,
+  attention: AttentionListOutput | null,
+  now: number
+): NeedItem[] {
+  return hasList(attention, fm.machine.id)
+    ? listedOf(fm, attention, 'action').map((a) => listedItem(fm, now, a))
+    : actionItems(fm, now);
+}
+
+/** What OpenRig only tells David, newest first. Not waiting on him, so never in the counts. */
+export function buildUpdates(
+  machines: FleetMachine[],
+  attention: AttentionListOutput | null,
+  now: number
+): NeedItem[] {
+  return machines
+    .flatMap((fm) => listedOf(fm, attention, 'update').map((a) => listedItem(fm, now, a)))
+    .sort((a, b) => b.since - a.since || a.id.localeCompare(b.id));
 }
 
 /** Seats stopped on a prompt, on machines that are reporting now. */
@@ -155,20 +214,21 @@ function gateItems(
       to: g.to ? bare(g.to) : null,
       link: group.find((x) => x.link)?.link ?? null,
       rig,
-      seatKey:
-        g.from && fm.snapshot.seats.some((s) => s.id === g.from)
-          ? seatKey(fm.machine.id, g.from)
-          : null,
+      seatKey: seatOfAsker(fm, g.from),
       since: Math.min(...group.map((x) => Date.parse(x.at))),
     });
   });
 }
 
 /** OpenRig's own stuck-sweep notices addressed to David that the list leaves out (counted, not shown). */
-export function sweepCount(machines: FleetMachine[]): number {
+export function sweepCount(
+  machines: FleetMachine[],
+  attention: AttentionListOutput | null = null
+): number {
   let n = 0;
 
-  for (const fm of machines) {
+  // a machine read from OpenRig's list hides nothing: the list is shown whole
+  for (const fm of machines.filter((m) => !hasList(attention, m.machine.id))) {
     for (const q of fm.snapshot.queue) {
       if (isOpen(q) && bare(q.destination) === 'human' && isSweep(q)) {
         n += 1;
@@ -181,12 +241,22 @@ export function sweepCount(machines: FleetMachine[]): number {
 
 export type GatesByRig = Record<string, RigGate[]>; // key: `${machineId}:${rig}`
 
-/** Every real item on every machine: the longest fresh wait first, stale ones last. */
-export function buildNeeds(machines: FleetMachine[], gates: GatesByRig, now: number): NeedItem[] {
+/** What was read beside the snapshot: each rig's gates and OpenRig's attention list. */
+export interface NeedReads {
+  gates?: GatesByRig;
+  attention?: AttentionListOutput | null;
+}
+
+/** Everything waiting on David: the longest fresh wait first, stale ones last. */
+export function buildNeeds(
+  machines: FleetMachine[],
+  { gates = {}, attention = null }: NeedReads,
+  now: number
+): NeedItem[] {
   const out: NeedItem[] = [];
 
   for (const fm of machines) {
-    out.push(...actionItems(fm, now), ...blockedItems(fm, now));
+    out.push(...requestItems(fm, attention, now), ...blockedItems(fm, now));
     for (const r of fm.snapshot.rigs) {
       const g = gates[`${fm.machine.id}:${r.name}`];
 
@@ -228,72 +298,3 @@ export function countsByFilter(real: NeedItem[]): Record<NeedFilter, number> {
 
   return c;
 }
-
-/** "3d 4h", "2h 10m", "5m": how long, in the two largest units. */
-export function waited(ms: number): string {
-  const m = Math.floor(ms / 60_000);
-
-  if (m < 1) {
-    return 'just now';
-  }
-
-  const d = Math.floor(m / 1440);
-  const h = Math.floor((m % 1440) / 60);
-
-  if (d > 0) {
-    return `${d}d ${h}h`;
-  }
-
-  if (h > 0) {
-    return `${h}h ${m % 60}m`;
-  }
-
-  return `${m}m`;
-}
-
-// ---------------------------------------------------------------- sample
-
-/** Sample cards: made-up asks, real machine, rig and seat names. Never counted, never mixed with real ones. */
-export function sampleNeeds(machines: FleetMachine[], now: number): NeedItem[] {
-  const names = realNames(machines);
-  const seats = names.seats.length
-    ? names.seats
-    : [{ machine: 'M4', rig: 'ylo-d10' as string | null, id: 'ylo-lead@ylo-d10' }];
-  const mk = (n: number, kind: NeedKind, summary: string, hours: number): NeedItem => {
-    const s = seats[n % seats.length]!;
-    const fm = machines.find((m) => m.machine.label === s.machine);
-
-    return {
-      id: `sample:${kind}:${n}:${hours}`,
-      kind,
-      real: false,
-      summary,
-      from: s.id.split('@')[0] || s.id,
-      machineId: fm?.machine.id ?? s.machine.toLowerCase(),
-      machineLabel: s.machine,
-      rig: s.rig,
-      seatKey: fm ? seatKey(fm.machine.id, s.id) : null,
-      since: now - hours * 3600_000,
-      waitedMs: hours * 3600_000,
-      stale: false,
-    };
-  };
-
-  return sortNeeds([
-    mk(0, 'approval', 'Wants your go to merge its branch into main (4 files, tests green)', 5),
-    mk(1, 'approval', 'Asks to read a file outside its working folder', 1.5),
-    mk(2, 'shipped', 'Finished slice 3 and wrote the report; nothing for you to do', 3),
-    mk(3, 'shipped', 'Pushed the build to the preview URL', 20),
-    mk(1, 'progress', 'Two of five slices done; the next one starts after review', 0.5),
-    mk(0, 'progress', 'Review round 2 of 3 is running', 2),
-  ]);
-}
-
-/** The subscription levels OpenRig's For You has: how much of each kind reaches the inbox. */
-export const SUBSCRIPTION_KINDS: { kind: NeedKind; label: string; level: string }[] = [
-  { kind: 'action', label: 'Asked you', level: 'Always' },
-  { kind: 'blocked', label: 'Blocked seats', level: 'Always' },
-  { kind: 'approval', label: 'Approvals', level: 'Always' },
-  { kind: 'shipped', label: 'Shipped', level: 'Daily digest' },
-  { kind: 'progress', label: 'Progress', level: 'Off' },
-];

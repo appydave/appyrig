@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { emptyWords } from './emptyWords.js';
 
 /** AFTER audit: "Nothing is waiting" must never cover a machine that was never read. */
-const read = { uncollected: null, machineCount: 2, asleep: [], gatesUnread: false };
+const read = { machineCount: 2, asleep: [], gatesUnread: false };
 
 describe('what Needs You says with an empty list', () => {
   it('says nothing is waiting only when everything was read', () => {

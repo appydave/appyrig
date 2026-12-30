@@ -436,6 +436,8 @@ export const HUB_CAPS = {
   RIG_COMMANDS: 'rig-commands',
   /** The snapshot's queue may be longer than QUEUE_MAX_ITEMS and carry `queueInfo`. */
   QUEUE_OPEN: 'queue-open',
+  /** The hub listens for `collector:attention`. */
+  ATTENTION: 'attention',
 } as const;
 
 export const V2_SEAT_KEYS = ['tmuxAttachCommand'] as const;

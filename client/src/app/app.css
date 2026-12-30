@@ -178,8 +178,7 @@
 }
 .ny-list,
 .ms-slices,
-.ms-jobs,
-.ny-subs {
+.ms-jobs {
   list-style: none;
   margin: 8px 0;
   padding: 0;

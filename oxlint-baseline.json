@@ -62,7 +62,7 @@
       "require-safety-comment-for-type-assertion": 3
     },
     "client/src/domain/needs-you/model.ts": {
-      "require-safety-comment-for-type-assertion": 2
+      "require-safety-comment-for-type-assertion": 1
     },
     "client/src/domain/rig-map/lines.ts": {
       "require-safety-comment-for-type-assertion": 1

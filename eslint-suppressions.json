@@ -280,11 +280,6 @@
       "count": 2
     }
   },
-  "client/src/domain/needs-you/model.ts": {
-    "max-params": {
-      "count": 1
-    }
-  },
   "client/src/domain/rig-map/lines.test.ts": {
     "max-params": {
       "count": 1
@@ -923,14 +918,11 @@
     }
   },
   "client/src/pages/needs-you/index.tsx": {
-    "max-lines": {
+    "max-lines-per-function": {
       "count": 1
     },
-    "max-lines-per-function": {
-      "count": 2
-    },
     "sonarjs/cyclomatic-complexity": {
-      "count": 2
+      "count": 1
     }
   },
   "client/src/pages/needs-you/needs-you.test.tsx": {

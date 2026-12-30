@@ -17,6 +17,9 @@ import {
   RigSpecsOutputSchema,
   type RigSpecsOutput,
   RigCommandsInputSchema,
+  AttentionListInputSchema,
+  AttentionListOutputSchema,
+  type AttentionListOutput,
   RigCommandsOutputSchema,
   type RigCommandsOutput,
   RIG_COMMANDS_MAX,
@@ -113,6 +116,7 @@ import {
 import type { FleetStore } from '@server/hub/stores/fleetStore.js';
 import { rigEntryOf, specEntries, specNameOf, specsStatus } from './rigEntry.js';
 import { rigOutputs, rigWaiting } from './reads/rigReadings.js';
+import { attentionList } from './reads/attentionList.js';
 import type { AppIdentity } from './identity.js';
 
 /**
@@ -1119,6 +1123,15 @@ const VERB_SET = {
 
       return out;
     }
+  ),
+
+  'attention.list': query(
+    "What each machine's OpenRig says needs a person (its own attention list): requests to decide (kind `action`), with the question, its options and the recommended one where the asker gave them, and informational updates (kind `update`). Count the two apart. machines[] says per machine: 'ok', 'unsupported' (that OpenRig has no attention list), or 'pending' (nothing sent: an older collector, or not yet); notes[] names what could not be read, so a missing item is not \"none\". Read-only: nothing here answers a request.",
+    AttentionListInputSchema,
+    AttentionListOutputSchema,
+    NOT_FOUND,
+    (input, ctx): AttentionListOutput =>
+      attentionList(machinesOf(ctx, input.machine), ctx.store, input.kind)
   ),
 
   'mission.file': query(

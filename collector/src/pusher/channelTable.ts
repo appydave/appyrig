@@ -1,4 +1,5 @@
 import { FLEET_EVENTS, HUB_CAPS, PUSH_INTERVAL_MS, stripSeatSpec } from '@appydave/shared';
+import type { PendingAttention } from '@collector/adapters/attention/reader.js';
 import type { PendingRigFiles } from '@collector/adapters/rig/rigfiles.js';
 import type { PendingSchema } from '@collector/adapters/dbschema.js';
 import type { PendingLoadouts } from '@collector/adapters/loadout.js';
@@ -39,6 +40,9 @@ export interface ChannelOptions {
   /** N10b: the machine's `rig` command log, when it changed; sent only to a hub that advertised `rig-commands`. */
   rigCommands?: () => Promise<PendingRigCommands | null>;
   rigCommandsIntervalMs?: number;
+  /** OpenRig's needs-you list, when it changed; sent only to a hub that advertised `attention`. */
+  attention?: () => Promise<PendingAttention | null>;
+  attentionIntervalMs?: number;
 }
 
 const EVERY_10S = 10_000;
@@ -209,6 +213,26 @@ const CHANNELS: ChannelRow[] = [
       rigCommands &&
       (async () => {
         const p = await rigCommands();
+
+        return (
+          p && {
+            payloads: [p.push],
+            markSent: p.markSent,
+            markSkipped: skipVia([p.push], p.markSkipped),
+          }
+        );
+      }),
+  },
+  {
+    key: 'attention list',
+    event: FLEET_EVENTS.ATTENTION,
+    since: 'the attention channel',
+    needs: HUB_CAPS.ATTENTION,
+    every: (o) => o.attentionIntervalMs ?? EVERY_10S,
+    read: ({ attention }) =>
+      attention &&
+      (async () => {
+        const p = await attention();
 
         return (
           p && {
