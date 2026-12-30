@@ -7,13 +7,33 @@ import {
   type QueueInfo,
   type QueueItem,
 } from '@appydave/shared';
-import { optText } from '@collector/adapters/daemon.js';
-import { LenientQueueItem } from '@collector/adapters/openrigShapes.js';
-import { parseList, splitList, type OnBadRow } from './lists.js';
+import { optText, splitList } from './lists.js';
 
 /** `rig queue list --full --json` into AppyRig's queue rows and bodies. Pure parsing. */
 
 const SUMMARY_MAX = 160;
+
+const str = z.string();
+const strN = z.string().nullable();
+
+const LenientQueueItem = z.looseObject({
+  qitemId: str,
+  tsCreated: str,
+  tsUpdated: str,
+  sourceSession: strN.optional(),
+  destinationSession: strN.optional(),
+  state: str,
+  priority: strN.optional(),
+  tags: z.array(str).nullish(),
+  summary: strN.optional(),
+  body: str.optional(),
+  // v2: lenient on purpose (unknown + typeof in daemon.ts).
+  closureReason: z.unknown().optional(),
+  closureTarget: z.unknown().optional(),
+  blockedOn: z.unknown().optional(),
+  humanIntent: z.unknown().optional(),
+  tier: z.unknown().optional(),
+});
 
 type QueueRow = z.infer<typeof LenientQueueItem>;
 
@@ -64,25 +84,12 @@ function itemOf(q: QueueRow): QueueItem {
 
 const newestFirst = (a: QueueItem, b: QueueItem): number => b.updatedAt.localeCompare(a.updatedAt);
 
-/** Body-free rows, newest first, capped at QUEUE_MAX_ITEMS. */
-export function parseQueue(raw: unknown, onBad?: OnBadRow): QueueItem[] {
-  return parseList(LenientQueueItem, raw, { what: 'queue list', onBad })
-    .map(itemOf)
-    .sort(newestFirst)
-    .slice(0, QUEUE_MAX_ITEMS);
-}
-
-/** queue id → message body. Rows with none are left out, so "no body" never becomes an empty one. */
+/**
+ * v1.4 · S4: queue id → message body. Bodies are not part of the snapshot (too large); a separate
+ * channel sends each one once. Rows with none are left out, so "no body" never becomes an empty one.
+ */
 function bodiesOf(rows: QueueRow[]): Map<string, string> {
   return new Map(rows.flatMap((q) => (q.body ? [[q.qitemId, q.body] as const] : [])));
-}
-
-/**
- * v1.4 · S4: queue id → message body, from the same `rig queue list --full` read as parseQueue.
- * Bodies are not part of the snapshot (too large); a separate channel sends each one once.
- */
-export function parseQueueBodies(raw: unknown): Map<string, string> {
-  return bodiesOf(parseList(LenientQueueItem, raw, { what: 'queue list' }));
 }
 
 const RowId = z.looseObject({ qitemId: z.string() });

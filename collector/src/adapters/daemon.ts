@@ -12,7 +12,7 @@ import {
   issueMessages,
   type LenientNodeShape as LenientNodeT,
 } from './openrigShapes.js';
-import { parseList, type OnBadRow } from './rows/lists.js';
+import { optText, parseList, type OnBadRow } from './rows/lists.js';
 
 /**
  * Daemon adapter: turns the OpenRig daemon's /api/ps, /api/rigs/:id/nodes and `rig queue list`
@@ -65,17 +65,6 @@ function deriveStatus(node: LenientNodeT): {
   }
 
   return { status: 'unknown', blockedReason: null };
-}
-
-/** A non-empty string cut to `max`, else undefined: the collector omits what it cannot say. */
-export function optText(v: unknown, max: number): string | undefined {
-  if (typeof v !== 'string') {
-    return undefined;
-  }
-
-  const t = v.trim();
-
-  return t ? t.slice(0, max) : undefined;
 }
 
 function nodeToSeat(node: LenientNodeT): Seat {

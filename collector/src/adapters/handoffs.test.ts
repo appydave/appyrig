@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { HANDOFF_BATCH_MAX, HANDOFF_BODY_MAX, HandoffBodiesSchema } from '@appydave/shared';
 import { HandoffReader } from './handoffs.js';
-import { parseQueueBodies } from './rows/queue.js';
+import { mergeQueue } from './rows/queue.js';
 import { classifyPrompt, parseTranscript } from './history.js';
 
 const STARTUP =
@@ -94,7 +94,7 @@ describe('parseTranscript origins', () => {
   });
 });
 
-describe('parseQueueBodies', () => {
+describe('the bodies of a queue read', () => {
   it('maps id to body and leaves rows without one out', () => {
     const row = (id: string, body: unknown) => ({
       qitemId: id,
@@ -106,7 +106,7 @@ describe('parseQueueBodies', () => {
       tags: [],
       body,
     });
-    const m = parseQueueBodies([row('q1', 'hello'), row('q2', ''), row('q3', 'x')]);
+    const m = mergeQueue([row('q1', 'hello'), row('q2', ''), row('q3', 'x')], null).bodies;
 
     expect([...m.keys()]).toEqual(['q1', 'q3']);
   });

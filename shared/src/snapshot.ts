@@ -302,7 +302,7 @@ export const QueueItemSchema = z.strictObject({
 export type QueueItem = z.infer<typeof QueueItemSchema>;
 
 /** What the queue list leaves out, so a cut list is never mistaken for a whole one. */
-export const QueueInfoSchema = z.strictObject({
+const QueueInfoSchema = z.strictObject({
   /** Closed rows updated before this were left out. Null = no closed row was left out. */
   closedSince: isoDate.nullable(),
   /** Open rows not in the list. 0 = every open row is here; null = the open rows were not read by themselves. */
@@ -310,6 +310,7 @@ export const QueueInfoSchema = z.strictObject({
   /** Rows OpenRig sent that could not be read, and were dropped. */
   badRows: z.number().int().nonnegative(),
 });
+
 export type QueueInfo = z.infer<typeof QueueInfoSchema>;
 
 /** Per-source health, so "no seats" and "could not read" never look the same. */

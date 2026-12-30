@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseNodes, parsePs } from './daemon.js';
-import { parseQueue } from './rows/queue.js';
+import { mergeQueue } from './rows/queue.js';
 import { parseAgentList } from './viewer.js';
 import type { DaemonRead, Sources, TmuxPane } from './types.js';
 
@@ -52,7 +52,12 @@ export function recordedDaemon(machine: 'roamy' | 'm2'): DaemonRead {
   });
   const queueFile = machine === 'm2' ? 'm2--cli-queue-list-all.json' : 'roamy--cli-queue-list.json';
 
-  return { version: '0.6.6', rigs, seats, queue: parseQueue(readFixtureJson(queueFile)) };
+  return {
+    version: '0.6.6',
+    rigs,
+    seats,
+    queue: mergeQueue(readFixtureJson(queueFile), null).queue,
+  };
 }
 
 export function fixtureSources(opts: FixtureOptions): Sources {

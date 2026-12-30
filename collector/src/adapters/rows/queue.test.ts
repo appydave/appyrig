@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseNodes, parsePs } from '@collector/adapters/daemon.js';
 import { readFixtureJson } from '@collector/adapters/fixtureSources.js';
-import { mergeQueue, parseQueue } from './queue.js';
+import { mergeQueue } from './queue.js';
 
 const KERNEL = 'roamy--api-rig-kernel-01M4B5W1CNTZHHD8SY77Y03229-nodes.json';
 
@@ -58,14 +58,13 @@ describe('the queue: every open row, and the newest of the rest', () => {
     expect(() => mergeQueue([bad], [bad])).toThrow('queue list[0]');
   });
 
-  it('parseQueue drops a bad row alone, and throws when every row is bad', () => {
-    const why: string[] = [];
-    const rows = parseQueue([queueRow('fine', 4), { qitemId: 'x' }], (w) => why.push(w));
+  it('drops a bad row alone, and throws when every row is bad', () => {
+    const read = mergeQueue([queueRow('fine', 4), { qitemId: 'x' }], null);
 
-    expect(rows.map((q) => q.id)).toEqual(['fine']);
-    expect(why).toEqual([expect.stringContaining('queue list[1]')]);
-    expect(() => parseQueue([{ qitemId: 'x' }])).toThrow('queue list[0]');
-    expect(parseQueue([])).toEqual([]);
+    expect(read.queue.map((q) => q.id)).toEqual(['fine']);
+    expect(read.info.badRows).toBe(1);
+    expect(() => mergeQueue([{ qitemId: 'x' }], null)).toThrow('queue list[0]');
+    expect(mergeQueue([], null).queue).toEqual([]);
   });
 
   it('one bad rig row or seat row costs only itself', () => {

@@ -1,10 +1,33 @@
 import type { z } from 'zod';
-import { issueMessages } from '@collector/adapters/openrigShapes.js';
 
-/** Parsing a list from OpenRig row by row, so that one odd row costs only itself. */
+/** Parsing what OpenRig sends row by row, so that one odd row costs only itself. */
 
 /** Hears about each row dropped: where it was and which field was wrong, never its value. */
 export type OnBadRow = (why: string) => void;
+
+/** Flattens a Zod error into messages that always name the field. */
+export function issueMessages(error: z.ZodError): string[] {
+  return error.issues.map((i) => {
+    const path = i.path.join('.');
+
+    if (i.code === 'unrecognized_keys') {
+      return `${path || '(root)'}: unrecognized key ${i.keys.join(', ')}`;
+    }
+
+    return `${path || '(root)'}: ${i.message}`;
+  });
+}
+
+/** A non-empty string cut to `max`, else undefined: the collector omits what it cannot say. */
+export function optText(v: unknown, max: number): string | undefined {
+  if (typeof v !== 'string') {
+    return undefined;
+  }
+
+  const t = v.trim();
+
+  return t ? t.slice(0, max) : undefined;
+}
 
 /** Each row that passes `schema`, and one line for each that does not. */
 export function splitList<S extends z.ZodType>(

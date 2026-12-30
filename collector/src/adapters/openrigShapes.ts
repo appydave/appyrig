@@ -1,4 +1,7 @@
 import { z } from 'zod';
+import { issueMessages } from './rows/lists.js';
+
+export { issueMessages };
 
 /**
  * OpenRig 0.6.6 shapes as recorded in test/fixtures/ (AC 3).
@@ -253,25 +256,6 @@ export const LenientPsRow = z.looseObject({
   attentionCount: num.optional(),
 });
 
-export const LenientQueueItem = z.looseObject({
-  qitemId: str,
-  tsCreated: str,
-  tsUpdated: str,
-  sourceSession: strN.optional(),
-  destinationSession: strN.optional(),
-  state: str,
-  priority: strN.optional(),
-  tags: z.array(str).nullish(),
-  summary: strN.optional(),
-  body: str.optional(),
-  // v2: lenient on purpose (unknown + typeof in daemon.ts).
-  closureReason: z.unknown().optional(),
-  closureTarget: z.unknown().optional(),
-  blockedOn: z.unknown().optional(),
-  humanIntent: z.unknown().optional(),
-  tier: z.unknown().optional(),
-});
-
 export const LenientHerdrAgent = z.looseObject({
   agent: str,
   agent_status: str,
@@ -312,19 +296,6 @@ export type NodeStatusClass = keyof typeof REQUIRED_NODE_KEYS;
 
 export function nodeStatusClass(sessionStatus: unknown): NodeStatusClass {
   return sessionStatus === 'running' ? 'running' : 'stopped';
-}
-
-/** Flattens a Zod error into messages that always name the field. */
-export function issueMessages(error: z.ZodError): string[] {
-  return error.issues.map((i) => {
-    const path = i.path.join('.');
-
-    if (i.code === 'unrecognized_keys') {
-      return `${path || '(root)'}: unrecognized key ${i.keys.join(', ')}`;
-    }
-
-    return `${path || '(root)'}: ${i.message}`;
-  });
 }
 
 /** Every contract problem with one raw node: strict-shape issues plus the per-status required keys. */
