@@ -149,7 +149,7 @@
         "exports": 1
       },
       "client/src/domain/wall/model.ts": {
-        "exports": 2
+        "exports": 1
       },
       "client/src/kit/HandoffLineMarks.tsx": {
         "exports": 2

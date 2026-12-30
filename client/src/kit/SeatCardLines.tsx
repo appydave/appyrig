@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { attachLine, copyText } from './WaitingOnDavid.js';
-import { roleWord } from '@client/domain/fleet/model.js';
+import type { Seat } from '@appydave/shared';
+import { contextAge, roleWord } from '@client/domain/fleet/model.js';
 
 /**
  * D09 W3: what a seat card says about who the seat is. The role comes from its OpenRig agent_ref
@@ -46,9 +47,33 @@ export function tokensText(n: number | null | undefined): string {
   return String(Math.round(n));
 }
 
-export function pctText(p: number | null | undefined): string {
-  return p === null || p === undefined || !Number.isFinite(p) ? DASH : `${Math.round(p)}%`;
+/** `age` (contextAge) is said beside a stale reading, so an old number never reads as current. */
+export function pctText(p: number | null | undefined, age?: string | null): string {
+  if (p === null || p === undefined || !Number.isFinite(p)) {
+    return DASH;
+  }
+
+  return age ? `${Math.round(p)}% (${age})` : `${Math.round(p)}%`;
 }
+
+interface Reading {
+  contextPct: number | null;
+  contextAge: string | null;
+  contextTokens: number | null;
+}
+
+/** A seat's context figure for its card and, when it is stale, its age. */
+export const seatContext = (seat: Seat, now: number) => ({
+  contextPct: seat.contextUsedPct,
+  contextAge: contextAge(seat, now),
+});
+
+/** A map seat's context props for its card. */
+export const cardContext = ({ contextPct, contextAge }: Reading) => ({ contextPct, contextAge });
+
+/** `119k · 43% (3h old)`. */
+export const contextText = (r: Reading) =>
+  `${tokensText(r.contextTokens)} · ${pctText(r.contextPct, r.contextAge)}`;
 
 export type Harness = 'claude' | 'codex' | 'other';
 

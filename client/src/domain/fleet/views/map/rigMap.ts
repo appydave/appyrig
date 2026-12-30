@@ -1,5 +1,5 @@
 import { type FleetMachine, type QueueItem, type Seat } from '@appydave/shared';
-import { modelChip, pipFor, seatKey, seatName } from '@client/domain/fleet/model.js';
+import { modelChip, pipFor, seatKey, seatName, contextAge } from '@client/domain/fleet/model.js';
 import { type Endpoint } from '@client/domain/fleet/views/core/types.js';
 import { resolveEndpoint } from '@client/domain/fleet/views/core/endpoints.js';
 import { isOpen, rigQueue } from '@client/domain/fleet/views/core/queue.js';
@@ -45,6 +45,7 @@ function mapSeat(fm: FleetMachine, seat: Seat, c: OpenCount): MapSeat {
     runtime: seat.runtime,
     modelRaw: seat.model,
     contextPct: seat.contextUsedPct,
+    contextAge: contextAge(seat, Date.now()),
     contextTokens: seat.contextTokens ?? null,
     activity: seat.activity?.display ?? null,
     ...(seat.agentRole !== undefined ? { agentRole: seat.agentRole } : {}),

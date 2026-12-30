@@ -358,3 +358,34 @@ describe('parseGraphEdges (D09 W2)', () => {
     expect(() => parseGraphEdges({ nodes: 'x' })).toThrow(/graph/);
   });
 });
+
+describe('adapter: seat states, reasons and context age (parity steps 5 and 6)', () => {
+  const base = (readFixtureJson(KERNEL) as object[])[0]!;
+  const seatOf = (over: object) => {
+    const seat = parseNodes([{ ...base, ...over }])[0]!;
+
+    expect(SeatSchema.safeParse(seat).success).toBe(true);
+
+    return seat;
+  };
+
+  it('reads an attached seat as up and a silent terminal as unknown', () => {
+    expect(seatOf({ sessionStatus: 'attached' }).status).not.toBe('stopped');
+    expect(seatOf({ lifecycleState: 'not_answering' })).toMatchObject({
+      status: 'unknown',
+      attentionReason: 'terminal not answering',
+    });
+    expect(seatOf({ sessionStatus: 'exited' }).status).toBe('stopped');
+  });
+
+  it('carries the node id and the age of the context reading', () => {
+    const contextUsage = { usedPercentage: 43, fresh: false, sampledAt: '2026-10-18T09:00:00Z' };
+
+    expect(seatOf({ nodeId: 'node-made-up', contextUsage })).toMatchObject({
+      nodeId: 'node-made-up',
+      contextFresh: false,
+      contextSampledAt: '2026-10-18T09:00:00.000Z',
+    });
+    expect(seatOf({ nodeId: undefined, contextUsage: null })).not.toHaveProperty('contextFresh');
+  });
+});

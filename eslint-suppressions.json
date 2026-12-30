@@ -828,9 +828,6 @@
     }
   },
   "client/src/pages/health/index.tsx": {
-    "max-lines": {
-      "count": 1
-    },
     "max-lines-per-function": {
       "count": 2
     },
@@ -1106,7 +1103,7 @@
       "count": 1
     },
     "sonarjs/cyclomatic-complexity": {
-      "count": 4
+      "count": 3
     }
   },
   "collector/src/adapters/daemondata.test.ts": {

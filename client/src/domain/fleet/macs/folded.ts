@@ -23,7 +23,7 @@ function rigMarks(rigs: readonly RigTrouble[]): string[] {
     ['▲', sum(rigs, (r) => r.asks), 'asked'],
     // OpenRig flags the rig and no seat of it says why
     ['▲', rigs.filter((r) => r.state === 'attention' && r.flags.needsMe === 0).length, 'flagged'],
-    ['⌛', sum(rigs, (r) => r.flags.stuck), 'waiting'],
+    ['⌛', sum(rigs, (r) => r.flags.stuck), 'stuck'],
     ['✕', sum(rigs, (r) => r.flags.failing), 'failing'],
   ]);
 }

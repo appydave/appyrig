@@ -4,6 +4,7 @@ import { RIG_STATE } from '@client/domain/fleet/views/core/rigState.js';
 import { MockMark } from '@client/kit/index.js';
 import { FakeButton } from './FakeRunner.js';
 import type { GraphRig } from '@client/domain/graph/model.js';
+import { NeedsMeFlag } from './NeedsMeFlag.js';
 
 interface Props {
   rig: GraphRig;
@@ -116,25 +117,13 @@ function RigBox({
         <span className="mono">
           {rig.agents} agent{rig.agents === 1 ? '' : 's'} · {rig.active} active
         </span>
-        {rig.flags.needsMe > 0 && (
-          <span
-            className="g2-flag"
-            data-flag="needsMe"
-            title="Needs you: blocked, or asked you something"
-          >
-            ▲ {rig.flags.needsMe}
-          </span>
-        )}
+        <NeedsMeFlag count={rig.flags.needsMe} />
         {rig.flags.stuck > 0 && (
-          <span
-            className="g2-flag"
-            data-flag="stuck"
-            title={`${rig.flags.stuck} seat${rig.flags.stuck === 1 ? '' : 's'} with work waiting over 2 h`}
-          >
+          <span className="g2-flag" data-flag="stuck" title={rig.stuckReasons.join('\n')}>
             <span className="g2-flag-glyph" aria-hidden="true">
               ⌛
             </span>{' '}
-            {rig.flags.stuck} waiting
+            {rig.flags.stuck} stuck
           </span>
         )}
         {rig.flags.failing > 0 && (

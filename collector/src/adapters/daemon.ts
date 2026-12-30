@@ -13,6 +13,7 @@ import {
   type LenientNodeShape as LenientNodeT,
 } from './openrigShapes.js';
 import { optText, parseList, type OnBadRow } from './rows/lists.js';
+import { attentionReasonOf } from './rows/seatReason.js';
 
 /**
  * Daemon adapter: turns the OpenRig daemon's /api/ps, /api/rigs/:id/nodes and `rig queue list`
@@ -33,38 +34,76 @@ export function parsePs(raw: unknown, onBad?: OnBadRow): RigSummary[] {
     }));
 }
 
-/** D4: stopped when the session is not running; blocked when anyone needs input; else the oracle. */
-function deriveStatus(node: LenientNodeT): {
+/** `attached` is a seat an outside program runs: up, though OpenRig holds no terminal for it. */
+const UP_SESSIONS = ['running', 'attached'];
+
+interface Derived {
   status: SeatStatus;
   blockedReason: string | null;
-} {
-  if (node.sessionStatus !== 'running') {
-    return { status: 'stopped', blockedReason: null };
+}
+
+type Activity = NonNullable<LenientNodeT['activityState']>;
+
+const is = (status: SeatStatus): Derived => ({ status, blockedReason: null });
+
+/** What OpenRig's own display word means; anything else reads as unknown. */
+const DISPLAY: Record<string, Derived> = {
+  working: is('working'),
+  idle: is('idle'),
+  'needs-input': { status: 'blocked', blockedReason: 'needs input' },
+};
+
+function activityStatus(a: Activity): Derived {
+  return a.needsInput.count > 0
+    ? { status: 'blocked', blockedReason: a.needsInput.reason ?? 'needs input' }
+    : (DISPLAY[a.display] ?? is('unknown'));
+}
+
+/**
+ * D4: stopped when the session is neither running nor attached; unknown when the terminal does not
+ * answer; else blocked when anyone needs input, else the oracle.
+ */
+function deriveStatus(node: LenientNodeT): Derived {
+  // a terminal server that does not answer says nothing about what the seat is doing
+  const unread = node.lifecycleState === 'not_answering';
+
+  if (!unread && !UP_SESSIONS.includes(node.sessionStatus)) {
+    return is('stopped');
   }
 
-  const a = node.activityState;
+  return unread || !node.activityState ? is('unknown') : activityStatus(node.activityState);
+}
 
-  if (!a) {
-    return { status: 'unknown', blockedReason: null };
-  }
+/** When the context reading was taken and whether OpenRig still calls it fresh. */
+function contextAge(usage: LenientNodeT['contextUsage']): Partial<Seat> {
+  const fresh = usage?.fresh;
+  const at = Date.parse(optText(usage?.sampledAt, 40) ?? '');
 
-  if (a.needsInput.count > 0) {
-    return { status: 'blocked', blockedReason: a.needsInput.reason ?? 'needs input' };
-  }
+  return {
+    ...(typeof fresh === 'boolean' ? { contextFresh: fresh } : {}),
+    ...(Number.isNaN(at) ? {} : { contextSampledAt: new Date(at).toISOString() }),
+  };
+}
 
-  if (a.display === 'working') {
-    return { status: 'working', blockedReason: null };
-  }
+/** The strings among these that OpenRig said, by the key each is sent under. */
+const said = (fields: Record<string, string | null | undefined>): Partial<Seat> =>
+  Object.fromEntries(Object.entries(fields).filter(([, v]) => v));
 
-  if (a.display === 'idle') {
-    return { status: 'idle', blockedReason: null };
-  }
-
-  if (a.display === 'needs-input') {
-    return { status: 'blocked', blockedReason: 'needs input' };
-  }
-
-  return { status: 'unknown', blockedReason: null };
+/**
+ * The attach command (V2_SEAT_KEYS) and SEAT_REASON_KEYS, each left out when OpenRig says nothing.
+ * The pusher also drops them for a hub that did not advertise the cap: a live daemon always has
+ * them, so omission alone cannot protect an older strict hub. The resume command is never carried:
+ * it holds the Claude session id.
+ */
+function laterFields(node: LenientNodeT): Partial<Seat> {
+  return {
+    ...said({
+      tmuxAttachCommand: optText(node.tmuxAttachCommand, 500),
+      nodeId: optText(node.nodeId, 100),
+      attentionReason: attentionReasonOf(node),
+    }),
+    ...contextAge(node.contextUsage),
+  };
 }
 
 function nodeToSeat(node: LenientNodeT): Seat {
@@ -111,12 +150,7 @@ function nodeToSeat(node: LenientNodeT): Seat {
     cwd: node.cwd ?? null,
     recoveryGuidance: g ? [g.summary, g.action].filter(Boolean).join(' — ') || null : null,
     tail: null,
-    // v2: omitted when the daemon did not say. The pusher further drops it for a hub that did not
-    // advertise HUB_CAPS.V2_FIELDS (a live daemon always has it, so omission alone cannot protect
-    // an older strict hub). The resume command is never carried: it holds the Claude session id.
-    ...(optText(node.tmuxAttachCommand, 500)
-      ? { tmuxAttachCommand: optText(node.tmuxAttachCommand, 500) }
-      : {}),
+    ...laterFields(node),
   };
 }
 

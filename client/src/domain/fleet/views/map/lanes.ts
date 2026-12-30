@@ -125,6 +125,7 @@ function unplacedSeat(ep: Endpoint, c: OpenCount): MapSeat {
     runtime: null,
     modelRaw: null,
     contextPct: null,
+    contextAge: null,
     contextTokens: null,
     activity: null,
     ...c,

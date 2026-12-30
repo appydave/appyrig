@@ -362,9 +362,6 @@
     "shared/src/loadout.ts": {
       "require-safety-comment-for-type-assertion": 2
     },
-    "shared/src/snapshot.ts": {
-      "require-safety-comment-for-type-assertion": 4
-    },
     "shared/src/types.ts": {
       "no-unsafe-dictionary-type": 1
     },

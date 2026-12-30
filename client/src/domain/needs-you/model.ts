@@ -58,8 +58,8 @@ export interface NeedItem {
   to?: string | null;
   /** A FliStudio link a handoff carried, for a gate card. */
   link?: string | null;
-  /** When the wait began (ms). */
-  since: number;
+  /** When the wait began (ms); null when OpenRig's list does not say. */
+  since: number | null;
   waitedMs: number;
   stale: boolean;
   /** OpenRig's attention id, for an item read from its list. */
@@ -76,7 +76,7 @@ const firstLine = (s: string | null) => (s ?? '').split('\n')[0]!.trim();
 type Draft = Omit<NeedItem, 'machineId' | 'machineLabel' | 'waitedMs' | 'stale'>;
 
 function item(fm: FleetMachine, now: number, p: Draft): NeedItem {
-  const waitedMs = Math.max(0, now - p.since);
+  const waitedMs = p.since === null ? 0 : Math.max(0, now - p.since);
 
   return {
     ...p,
@@ -124,7 +124,7 @@ function listedItem(fm: FleetMachine, now: number, a: Listed): NeedItem {
     to: a.recipient ? bare(a.recipient) : null,
     rig: a.asker ? endpointRig(fm, a.asker) : null,
     seatKey: seatOfAsker(fm, a.asker),
-    since: a.at ? Date.parse(a.at) : now,
+    since: a.at ? Date.parse(a.at) : null,
     questions: a.questions,
     unblocks: a.unblocks,
   });
@@ -161,7 +161,7 @@ export function buildUpdates(
 ): NeedItem[] {
   return machines
     .flatMap((fm) => listedOf(fm, attention, 'update').map((a) => listedItem(fm, now, a)))
-    .sort((a, b) => b.since - a.since || a.id.localeCompare(b.id));
+    .sort((a, b) => (b.since ?? 0) - (a.since ?? 0) || a.id.localeCompare(b.id));
 }
 
 /** Seats stopped on a prompt, on machines that are reporting now. */

@@ -73,6 +73,8 @@ export const SeatWorkSchema = z.strictObject({
 /** D09 W3: most key skills shown on a seat card. */
 export const KEY_SKILLS_MAX = 5;
 
+export const ATTENTION_REASON_MAX = 200;
+
 export const SeatSchema = z.strictObject({
   /** Stable id within the machine: the canonical session name (`dev-build@starter`) or the tmux session name. */
   id: z.string().min(1),
@@ -142,6 +144,14 @@ export const SeatSchema = z.strictObject({
    * deliberately NOT carried anywhere: it holds the Claude session id.
    */
   tmuxAttachCommand: z.string().min(1).max(500).optional(),
+  // The next four are SEAT_REASON_KEYS: sent only to a hub that advertised HUB_CAPS.STATE_REASONS.
+  /** OpenRig's node id: what a health finding's scope names the seat by. */
+  nodeId: z.string().min(1).max(100).optional(),
+  /** Why OpenRig says this seat needs attention. Present = it does. */
+  attentionReason: z.string().min(1).max(ATTENTION_REASON_MAX).optional(),
+  /** False = `contextUsedPct` is an old reading, taken at `contextSampledAt`. */
+  contextFresh: z.boolean().optional(),
+  contextSampledAt: isoDate.optional(),
 });
 export type Seat = z.infer<typeof SeatSchema>;
 
@@ -305,6 +315,8 @@ export type QueueItem = z.infer<typeof QueueItemSchema>;
 const QueueInfoSchema = z.strictObject({
   /** Closed rows updated before this were left out. Null = no closed row was left out. */
   closedSince: isoDate.nullable(),
+  /** The history read itself was cut by OpenRig's page limit, so closed rows are missing. */
+  readCut: z.boolean().optional(),
   /** Open rows not in the list. 0 = every open row is here; null = the open rows were not read by themselves. */
   openLeftOut: z.number().int().nonnegative().nullable(),
   /** Rows OpenRig sent that could not be read, and were dropped. */
@@ -438,6 +450,8 @@ export const HUB_CAPS = {
   QUEUE_OPEN: 'queue-open',
   /** The hub listens for `collector:attention`. */
   ATTENTION: 'attention',
+  /** Seats may carry SEAT_REASON_KEYS, and `queueInfo` may carry `readCut`. */
+  STATE_REASONS: 'state-reasons',
 } as const;
 
 export const V2_SEAT_KEYS = ['tmuxAttachCommand'] as const;
@@ -449,15 +463,23 @@ export const V2_QUEUE_KEYS = [
   'tier',
 ] as const;
 
+/** A copy of `row` without these keys. */
+function without<T extends object>(row: T, keys: readonly string[]): T {
+  const out = { ...row };
+
+  for (const key of keys) {
+    Reflect.deleteProperty(out, key);
+  }
+
+  return out;
+}
+
 /** The snapshot as a hub without HUB_CAPS.V2_FIELDS accepts it: every v2-only key removed. */
 export function stripV2Fields(snapshot: MachineSnapshot): MachineSnapshot {
-  const drop = (row: object, keys: readonly string[]) =>
-    Object.fromEntries(Object.entries(row).filter(([k]) => !keys.includes(k)));
-
   return {
     ...snapshot,
-    seats: snapshot.seats.map((s) => drop(s, V2_SEAT_KEYS) as Seat),
-    queue: snapshot.queue.map((q) => drop(q, V2_QUEUE_KEYS) as QueueItem),
+    seats: snapshot.seats.map((s) => without(s, V2_SEAT_KEYS)),
+    queue: snapshot.queue.map((q) => without(q, V2_QUEUE_KEYS)),
   };
 }
 
@@ -465,14 +487,19 @@ export const SPEC_RIG_KEYS = ['specValid', 'pods', 'specEdges', 'rigSpec'] as co
 
 /** The snapshot as a hub without HUB_CAPS.SPEC_FIELDS accepts it: every spec-only rig key removed. */
 export function stripSpecFields(snapshot: MachineSnapshot): MachineSnapshot {
+  return { ...snapshot, rigs: snapshot.rigs.map((r) => without(r, SPEC_RIG_KEYS)) };
+}
+
+const SEAT_REASON_KEYS = ['nodeId', 'attentionReason', 'contextFresh', 'contextSampledAt'] as const;
+
+/** The snapshot as a hub without HUB_CAPS.STATE_REASONS accepts it. */
+export function stripStateReasons(snapshot: MachineSnapshot): MachineSnapshot {
+  const { queueInfo, seats, ...rest } = snapshot;
+
   return {
-    ...snapshot,
-    rigs: snapshot.rigs.map(
-      (r) =>
-        Object.fromEntries(
-          Object.entries(r).filter(([k]) => !(SPEC_RIG_KEYS as readonly string[]).includes(k))
-        ) as RigSummary
-    ),
+    ...rest,
+    seats: seats.map((s) => without(s, SEAT_REASON_KEYS)),
+    ...(queueInfo ? { queueInfo: without(queueInfo, ['readCut']) } : {}),
   };
 }
 
@@ -510,6 +537,8 @@ export function namesV2Key(message: string): boolean {
   return (
     [...V2_SEAT_KEYS, ...V2_QUEUE_KEYS].some((k) => message.includes(k)) ||
     SPEC_RIG_KEYS.some((k) => message.includes(`"${k}"`)) ||
-    message.includes('"queueInfo"')
+    message.includes('"queueInfo"') ||
+    message.includes('"readCut"') ||
+    SEAT_REASON_KEYS.some((k) => message.includes(`"${k}"`))
   );
 }

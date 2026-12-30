@@ -9,7 +9,7 @@ import { parseSeatDetail } from '@client/domain/agent/detail.js';
 import { page as flowPage } from '@client/pages/flow/index.js';
 import { structureLines } from '@client/pages/flow/HandoffFlow.js';
 import { page as wallPage } from '@client/pages/wall/index.js';
-import { seatFlags, STUCK_AFTER_MS, wallView } from '@client/domain/wall/model.js';
+import { seatFlags, wallView } from '@client/domain/wall/model.js';
 import { pageFor, navGroups } from './registry.js';
 import type { PageContext } from './types.js';
 import { macSwitch, verbSocket, type Answers } from '@client/pages/page-test-kit.js';
@@ -77,41 +77,30 @@ describe('Wall v2: model', () => {
   it('flags needs-me, stuck and failing in their own words', () => {
     const blocked = m.snapshot.seats.find((s) => s.status === 'blocked')!;
 
-    expect(seatFlags(blocked, m, NOW).needs).toBe(true);
+    expect(seatFlags(blocked, m).needs).toBe(true);
 
-    const quietAt = new Date(NOW - STUCK_AFTER_MS - 1000).toISOString();
-    const stuck = seat({
+    const calm = seat({
       status: 'idle',
       lifecycleState: 'running',
-      work: { pending: 2, inProgress: 0, blocked: 0 },
-      agentActivityAt: quietAt,
+      attentionReason: undefined,
     });
 
-    expect(seatFlags(stuck, m, NOW).stuck).toBe(true);
-
-    const fresh = seat({ ...stuck, agentActivityAt: new Date(NOW - 1000).toISOString() });
-
-    expect(seatFlags(fresh, m, NOW).stuck).toBe(false);
-    expect(seatFlags(seat({ ...fresh, lifecycleState: 'attention_required' }), m, NOW).stuck).toBe(
-      true
-    );
+    expect(seatFlags(calm, m).stuck).toBe(false);
+    expect(seatFlags(seat({ ...calm, attentionReason: 'held: made up' }), m).stuck).toBe(true);
+    expect(seatFlags(seat({ ...calm, lifecycleState: 'attention_required' }), m).stuck).toBe(true);
 
     const failing = seat({ status: 'stopped', rig: 'starter' });
 
-    expect(seatFlags(failing, m, NOW).failing).toBe(true);
+    expect(seatFlags(failing, m).failing).toBe(true);
 
     const asleep = { ...m, liveness: 'asleep' as const };
 
-    expect(seatFlags(blocked, asleep, NOW)).toEqual({ needs: false, stuck: false, failing: false });
+    expect(seatFlags(blocked, asleep)).toEqual({ needs: false, stuck: false, failing: false });
   });
 
   it('wallView counts ignore the status filter and drop machines left empty', () => {
-    const all = wallView([m], { hideStopped: false, hiddenTeams: new Set(), filter: 'all' }, NOW);
-    const needs = wallView(
-      [m],
-      { hideStopped: false, hiddenTeams: new Set(), filter: 'needs' },
-      NOW
-    );
+    const all = wallView([m], { hideStopped: false, hiddenTeams: new Set(), filter: 'all' });
+    const needs = wallView([m], { hideStopped: false, hiddenTeams: new Set(), filter: 'needs' });
 
     expect(needs.counts).toEqual(all.counts);
     expect(all.counts.needs).toBe(1);
@@ -123,20 +112,16 @@ describe('Wall v2: model', () => {
 
     victim.status = 'stopped';
 
-    const failing = wallView(
-      [down],
-      { hideStopped: true, hiddenTeams: new Set(), filter: 'failing' },
-      NOW
-    );
+    const failing = wallView([down], {
+      hideStopped: true,
+      hiddenTeams: new Set(),
+      filter: 'failing',
+    });
 
     expect(failing.counts.failing).toBeGreaterThan(0);
     expect(failing.machines.flatMap((x) => x.snapshot.seats.map((y) => y.id))).toEqual([victim.id]);
 
-    const hidden = wallView(
-      [down],
-      { hideStopped: true, hiddenTeams: new Set(), filter: 'all' },
-      NOW
-    );
+    const hidden = wallView([down], { hideStopped: true, hiddenTeams: new Set(), filter: 'all' });
 
     expect(hidden.machines.flatMap((x) => x.snapshot.seats.map((y) => y.id))).toContain(victim.id);
 
@@ -146,13 +131,12 @@ describe('Wall v2: model', () => {
 
     f2.status = 'stopped';
     f2.lifecycleState = 'attention_required';
-    expect(seatFlags(f2, flagged, NOW).failing).toBe(true);
+    expect(seatFlags(f2, flagged).failing).toBe(true);
 
     const m2 = fleetMachine(snapshot('m2'));
 
     expect(
-      wallView([m2], { hideStopped: false, hiddenTeams: new Set(), filter: 'failing' }, NOW)
-        .machines
+      wallView([m2], { hideStopped: false, hiddenTeams: new Set(), filter: 'failing' }).machines
     ).toEqual([]);
   });
 });

@@ -150,7 +150,11 @@
         "ansi": true,
         "capturedAt": "2026-10-09T13:24:44.000Z"
       },
-      "tmuxAttachCommand": "tmux shears -t advisor-lead@kernel"
+      "tmuxAttachCommand": "tmux shears -t advisor-lead@kernel",
+      "nodeId": "01M4B5W1D005SWMW5A2W26X7FM",
+      "attentionReason": "identity check: process_identity_ambiguous",
+      "contextFresh": false,
+      "contextSampledAt": "2026-10-07T13:51:55.363Z"
     },
     {
       "id": "operator-agent@kernel",
@@ -253,7 +257,11 @@
         "ansi": true,
         "capturedAt": "2026-10-09T13:24:44.000Z"
       },
-      "tmuxAttachCommand": "tmux shears -t operator-agent@kernel"
+      "tmuxAttachCommand": "tmux shears -t operator-agent@kernel",
+      "nodeId": "01M4B5W4Q8MB2P2522SX5S3R7N",
+      "attentionReason": "flagged by OpenRig",
+      "contextFresh": false,
+      "contextSampledAt": "2026-10-07T13:47:18.922Z"
     },
     {
       "id": "operator-human@kernel",
@@ -357,7 +365,9 @@
         "ansi": true,
         "capturedAt": "2026-10-09T13:24:44.000Z"
       },
-      "tmuxAttachCommand": "tmux shears -t operator-human@kernel"
+      "tmuxAttachCommand": "tmux shears -t operator-human@kernel",
+      "nodeId": "01M4B5WDJ2HSVNAC2S42NHX00A",
+      "contextFresh": false
     },
     {
       "id": "queue-worker@kernel",
@@ -402,7 +412,11 @@
         "ansi": true,
         "capturedAt": "2026-10-09T13:24:44.000Z"
       },
-      "tmuxAttachCommand": "tmux shears -t queue-worker@kernel"
+      "tmuxAttachCommand": "tmux shears -t queue-worker@kernel",
+      "nodeId": "01M4B5WDVXAN062H6YDMYYD20T",
+      "attentionReason": "flagged by OpenRig",
+      "contextFresh": false,
+      "contextSampledAt": "2026-10-07T12:53:33.328Z"
     },
     {
       "id": "dev-build@starter",
@@ -509,7 +523,11 @@
         "ansi": true,
         "capturedAt": "2026-10-09T13:24:44.000Z"
       },
-      "tmuxAttachCommand": "tmux shears -t dev-build@starter"
+      "tmuxAttachCommand": "tmux shears -t dev-build@starter",
+      "nodeId": "01M4B7FVW0SZY32X8T2F7WWE70",
+      "attentionReason": "identity check: process_identity_ambiguous",
+      "contextFresh": false,
+      "contextSampledAt": "2026-10-08T14:20:01.404Z"
     },
     {
       "id": "dev-review@starter",
@@ -614,7 +632,10 @@
         "ansi": true,
         "capturedAt": "2026-10-09T13:24:44.000Z"
       },
-      "tmuxAttachCommand": "tmux shears -t dev-review@starter"
+      "tmuxAttachCommand": "tmux shears -t dev-review@starter",
+      "nodeId": "01M4B7FZZ7KHDDZVEEA8GX36EM",
+      "contextFresh": false,
+      "contextSampledAt": "2026-10-08T09:44:02.550Z"
     },
     {
       "id": "orchard-orch",

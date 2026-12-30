@@ -1,4 +1,10 @@
-import { FLEET_EVENTS, HUB_CAPS, PUSH_INTERVAL_MS, stripSeatSpec } from '@appydave/shared';
+import {
+  FLEET_EVENTS,
+  HUB_CAPS,
+  stripFindingReasons,
+  PUSH_INTERVAL_MS,
+  stripSeatSpec,
+} from '@appydave/shared';
 import type { PendingAttention } from '@collector/adapters/attention/reader.js';
 import type { PendingRigFiles } from '@collector/adapters/rig/rigfiles.js';
 import type { PendingSchema } from '@collector/adapters/dbschema.js';
@@ -150,12 +156,13 @@ const CHANNELS: ChannelRow[] = [
     every: (o) => o.daemonDataIntervalMs ?? EVERY_10S,
     read: ({ daemonData }) =>
       daemonData &&
-      (async () => {
+      (async (caps) => {
         const p = await daemonData();
+        const reasons = caps().has(HUB_CAPS.STATE_REASONS);
 
         return (
           p && {
-            payloads: p.pushes,
+            payloads: reasons ? p.pushes : p.pushes.map(stripFindingReasons),
             markSent: p.markSent,
             markSkipped: skipVia(p.pushes, p.markSkipped),
           }

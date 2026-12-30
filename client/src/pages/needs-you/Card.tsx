@@ -84,6 +84,20 @@ function Jumps({ item, ctx }: { item: NeedItem; ctx: PageProps['ctx'] }) {
   );
 }
 
+/** How long it has waited; empty when the list gave no time, rather than "just now". */
+function Wait({ item }: { item: NeedItem }) {
+  if (item.since === null) {
+    return <span className="ny-wait" data-testid="ny-wait" />;
+  }
+
+  return (
+    <span className="ny-wait" data-testid="ny-wait" title={new Date(item.since).toISOString()}>
+      {item.kind === 'update' ? `${waited(item.waitedMs)} ago` : `waited ${waited(item.waitedMs)}`}
+      {item.stale && ' · stale'}
+    </span>
+  );
+}
+
 export function Card({ item, ctx }: { item: NeedItem; ctx: PageProps['ctx'] }) {
   return (
     <li
@@ -98,12 +112,7 @@ export function Card({ item, ctx }: { item: NeedItem; ctx: PageProps['ctx'] }) {
         <span className="ny-mac" data-testid="ny-mac">
           {item.machineLabel}
         </span>
-        <span className="ny-wait" data-testid="ny-wait" title={new Date(item.since).toISOString()}>
-          {item.kind === 'update'
-            ? `${waited(item.waitedMs)} ago`
-            : `waited ${waited(item.waitedMs)}`}
-          {item.stale && ' · stale'}
-        </span>
+        <Wait item={item} />
       </div>
       {/* a reworded reason keeps the sent text on hover */}
       <p className="ny-summary" title={item.raw}>

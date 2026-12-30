@@ -126,7 +126,12 @@ const added = (s: Obj, base: string[]) => keys(s).filter((k) => !base.includes(k
 describe('wire contract vs the 37947da base', () => {
   const schemas: [string, Obj, string[], readonly string[]][] = [
     ['RigSummary', RigSummarySchema as unknown as Obj, BASE.rig, SPEC_RIG_KEYS],
-    ['Seat', SeatSchema as unknown as Obj, BASE.seat, []],
+    [
+      'Seat',
+      SeatSchema as unknown as Obj,
+      BASE.seat,
+      ['attentionReason', 'contextFresh', 'contextSampledAt', 'nodeId'],
+    ],
     ['QueueItem', QueueItemSchema as unknown as Obj, BASE.queue, []],
     ['SeatLoadout', SeatLoadoutSchema as unknown as Obj, BASE.loadout, SEAT_SPEC_KEYS],
     ['RigFileMeta', RigFileMetaSchema as unknown as Obj, BASE.rigFileMeta, []],

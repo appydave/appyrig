@@ -167,6 +167,15 @@ export function collapsedByDefault(g: WallGroup): boolean {
   return st === 'idle' || st === 'stopped' || st === 'asleep';
 }
 
+/** "3h old" for a context reading OpenRig calls stale; null for a fresh one, or when not said. */
+export function contextAge(seat: Seat | null | undefined, now: number): string | null {
+  if (seat?.contextFresh !== false) {
+    return null;
+  }
+
+  return seat.contextSampledAt ? `${ago(now - Date.parse(seat.contextSampledAt))} old` : 'stale';
+}
+
 /**
  * Fix-first F3 (truth #6): when the seat's agent last did something (its transcript), not when its
  * terminal last changed. An older collector does not report it, so its terminal time stands in.

@@ -35,7 +35,7 @@ describe('a partial rig is live', () => {
     const fm = partial();
     const down = fm.snapshot.seats.find((s) => s.rig === RIG && s.status === 'stopped')!;
 
-    expect(seatFlags(down, fm, NOW).failing).toBe(true);
+    expect(seatFlags(down, fm).failing).toBe(true);
   });
 
   it('Graph: a seat down inside it counts as failing', () => {

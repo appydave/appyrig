@@ -121,6 +121,9 @@
   padding-left: 18px;
   font-size: 13px;
 }
+.hl2-table td {
+  overflow-wrap: anywhere;
+}
 .hl2-sev {
   font-family: var(--ar-font-label);
   font-size: 11px;

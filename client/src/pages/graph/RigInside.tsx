@@ -6,7 +6,7 @@ import { readRigWaiting } from '@client/kit/data/rigReads.js';
 import type { FleetSocket } from '@client/domain/fleet/useFleet.js';
 import { RIG_STATE } from '@client/domain/fleet/views/core/rigState.js';
 import { type MapSeat, type RigMap } from '@client/domain/fleet/views/map/types.js';
-import { CopyAttach, harnessOf, pctText, tokensText } from '@client/kit/SeatCardLines.js';
+import { CopyAttach, cardContext, contextText, harnessOf } from '@client/kit/SeatCardLines.js';
 import { attachLine } from '@client/kit/WaitingOnDavid.js';
 import {
   LeftOpenBadgeSvg,
@@ -24,6 +24,7 @@ import { tailLine } from '@client/domain/fleet/terminal.js';
 import { TerminalCard, WallCard } from '@client/kit/index.js';
 import { cardBody } from '@client/domain/wall/model.js';
 import { findTile } from '@client/domain/fleet/seats.js';
+import { NeedsMeFlag } from './NeedsMeFlag.js';
 
 interface Props {
   map: RigMap;
@@ -379,17 +380,9 @@ export default function RigInside({
         <span className="g2-status-meta mono" data-testid="g2-status-meta">
           {rig.machineLabel} · {rig.agents} agent{rig.agents === 1 ? '' : 's'} · {rig.active} active
         </span>
-        {rig.flags.needsMe > 0 && (
-          <span
-            className="g2-flag"
-            data-flag="needsMe"
-            title="Needs you: blocked, or asked you something"
-          >
-            ▲ {rig.flags.needsMe}
-          </span>
-        )}
+        <NeedsMeFlag count={rig.flags.needsMe} />
         {rig.flags.stuck > 0 && (
-          <span className="g2-flag" data-flag="stuck" title="Work left open over 2 h">
+          <span className="g2-flag" data-flag="stuck" title={rig.stuckReasons.join('\n')}>
             ⌛ {rig.flags.stuck}
           </span>
         )}
@@ -539,7 +532,7 @@ export default function RigInside({
                         model={s.modelRaw}
                         modelLabel={s.model.text}
                         modelFamily={s.model.family}
-                        contextPct={s.contextPct}
+                        {...cardContext(s)}
                         contextTokens={s.contextTokens}
                         tail={tailLine(findTile(machines, s.key)?.seat.tail?.lines)}
                         onOpen={() => {
@@ -625,9 +618,7 @@ export default function RigInside({
               <dt>edges</dt>
               <dd data-testid="detail-edges">{touches(hoverSeat.key)}</dd>
               <dt>tokens</dt>
-              <dd data-testid="detail-tokens">
-                {tokensText(hoverSeat.contextTokens)} · {pctText(hoverSeat.contextPct)}
-              </dd>
+              <dd data-testid="detail-tokens">{contextText(hoverSeat)}</dd>
             </dl>
           </div>
         )}
@@ -800,7 +791,7 @@ function RoomyCard({
       folder={body.folder}
       branch={body.branch}
       fresh={tile ? (stopped ? `stopped · ${fresh(tile.machine)}` : fresh(tile.machine)) : '\u2014'}
-      contextPct={s.contextPct}
+      {...cardContext(s)}
       contextTokens={s.contextTokens}
       queue={tile?.seat.work ?? { pending: 0, inProgress: 0, blocked: 0 }}
       onOpen={onOpen}

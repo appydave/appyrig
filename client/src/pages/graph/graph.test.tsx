@@ -497,16 +497,12 @@ describe('Graph page', () => {
   it('Stuck never counts a stopped rig the board hides (C74)', () => {
     localStorage.removeItem(SHOW_STOPPED_KEY);
 
-    // every m2 rig is stopped; one has work waiting on a seat for 3 h (over the 2 h line)
-    const m2 = withQueue(fleetMachine(snapshot('m2')), [
-      q({
-        id: 'old',
-        source: 'orch-boss@compost',
-        destination: 'dev-build@fernery-claude',
-        state: 'pending',
-        createdAt: '2026-10-10T05:00:00.000Z',
-      }),
-    ]);
+    // every m2 rig is stopped; OpenRig flags one seat in one of them
+    const m2 = fleetMachine(snapshot('m2'));
+    const flagged = m2.snapshot.seats.find((s) => s.id === 'dev-build@fernery-claude')!;
+
+    flagged.attentionReason = 'held: made up';
+
     const stuck = () => screen.getByTestId('g2-filter-stuck').querySelector('.mono')!.textContent;
 
     render(<Graph ctx={ctxFor([m2])} />);
@@ -524,7 +520,9 @@ describe('Graph page', () => {
       );
     }
 
-    expect(screen.getByTestId('g2-filter-stuck').getAttribute('title')).toMatch(/over 2 hours/);
+    expect(screen.getByTestId('g2-filter-stuck').getAttribute('title')).toMatch(
+      /OpenRig says needs attention/
+    );
   });
 
   it('a partly running rig is not hidden as stopped', () => {
@@ -822,7 +820,7 @@ describe('Graph: open rigs, zoom, people', () => {
     expect(c).toMatch(/\.g2-box\[data-state='attention'\] \{[^}]*--ar-blocked/s);
   });
 
-  it('the stuck chip says how many seats have work waiting over 2 h, in words', () => {
+  it('the stuck chip says how many seats are stuck, and why', () => {
     const rig = {
       key: 'm2:x',
       machineId: 'm2',
@@ -834,6 +832,7 @@ describe('Graph: open rigs, zoom, people', () => {
       active: 0,
       agentNames: [],
       flags: { needsMe: 0, stuck: 2, failing: 0 },
+      stuckReasons: ['a: usage limit reached', 'b: held'],
       last: null,
       crossOut: 0,
       crossIn: 0,
@@ -845,8 +844,8 @@ describe('Graph: open rigs, zoom, people', () => {
 
     const chip = document.querySelector('[data-flag="stuck"]')!;
 
-    expect(chip).toHaveTextContent('2 waiting');
-    expect(chip).toHaveAttribute('title', '2 seats with work waiting over 2 h');
+    expect(chip).toHaveTextContent('2 stuck');
+    expect(chip.getAttribute('title')).toBe('a: usage limit reached\nb: held');
   });
 
   it('agents are fixed-size compact terminal cards; one quiet line per pair; self-handoffs are text', () => {

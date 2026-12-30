@@ -33,6 +33,8 @@ export interface TerminalCardProps {
   modelLabel?: string | null;
   modelFamily?: ModelFamily;
   contextPct?: number | null;
+  /** Set when the context reading is stale (contextAge). */
+  contextAge?: string | null;
   contextTokens?: number | null;
   /** One readable line of the terminal (already without colour codes). Clipped to the card. */
   tail?: string | null;
@@ -135,7 +137,7 @@ export default function TerminalCard(p: TerminalCardProps) {
               data-testid="terminal-card-context"
               title="Context used and tokens"
             >
-              {pctText(p.contextPct)} {tokensText(p.contextTokens)}
+              {pctText(p.contextPct, p.contextAge)} {tokensText(p.contextTokens)}
             </span>
             {!compact && p.where && <span className="tcard-where">{p.where}</span>}
           </span>

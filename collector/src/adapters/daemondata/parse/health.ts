@@ -33,6 +33,18 @@ type Coverage = HealthData['coverage'][number];
 const firstText = (values: unknown[], max: number, redact = false): string | null =>
   values.reduce<string | null>((got, v) => got ?? txt(v, max, redact), null);
 
+/** What a finding is about; null when it names no type of thing. */
+function scopeOf(v: unknown): Finding['scope'] {
+  const { type: kind, rigId, seatId } = recOf(v);
+  const type = txt(kind, TEXT_SHORT_MAX);
+
+  if (!type) {
+    return null;
+  }
+
+  return { type, rigId: txt(rigId, TEXT_LONG_MAX), seatId: txt(seatId, TEXT_LONG_MAX) };
+}
+
 /** One finding; `index` names one that carries no id of its own. */
 function findingOf(r: unknown, index: number): Finding | null {
   if (!isRec(r)) {
@@ -44,7 +56,13 @@ function findingOf(r: unknown, index: number): Finding | null {
     detector: firstText([r.detector, r.detectorId, r.kind], TEXT_LONG_MAX),
     severity: txt(r.severity, TEXT_SHORT_MAX),
     summary: firstText([r.summary, r.title, r.message], TEXT_XXXLONG_MAX, true),
-    evaluatedAt: txt(r.evaluatedAt, TEXT_SHORT_MAX),
+    // OpenRig 0.8.6 calls it lastObservedAt
+    evaluatedAt: firstText([r.evaluatedAt, r.lastObservedAt], TEXT_SHORT_MAX),
+    scope: scopeOf(r.scope),
+    status: txt(r.status, TEXT_SHORT_MAX),
+    startedAt: txt(r.startedAt, TEXT_SHORT_MAX),
+    explanation: txt(r.explanation, TEXT_XXXLONG_MAX, true),
+    suggestedInspection: txt(r.suggestedInspection, TEXT_XXXLONG_MAX, true),
   };
 }
 

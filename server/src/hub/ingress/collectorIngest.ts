@@ -44,6 +44,7 @@ const HUB_CAP_LIST = [
   HUB_CAPS.RIG_COMMANDS,
   HUB_CAPS.QUEUE_OPEN,
   HUB_CAPS.ATTENTION,
+  HUB_CAPS.STATE_REASONS,
 ];
 
 /** The first five schema issues as one line, for a refusal's message. */

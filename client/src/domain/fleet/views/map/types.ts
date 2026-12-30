@@ -25,6 +25,8 @@ export interface MapSeat {
   runtime: string | null;
   modelRaw: string | null;
   contextPct: number | null;
+  /** Set when that reading is stale (contextAge). */
+  contextAge: string | null;
   contextTokens: number | null;
   activity: string | null;
 }

@@ -8,6 +8,7 @@ import { isLiveStatus } from '@client/domain/fleet/views/core/rigState.js';
 import { resolveEndpoint } from '@client/domain/fleet/views/core/endpoints.js';
 import { STALE_MS } from '@client/domain/fleet/views/core/time.js';
 import { type RigRef } from '@client/domain/fleet/views/core/types.js';
+import { attentionOf } from '@client/domain/fleet/blocked/attention.js';
 
 /**
  * v2 Graph (the fleet overview): every rig as ONE box, grouped by machine, and the traffic BETWEEN
@@ -19,7 +20,7 @@ import { type RigRef } from '@client/domain/fleet/views/core/types.js';
 interface RigFlags {
   /** Seats blocked, or that asked David something still open and fresh. */
   needsMe: number;
-  /** Seats with work addressed to them open longer than STALE_MS. */
+  /** Seats OpenRig says need attention (attentionOf): the Wall's rule too. */
   stuck: number;
   /** Seats down while their rig is running, or with OpenRig recovery guidance. */
   failing: number;
@@ -46,6 +47,8 @@ export interface GraphRig {
   active: number;
   /** Agent names, for the one-line list of an expanded box. */
   agentNames: string[];
+  /** "seat: why", one per stuck seat. */
+  stuckReasons: string[];
   flags: RigFlags;
   /** Fresh, open asks to David from the rig's seats. */
   asks: number;
@@ -365,38 +368,26 @@ function askedDavidOf(fm: FleetMachine, now: number): Map<string, number> {
 function flagsOf(
   seat: Seat,
   pip: PipKey,
-  { rigRunning, asked, stale }: { rigRunning: boolean; asked: number; stale: boolean }
+  { rigRunning, asked }: { rigRunning: boolean; asked: number }
 ) {
   const down: PipKey[] = ['stopped', 'unknown'];
 
   return {
     needsMe: pip === 'blocked' || asked > 0,
-    stuck: stale,
+    stuck: pip !== 'asleep' && attentionOf(seat) !== null,
     failing: pip !== 'asleep' && ((rigRunning && down.includes(pip)) || !!seat.recoveryGuidance),
   };
 }
 
-/** Seats with open work addressed to them older than STALE_MS, by seat id. */
-const staleSeats = (fm: FleetMachine, now: number): Set<string> =>
-  cached(fm.snapshot, `stale:${now}`, () => {
-    const out = new Set<string>();
+/** "seat: why" for each seat OpenRig says needs attention. */
+const stuckReasonsOf = (fm: FleetMachine, seats: Seat[]): string[] =>
+  fm.liveness === 'asleep'
+    ? []
+    : seats.flatMap((s) => {
+        const why = attentionOf(s);
 
-    for (const q of fm.snapshot.queue) {
-      if (!q.destination || !isOpen(q) || now - ms(q.createdAt) <= STALE_MS) {
-        continue;
-      }
-
-      const seat = fm.snapshot.seats.find(
-        (s) => s.id === q.destination || s.logicalId === q.destination
-      );
-
-      if (seat) {
-        out.add(seat.id);
-      }
-    }
-
-    return out;
-  });
+        return why ? [`${seatName(s)}: ${why}`] : [];
+      });
 
 const isActive = (pip: PipKey) => pip === 'working' || pip === 'blocked';
 
@@ -429,7 +420,6 @@ function boxOf(
   { key, name, ref, seats, last, crossOut, crossIn }: BoxSpec
 ): GraphRig {
   const asked = askedDavid(fm, now);
-  const stale = staleSeats(fm, now);
   const running = isLiveStatus(ref?.status ?? '');
   const pips = seats.map((s) => pipFor(s, fm));
   const flags = seats.reduce(
@@ -437,7 +427,6 @@ function boxOf(
       const f = flagsOf(s, pips[i]!, {
         rigRunning: !!running,
         asked: asked.get(s.id) ?? 0,
-        stale: stale.has(s.id),
       });
 
       return {
@@ -462,6 +451,7 @@ function boxOf(
     active,
     agentNames: seats.map((s) => seatName(s)),
     flags,
+    stuckReasons: stuckReasonsOf(fm, seats),
     last,
     crossOut,
     crossIn,
@@ -601,7 +591,7 @@ export const FLAG_FILTERS: { key: FlagFilter; label: string; glyph: string; hint
     key: 'stuck',
     label: 'Stuck',
     glyph: '⌛',
-    hint: 'Counts rigs. A rig with work addressed to a seat that has been open over 2 hours',
+    hint: 'Counts rigs. A rig with a seat OpenRig says needs attention',
   },
   {
     key: 'failing',

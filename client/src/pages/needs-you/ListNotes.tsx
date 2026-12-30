@@ -20,6 +20,15 @@ function Unread({ label, notes }: { label: string; notes: Note[] }) {
   );
 }
 
+/** Macs whose list is the last one sent, though OpenRig has not been read since. */
+function mayBeOld(ctx: PageProps['ctx'], attention: AttentionListOutput | null) {
+  return ctx.machines.filter(
+    (m) =>
+      hasList(attention, m.machine.id) &&
+      (m.liveness === 'asleep' || m.snapshot.sources.daemon.ok === false)
+  );
+}
+
 /** Where OpenRig's own list is missing or was not read whole, said per machine. */
 export function ListNotes({
   ctx,
@@ -37,8 +46,17 @@ export function ListNotes({
     return notes.length ? [{ label: m.machine.label, id: m.machine.id, notes }] : [];
   });
 
+  const old = mayBeOld(ctx, attention);
+
   return (
     <>
+      {old.length > 0 && (
+        <span data-testid="ny-list-old">
+          {' · '}
+          OpenRig was not read on the last try on {old.map((m) => m.machine.label).join(', ')}: its
+          list may be old
+        </span>
+      )}
       {without.length > 0 && (
         <span data-testid="ny-no-list">
           {' · '}
