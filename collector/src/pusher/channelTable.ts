@@ -2,6 +2,7 @@ import {
   FLEET_EVENTS,
   HUB_CAPS,
   stripFindingReasons,
+  stripSpecEntryWarnings,
   PUSH_INTERVAL_MS,
   stripSeatSpec,
 } from '@appydave/shared';
@@ -197,12 +198,13 @@ const CHANNELS: ChannelRow[] = [
     every: (o) => o.rigSpecsIntervalMs ?? EVERY_15S,
     read: ({ rigSpecs }) =>
       rigSpecs &&
-      (async () => {
+      (async (caps) => {
         const p = await rigSpecs();
+        const warns = caps().has(HUB_CAPS.SPEC_WARNINGS);
 
         return (
           p && {
-            payloads: [p.push],
+            payloads: [warns ? p.push : stripSpecEntryWarnings(p.push)],
             markSent: p.markSent,
             markSkipped: skipVia([p.push], p.markSkipped),
           }

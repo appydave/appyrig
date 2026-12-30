@@ -23,7 +23,7 @@ export const PROJECT_CHAIN_FILES = ['SPEC.md', 'PROGRESS.md', 'PROOF.md', 'NOTES
 export const NODE_FILE_PRECEDENCE = ['SPEC.md', 'README.md'] as const;
 
 /** Mirrors slice-indexer.ts SliceStatus (OpenRig maps the raw frontmatter `status` onto these). */
-export const SLICE_STATUSES = ['active', 'done', 'blocked', 'draft'] as const;
+export const SLICE_STATUSES = ['active', 'done', 'blocked', 'draft', 'closed'] as const;
 
 /**
  * A slice's SPEC.md frontmatter, the keys OpenRig reads. Loose: authors add their own keys.

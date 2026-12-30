@@ -11,6 +11,7 @@ import {
   TOPOLOGY_DOC_MAX_BYTES,
   type AgentSpecView,
   type MemberView,
+  MemberViewSchema,
   type TopologyDoc,
   LOADOUT_SKILLS_MAX,
   shortSkillName,
@@ -698,7 +699,8 @@ export function memberOf(
   }
 
   const { env, ...rest } = m;
-  const out: MemberView = { ...redactDeep(rest), pod: pod.id };
+  // stripped, not spread: a key the view does not list (a token ref, a wrapper command) never travels
+  const out: MemberView = MemberViewSchema.strip().parse({ ...redactDeep(rest), pod: pod.id });
 
   if (env) {
     out.envNames = Object.keys(env).slice(0, MEMBER_ENV_NAMES_MAX);

@@ -118,3 +118,22 @@ export function SpecsNotices({
     </>
   );
 }
+
+/** What is wrong with the rig.yaml: refused outright, or keys AppyRig does not know. */
+export function Verdict({ valid, warnings }: { valid: boolean; warnings?: string[] }) {
+  return (
+    <>
+      {!valid && (
+        <p className="rs-warn" data-testid="rs-invalid">
+          OpenRig would refuse this rig.yaml as written, so its pods and edges are not shown.
+        </p>
+      )}
+      {!!warnings?.length && (
+        <p className="quiet" data-testid="rs-warnings">
+          Warning: {warnings.join('; ')}. AppyRig ignores it; OpenRig refuses a key it does not
+          know, so check the spelling if OpenRig rejects this rig.
+        </p>
+      )}
+    </>
+  );
+}

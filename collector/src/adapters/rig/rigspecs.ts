@@ -17,7 +17,7 @@ import {
   type SpecSeat,
 } from '@appydave/shared';
 import { redactDeep, redactString } from '@collector/redact.js';
-import type { SpecInfo } from './specs.js';
+import { verdictOf, type SpecInfo } from './specs.js';
 import { podOf, rigSpecOf } from './specView.js';
 import { SentMarks } from '@collector/adapters/narrow/sentMarks.js';
 
@@ -154,7 +154,7 @@ export async function specEntryOf(name: string, spec: SpecInfo): Promise<RigSpec
     name,
     specPath: spec.path,
     summary: spec.summary ? spec.summary.slice(0, RIG_SUMMARY_MAX) : null,
-    specValid: spec.spec !== null,
+    ...verdictOf(spec),
   };
   const s = spec.spec;
 

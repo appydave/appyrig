@@ -2,10 +2,10 @@
   "about": "The OpenRig version and commit that shared/src/openrig mirrors. `npm run provenance` diffs the mirror against this commit; a clean run with --update-pin moves it.",
   "openrig": {
     "package": "@openrig/cli",
-    "version": "0.6.11",
-    "commit": "eabc816e584af82be7f97c6269f2551883f569e3",
-    "describe": "v0.6.10-202-geabc816e",
-    "commitDate": "2026-10-18T02:16:40-07:00",
+    "version": "0.8.6",
+    "commit": "93092072d923c2946c4e75f6c83112696cbab7e4",
+    "describe": "v0.8.6",
+    "commitDate": "2026-12-29T03:14:48Z",
     "remote": "https://github.com/mvschwarz/openrig"
   },
   "source": {
@@ -17,5 +17,5 @@
     "note": "Installed @openrig/cli, used only to load its ./spec-validation export. Override with OPENRIG_CLI."
   },
   "fixtures": "test/root/fixtures/openrig-0.6.11",
-  "checked": "2026-10-19"
+  "checked": "2026-12-30"
 }

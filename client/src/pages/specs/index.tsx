@@ -28,7 +28,14 @@ import {
   shownCommands,
 } from '@client/domain/specs/focus.js';
 import { SpecFiles } from './SpecFiles.js';
-import { DetailHead, LiveLinks, SpecsNotices, StateBadge, SummaryToggle } from './SpecParts.js';
+import {
+  DetailHead,
+  LiveLinks,
+  SpecsNotices,
+  StateBadge,
+  SummaryToggle,
+  Verdict,
+} from './SpecParts.js';
 import './specs.css';
 
 /** How often the page asks again: specs change as a rig is written, commands as they run. */
@@ -114,11 +121,7 @@ function SpecDetail({
     <section className="rs-detail" data-testid="rs-detail" data-state={spec.state}>
       <DetailHead spec={spec} label={label} />
       {spec.state !== 'draft' && <LiveLinks spec={spec} ctx={ctx} label={label} />}
-      {!spec.specValid && (
-        <p className="rs-warn" data-testid="rs-invalid">
-          OpenRig would refuse this rig.yaml as written, so its pods and edges are not shown.
-        </p>
-      )}
+      <Verdict valid={spec.specValid} warnings={spec.specWarnings} />
       <SpecFiles
         getSocket={ctx.getSocket}
         machine={spec.liveMachine}

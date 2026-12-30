@@ -23,7 +23,7 @@ import type {
 } from './adapters/index.js';
 import { redactDeep, redactString, redactWrapped } from './redact.js';
 import { podOf, rigSpecOf } from './adapters/rig/specView.js';
-import { withRunningNames } from './adapters/rig/specs.js';
+import { verdictOf, withRunningNames } from './adapters/rig/specs.js';
 import { keepGoodRows } from './snapshotRows/keepGoodRows.js';
 
 export interface BuilderConfig {
@@ -221,7 +221,7 @@ export function enrichRigs(
       out.specPath = spec?.path ?? null;
       out.summary = spec?.summary ?? null;
       if (spec) {
-        out.specValid = spec.spec !== null;
+        Object.assign(out, verdictOf(spec));
         if (spec.spec) {
           out.pods = spec.spec.pods.slice(0, RIG_PODS_MAX).map(podOf);
           out.specEdges = (spec.spec.edges ?? []).slice(0, RIG_EDGES_MAX);
