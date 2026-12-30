@@ -50,7 +50,7 @@ function Row({ finding, fm }: { finding: Finding; fm: FleetMachine }) {
 /** OpenRig's findings on one machine, each naming its seat or rig. */
 export function Findings({ findings, fm }: { findings: Finding[]; fm: FleetMachine }) {
   return (
-    <table className="x2-table" data-testid="hl2-findings">
+    <table className="x2-table hl2-table" data-testid="hl2-findings">
       <thead>
         <tr>
           <th>severity</th>
