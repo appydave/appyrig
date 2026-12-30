@@ -9,13 +9,11 @@ export function WallMachine({
   folds,
   section,
   machines,
-  now,
   children,
 }: {
   folds: Folds;
   section: { machineId: string; label: string; groups: Parameters<typeof machineCounts>[1] };
   machines: FleetMachine[];
-  now: number;
   children: ReactNode;
 }) {
   const { machineId: id, label, groups } = section;
@@ -31,7 +29,7 @@ export function WallMachine({
             id={id}
             machines={machines}
             counted
-            marks={seatMarks(tiles.map((t) => seatFlags(t.seat, t.machine, now)))}
+            marks={seatMarks(tiles.map((t) => seatFlags(t.seat, t.machine)))}
           >
             {machineCounts(label, groups)}
           </FoldButton>

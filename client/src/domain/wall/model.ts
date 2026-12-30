@@ -1,44 +1,23 @@
 import type { FleetMachine, RigSummary, Seat } from '@appydave/shared';
-import {
-  agentActivityOf,
-  groupSeats,
-  groupState,
-  pipFor,
-  type WallGroup,
-} from '@client/domain/fleet/model.js';
+import { groupSeats, groupState, pipFor, type WallGroup } from '@client/domain/fleet/model.js';
 import { isLiveStatus } from '@client/domain/fleet/views/core/rigState.js';
 import { isDimSuggestion, plainLine, tailLine } from '@client/domain/fleet/terminal.js';
+import { attentionOf } from '@client/domain/fleet/blocked/attention.js';
 
 /** C22: the three "look here" filters, in AppyRig's own status words. */
 export type WallFilter = 'all' | 'needs' | 'stuck' | 'failing';
 
-/** A seat with work waiting that has done nothing for this long is "stuck". */
-export const STUCK_AFTER_MS = 10 * 60_000;
-
 export interface SeatFlags {
   /** Blocked on a person: a permission prompt or a question. */
   needs: boolean;
-  /** Up, but OpenRig flags it for attention, or it has a blocked item, or work waits and its agent has been quiet for STUCK_AFTER_MS. */
+  /** OpenRig says it needs attention (attentionOf): the Graph's rule too. */
   stuck: boolean;
   /** Stopped while its rig is running, or stopped and flagged by OpenRig. */
   failing: boolean;
 }
 
-/** Up and not waiting on a person: neither blocked on a prompt nor stopped. */
-const isUp = (pip: string) => pip !== 'blocked' && pip !== 'stopped';
-
-/** Work waits, the seat is not working it, and its agent has been quiet for STUCK_AFTER_MS. */
-function waitsAndIdle(seat: Seat, pip: string, now: number): boolean {
-  const open = seat.work.pending + seat.work.inProgress + seat.work.blocked;
-  const at = agentActivityOf(seat);
-  const quiet = at ? now - Date.parse(at) > STUCK_AFTER_MS : false;
-
-  return pip !== 'working' && open > 0 && quiet;
-}
-
 /**
  * Failing is a seat that is down (stopped while its rig runs, or stopped and flagged by OpenRig).
- * A running seat OpenRig flags for attention is "stuck": it is up but needs a look.
  */
 function isFailing(seat: Seat, rig: RigSummary | undefined): boolean {
   const rigUp = rig !== undefined && isLiveStatus(rig.status);
@@ -46,18 +25,18 @@ function isFailing(seat: Seat, rig: RigSummary | undefined): boolean {
   return seat.status === 'stopped' && (seat.lifecycleState === 'attention_required' || rigUp);
 }
 
-export function seatFlags(seat: Seat, fm: FleetMachine, now: number): SeatFlags {
+export function seatFlags(seat: Seat, fm: FleetMachine): SeatFlags {
   if (fm.liveness === 'asleep') {
     return { needs: false, stuck: false, failing: false };
   }
 
-  const pip = pipFor(seat, fm);
   const rig = seat.rig ? fm.snapshot.rigs.find((r) => r.name === seat.rig) : undefined;
-  const attention = seat.lifecycleState === 'attention_required';
-  const failing = isFailing(seat, rig);
-  const stuck = isUp(pip) && (attention || seat.work.blocked > 0 || waitsAndIdle(seat, pip, now));
 
-  return { needs: pip === 'blocked', stuck, failing };
+  return {
+    needs: pipFor(seat, fm) === 'blocked',
+    stuck: attentionOf(seat) !== null,
+    failing: isFailing(seat, rig),
+  };
 }
 
 const matches = (f: WallFilter, flags: SeatFlags) =>
@@ -123,7 +102,7 @@ export interface WallView {
 }
 
 /** Seats the v2 Wall draws: team picker, Hide stopped, then the status filter. A machine left with no seats is dropped. */
-export function wallView(machines: FleetMachine[], scope: WallScope, now: number): WallView {
+export function wallView(machines: FleetMachine[], scope: WallScope): WallView {
   const counts = { all: 0, needs: 0, stuck: 0, failing: 0 };
   let stoppedHidden = 0;
   const out: FleetMachine[] = [];
@@ -136,7 +115,7 @@ export function wallView(machines: FleetMachine[], scope: WallScope, now: number
         continue;
       }
 
-      const flags = seatFlags(seat, fm, now);
+      const flags = seatFlags(seat, fm);
 
       // Hide stopped never hides a failing seat: a seat that is down while its rig runs is the news.
       if (scope.hideStopped && pipFor(seat, fm) === 'stopped' && !flags.failing) {

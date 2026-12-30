@@ -107,7 +107,10 @@
       },
       "cwd": "/Users/sample/dev/ad/borage/openrig/rigs/compost",
       "recoveryGuidance": null,
-      "tail": null
+      "tail": null,
+      "nodeId": "01M4G7K05ZVJQ2AJD0BVA1H2TC",
+      "contextFresh": false,
+      "contextSampledAt": "2026-10-09T11:46:48.015Z"
     },
     {
       "id": "orch-lead@fernery-claude",
@@ -132,7 +135,10 @@
       },
       "cwd": "/Users/sample/dev/ad/fuchsias/fescue",
       "recoveryGuidance": null,
-      "tail": null
+      "tail": null,
+      "nodeId": "01M4E0QN7KG55YTDG6C02XKWGQ",
+      "contextFresh": false,
+      "contextSampledAt": "2026-10-08T19:20:01.367Z"
     },
     {
       "id": "dev-build@fernery-claude",
@@ -157,7 +163,10 @@
       },
       "cwd": "/Users/sample/dev/ad/fuchsias/fescue",
       "recoveryGuidance": null,
-      "tail": null
+      "tail": null,
+      "nodeId": "01M4E0QSAMRKBFYKJ4ZF9YHHE5",
+      "contextFresh": false,
+      "contextSampledAt": "2026-10-08T19:20:01.367Z"
     },
     {
       "id": "dev-qa@fernery-claude",
@@ -182,7 +191,10 @@
       },
       "cwd": "/Users/sample/dev/ad/fuchsias/fescue",
       "recoveryGuidance": null,
-      "tail": null
+      "tail": null,
+      "nodeId": "01M4E0QWZE73124ZYF6F3QNPGK",
+      "contextFresh": false,
+      "contextSampledAt": "2026-10-08T19:20:01.362Z"
     },
     {
       "id": "review-r1@fernery-claude",
@@ -207,7 +219,10 @@
       },
       "cwd": "/Users/sample/dev/ad/fuchsias/fescue",
       "recoveryGuidance": null,
-      "tail": null
+      "tail": null,
+      "nodeId": "01M4E0R0MSD14GE1NQKKQBK1BF",
+      "contextFresh": false,
+      "contextSampledAt": "2026-10-08T19:20:01.362Z"
     },
     {
       "id": "orch-lead@fernbed-team",
@@ -232,7 +247,10 @@
       },
       "cwd": "/Users/sample/dev/ad/fuchsias/fernbed",
       "recoveryGuidance": null,
-      "tail": null
+      "tail": null,
+      "nodeId": "01M4G3N3E9F6867NHSGZ111453",
+      "contextFresh": false,
+      "contextSampledAt": "2026-10-09T11:37:24.376Z"
     },
     {
       "id": "dev-olivine@fernbed-team",
@@ -257,7 +275,10 @@
       },
       "cwd": "/Users/sample/dev/ad/fuchsias/fernbed-worktrees/olivine",
       "recoveryGuidance": null,
-      "tail": null
+      "tail": null,
+      "nodeId": "01M4G3NANREC86BD64G47PMF1X",
+      "contextFresh": false,
+      "contextSampledAt": "2026-10-09T11:37:01.347Z"
     },
     {
       "id": "dev-viewer@fernbed-team",
@@ -282,7 +303,10 @@
       },
       "cwd": "/Users/sample/dev/ad/fuchsias/fernbed-worktrees/viewer",
       "recoveryGuidance": null,
-      "tail": null
+      "tail": null,
+      "nodeId": "01M4G3NEGKKCRDQ951GFFNKPVS",
+      "contextFresh": false,
+      "contextSampledAt": "2026-10-09T11:37:06.345Z"
     },
     {
       "id": "dev-qa@fernbed-team",
@@ -307,7 +331,10 @@
       },
       "cwd": "/Users/sample/dev/ad/fuchsias/fernbed",
       "recoveryGuidance": null,
-      "tail": null
+      "tail": null,
+      "nodeId": "01M4G3NJDKZ4RCB6N51DJTJG02",
+      "contextFresh": false,
+      "contextSampledAt": "2026-10-09T11:37:04.897Z"
     },
     {
       "id": "review-r1@fernbed-team",
@@ -332,7 +359,10 @@
       },
       "cwd": "/Users/sample/dev/ad/fuchsias/fernbed",
       "recoveryGuidance": null,
-      "tail": null
+      "tail": null,
+      "nodeId": "01M4G3NP9W3E520BT888Y2R0AC",
+      "contextFresh": false,
+      "contextSampledAt": "2026-10-09T11:37:18.304Z"
     },
     {
       "id": "advisor-lead@kernel",
@@ -357,7 +387,10 @@
       },
       "cwd": "/Users/sample/.openrig/workspace",
       "recoveryGuidance": null,
-      "tail": null
+      "tail": null,
+      "nodeId": "01M4DZNH3JHPBSQ63HM1YBCFW4",
+      "contextFresh": false,
+      "contextSampledAt": "2026-10-08T19:20:01.395Z"
     },
     {
       "id": "operator-agent@kernel",
@@ -382,7 +415,10 @@
       },
       "cwd": "/Users/sample/.openrig/workspace",
       "recoveryGuidance": null,
-      "tail": null
+      "tail": null,
+      "nodeId": "01M4DZNN902EX1K0Z530X8GZDS",
+      "contextFresh": false,
+      "contextSampledAt": "2026-10-08T14:46:47.574Z"
     },
     {
       "id": "operator-human@kernel",
@@ -406,7 +442,9 @@
       },
       "cwd": "/Users/sample/.openrig/workspace",
       "recoveryGuidance": null,
-      "tail": null
+      "tail": null,
+      "nodeId": "01M4DZNYEMAT6CY52B1T4M2FNR",
+      "contextFresh": false
     },
     {
       "id": "queue-worker@kernel",
@@ -431,7 +469,10 @@
       },
       "cwd": "/Users/sample/.openrig/workspace",
       "recoveryGuidance": null,
-      "tail": null
+      "tail": null,
+      "nodeId": "01M4DZNYQR6DYK3GYVRDJ09VEC",
+      "contextFresh": false,
+      "contextSampledAt": "2026-10-08T14:47:18.651Z"
     },
     {
       "id": "research-sabun@sedum-research",
@@ -456,7 +497,10 @@
       },
       "cwd": "/Users/sample/dev/ad/borage/sedum",
       "recoveryGuidance": null,
-      "tail": null
+      "tail": null,
+      "nodeId": "01M4G3X8YRPZQ63TYEMG4H7SFN",
+      "contextFresh": false,
+      "contextSampledAt": "2026-10-09T10:51:07.577Z"
     },
     {
       "id": "research-cadomep@sedum-research",
@@ -481,7 +525,10 @@
       },
       "cwd": "/Users/sample/dev/ad/borage/sedum",
       "recoveryGuidance": null,
-      "tail": null
+      "tail": null,
+      "nodeId": "01M4G3XCTDMV26CHE5M1JC1RY9",
+      "contextFresh": false,
+      "contextSampledAt": "2026-10-09T10:51:39.369Z"
     },
     {
       "id": "dev-build@starter",
@@ -506,7 +553,10 @@
       },
       "cwd": "/Users/sample/dev/ad/fuchsias/fescue",
       "recoveryGuidance": null,
-      "tail": null
+      "tail": null,
+      "nodeId": "01M4DZPNHCZ7XFQ9S7Z49G5TET",
+      "contextFresh": false,
+      "contextSampledAt": "2026-10-08T14:51:45.787Z"
     },
     {
       "id": "dev-review@starter",
@@ -531,7 +581,10 @@
       },
       "cwd": "/Users/sample/dev/ad/fuchsias/fescue",
       "recoveryGuidance": null,
-      "tail": null
+      "tail": null,
+      "nodeId": "01M4DZPSKYHJ9CTSF3EHTMCNJC",
+      "contextFresh": false,
+      "contextSampledAt": "2026-10-08T14:51:30.413Z"
     }
   ],
   "queue": [

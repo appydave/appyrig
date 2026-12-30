@@ -16,6 +16,7 @@ import {
 } from '@client/domain/health/model.js';
 import '@client/pages/w5b.css';
 import '@client/kit/data/coverage.css';
+import { Findings } from './Findings.js';
 
 type Loaded =
   | { state: 'loading' }
@@ -82,30 +83,7 @@ function MachineHealth({
         </ul>
       )}
 
-      {v.kind === 'findings' && d?.findings && (
-        <table className="x2-table" data-testid="hl2-findings">
-          <thead>
-            <tr>
-              <th>severity</th>
-              <th>detector</th>
-              <th>what it found</th>
-              <th>when</th>
-            </tr>
-          </thead>
-          <tbody>
-            {d.findings.map((f) => (
-              <tr key={f.id} data-testid="hl2-finding">
-                <td className="hl2-sev" data-sev={f.severity ?? undefined}>
-                  {f.severity ?? '—'}
-                </td>
-                <td className="mono">{f.detector ?? '—'}</td>
-                <td>{f.summary ?? f.id}</td>
-                <td className="mono">{f.evaluatedAt ?? '—'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
+      {v.kind === 'findings' && d?.findings && <Findings findings={d.findings} fm={fm} />}
       {v.kind === 'cannot-tell' && (
         <p className="quiet" data-testid="hl2-no-findings">
           Findings: not read from this machine.
@@ -193,7 +171,7 @@ function MachineHealth({
                   <span key={`${s.name}@${s.rig}`} className="mono">
                     {i > 0 && ', '}
                     {s.name}
-                    {s.rig ? `@${s.rig}` : ''} {Math.round(s.pct)}%
+                    {s.rig ? `@${s.rig}` : ''} {Math.round(s.pct)}%{s.age ? ` (${s.age})` : ''}
                   </span>
                 ))}
               </span>

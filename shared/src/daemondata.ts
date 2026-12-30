@@ -210,7 +210,29 @@ const HealthFindingSchema = z.strictObject({
   severity: TextN(TEXT_SHORT_MAX),
   summary: TextN(TEXT_XXXLONG_MAX),
   evaluatedAt: TextN(TEXT_SHORT_MAX),
+  // The rest are FINDING_REASON_KEYS: sent only to a hub that advertised HUB_CAPS.STATE_REASONS.
+  /** What the finding is about, by OpenRig's ids (`RigSummary.id`, `Seat.nodeId`). */
+  scope: z
+    .strictObject({
+      type: Text(TEXT_SHORT_MAX),
+      rigId: TextN(TEXT_LONG_MAX),
+      seatId: TextN(TEXT_LONG_MAX),
+    })
+    .nullable()
+    .optional(),
+  status: TextN(TEXT_SHORT_MAX).optional(),
+  startedAt: TextN(TEXT_SHORT_MAX).optional(),
+  explanation: TextN(TEXT_XXXLONG_MAX).optional(),
+  suggestedInspection: TextN(TEXT_XXXLONG_MAX).optional(),
 });
+
+export const FINDING_REASON_KEYS = [
+  'scope',
+  'status',
+  'startedAt',
+  'explanation',
+  'suggestedInspection',
+] as const;
 
 const HealthCoverageSchema = z.strictObject({
   source: Text(TEXT_LONG_MAX),
@@ -372,6 +394,25 @@ export const DaemonDataPushSchema = z.discriminatedUnion('kind', [
   push('settings', SettingsDataSchema),
 ]);
 export type DaemonDataPush = z.infer<typeof DaemonDataPushSchema>;
+/** A push as a hub without HUB_CAPS.STATE_REASONS accepts it: health findings lose the new keys. */
+export function stripFindingReasons(push: DaemonDataPush): DaemonDataPush {
+  if (push.kind !== 'health' || !push.data?.findings) {
+    return push;
+  }
+
+  const findings = push.data.findings.map((f) => {
+    const old = { ...f };
+
+    for (const key of FINDING_REASON_KEYS) {
+      delete old[key];
+    }
+
+    return old;
+  });
+
+  return { ...push, data: { ...push.data, findings } };
+}
+
 /** The data of one kind (what `status: 'ok'` carries). */
 export type DaemonDataFor<K extends DaemonKind> = NonNullable<
   Extract<DaemonDataPush, { kind: K }>['data']

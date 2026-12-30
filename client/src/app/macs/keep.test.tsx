@@ -295,7 +295,7 @@ describe('one Close closes the Agent panel', () => {
   });
 });
 
-/** Roamy again with one fresh ask to David and one seat with work waiting a day. */
+/** Roamy again with one fresh ask to David and one seat OpenRig says needs attention. */
 function troubled(): FleetMachine {
   const [asker, waiter] = roamy.snapshot.seats.filter((s) => s.rig === 'kernel');
   const row = (id: string, ageMs: number, ends: { source: string; destination: string }) => ({
@@ -313,14 +313,18 @@ function troubled(): FleetMachine {
     row('old', 24 * 3600_000, { source: asker!.id, destination: waiter!.id }),
   ];
 
-  return { ...roamy, snapshot: { ...roamy.snapshot, queue } };
+  const seats = roamy.snapshot.seats.map((s) =>
+    s.id === waiter!.id ? { ...s, attentionReason: 'held: made up' } : s
+  );
+
+  return { ...roamy, snapshot: { ...roamy.snapshot, queue, seats } };
 }
 
 describe('a folded Mac still says what is wrong there', () => {
   // reported from the start: the Graph rebuilds only every few seconds
   const withTrouble = (address: string) => start(address, [troubled(), m4]);
 
-  it('asks and waiting work on a Graph column, only while folded', () => {
+  it('asks and stuck seats on a Graph column, only while folded', () => {
     withTrouble('/?page=graph');
 
     const column = () => q('[data-machine-col="roamy"]');
@@ -329,7 +333,7 @@ describe('a folded Mac still says what is wrong there', () => {
     expect(head()).not.toHaveTextContent('asked');
     fireEvent.click(fold(column()));
     expect(head()).toHaveTextContent('1 asked');
-    expect(head()).toHaveTextContent(/\d waiting/);
+    expect(head()).toHaveTextContent(/\d stuck/);
     fireEvent.click(fold(column()));
     expect(head()).not.toHaveTextContent('asked');
   });

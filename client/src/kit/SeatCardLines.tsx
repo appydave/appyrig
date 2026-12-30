@@ -46,9 +46,27 @@ export function tokensText(n: number | null | undefined): string {
   return String(Math.round(n));
 }
 
-export function pctText(p: number | null | undefined): string {
-  return p === null || p === undefined || !Number.isFinite(p) ? DASH : `${Math.round(p)}%`;
+/** `age` (contextAge) is said beside a stale reading, so an old number never reads as current. */
+export function pctText(p: number | null | undefined, age?: string | null): string {
+  if (p === null || p === undefined || !Number.isFinite(p)) {
+    return DASH;
+  }
+
+  return age ? `${Math.round(p)}% (${age})` : `${Math.round(p)}%`;
 }
+
+interface Reading {
+  contextPct: number | null;
+  contextAge: string | null;
+  contextTokens: number | null;
+}
+
+/** A map seat's context props for its card. */
+export const cardContext = ({ contextPct, contextAge }: Reading) => ({ contextPct, contextAge });
+
+/** `119k · 43% (3h old)`. */
+export const contextText = (r: Reading) =>
+  `${tokensText(r.contextTokens)} · ${pctText(r.contextPct, r.contextAge)}`;
 
 export type Harness = 'claude' | 'codex' | 'other';
 

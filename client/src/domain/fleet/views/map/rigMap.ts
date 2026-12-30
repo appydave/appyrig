@@ -14,6 +14,7 @@ import {
 import { NONE, homeLane, outsideLanes } from '@client/domain/fleet/views/map/lanes.js';
 import { oldestFirst, plannedEdges } from '@client/domain/fleet/views/map/edges.js';
 import { STALE_MS, ms } from '@client/domain/fleet/views/core/time.js';
+import { contextAge } from '@client/domain/fleet/blocked/attention.js';
 
 /** D09 W2: a spec edge kind in words, for the line's label ("delegates", "observes"). */
 export function plannedWord(kind: string): string {
@@ -45,6 +46,7 @@ function mapSeat(fm: FleetMachine, seat: Seat, c: OpenCount): MapSeat {
     runtime: seat.runtime,
     modelRaw: seat.model,
     contextPct: seat.contextUsedPct,
+    contextAge: contextAge(seat, Date.now()),
     contextTokens: seat.contextTokens ?? null,
     activity: seat.activity?.display ?? null,
     ...(seat.agentRole !== undefined ? { agentRole: seat.agentRole } : {}),

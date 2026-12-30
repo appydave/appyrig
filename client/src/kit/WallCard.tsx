@@ -42,6 +42,8 @@ export interface WallCardProps {
   /** "live · 2s", or "stopped · M4 live 2s". */
   fresh: string;
   contextPct?: number | null;
+  /** Set when the context reading is stale (contextAge). */
+  contextAge?: string | null;
   contextTokens?: number | null;
   queue: { pending: number; inProgress: number; blocked: number };
   selected?: boolean;
@@ -166,7 +168,7 @@ export default function WallCard(p: WallCardProps) {
               data-testid="terminal-card-context"
               title="Context used and tokens"
             >
-              {pctText(p.contextPct)} {tokensText(p.contextTokens)}
+              {pctText(p.contextPct, p.contextAge)} {tokensText(p.contextTokens)}
             </span>
             <span className="wcard-q" title="queue: pending / in progress / blocked">
               q {p.queue.pending}/{p.queue.inProgress}/{p.queue.blocked}

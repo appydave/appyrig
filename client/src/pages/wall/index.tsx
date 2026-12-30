@@ -39,6 +39,7 @@ import {
   type WallFilter,
 } from '@client/domain/wall/model.js';
 import { blockedLine } from '@client/domain/fleet/blocked/blocked.js';
+import { attentionOf, seatContext } from '@client/domain/fleet/blocked/attention.js';
 
 const MACHINE_ORDER_TEXT =
   'Order: by machine, as in the Rigs drawer · its rigs, then its plain tmux sessions, then its stopped rigs · stopped rigs collapsed';
@@ -152,7 +153,7 @@ const SeatCard = memo(function SeatCard({
   const pip = pipFor(seat, machine);
   const chip = modelChip(seat);
   const name = seatName(seat);
-  const flags = seatFlags(seat, machine, now);
+  const flags = seatFlags(seat, machine);
   const body = cardBody(seat);
 
   return (
@@ -169,11 +170,11 @@ const SeatCard = memo(function SeatCard({
       skillCount={seat.skillCount}
       lastTyped={body.lastTyped}
       fallbackLines={body.fallback}
-      warning={pip === 'blocked' ? blockedLine(seat) : null}
+      warning={pip === 'blocked' ? blockedLine(seat) : attentionOf(seat)}
       folder={body.folder}
       branch={body.branch}
       fresh={seat.status === 'stopped' ? `stopped · ${fresh}` : fresh}
-      contextPct={seat.contextUsedPct}
+      {...seatContext(seat, now)}
       contextTokens={seat.contextTokens}
       queue={seat.work}
       onOpen={() => onOpen(machine.machine.id, tileKey)}
@@ -287,8 +288,8 @@ function WallPage({ ctx }: PageProps) {
 
   const teams = useMemo(() => teamsOf(ctx.machines), [ctx.machines]);
   const view = useMemo(
-    () => wallView(ctx.machines, { hideStopped, hiddenTeams, filter }, ctx.now),
-    [ctx.machines, hideStopped, hiddenTeams, filter, ctx.now]
+    () => wallView(ctx.machines, { hideStopped, hiddenTeams, filter }),
+    [ctx.machines, hideStopped, hiddenTeams, filter]
   );
   const groups = useStableOrder(
     groupSeats(view.machines, 'rig'),
@@ -520,7 +521,6 @@ function WallPage({ ctx }: PageProps) {
             folds={folds}
             section={sec}
             machines={view.machines}
-            now={ctx.now}
           >
             {sec.groups.map((g) => {
               const open = isOpen(g);

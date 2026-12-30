@@ -68,10 +68,10 @@ describe('Needs You from OpenRig’s attention list', () => {
     }),
     ...Array.from({ length: 81 }, (_, n) => entry(`health:${n}`, { kind: 'update', asker: null })),
   ]);
-  const show = async (value: AttentionListOutput) => {
+  const show = async (value: AttentionListOutput, machines = twoMachines()) => {
     const { socket } = answeringSocket({ 'attention.list': value });
 
-    render(<Page ctx={pageCtx(twoMachines(), socket, NOW)} />);
+    render(<Page ctx={pageCtx(machines, socket, NOW)} />);
     await waitFor(() => expect(screen.getByTestId('ny-updates')).toBeInTheDocument());
   };
 
@@ -123,5 +123,37 @@ describe('Needs You from OpenRig’s attention list', () => {
 
     expect(line).toHaveTextContent('M2: 2 sources not read whole');
     expect(line.getAttribute('title')).toContain('proof: b partial');
+  });
+
+  it('says a list may be old when that Mac’s OpenRig was not read', async () => {
+    const [m2, roamy] = twoMachines();
+    const daemon = { ...m2!.snapshot.sources.daemon, ok: false, error: 'made up' };
+    const sources = { ...m2!.snapshot.sources, daemon };
+
+    await show(listed([entry('health:1', { kind: 'update' })]), [
+      { ...m2!, snapshot: { ...m2!.snapshot, sources } },
+      roamy!,
+    ]);
+
+    expect(screen.getByTestId('ny-list-old')).toHaveTextContent('not read on the last try on M2');
+  });
+
+  it('says nothing about age while every OpenRig is read', async () => {
+    await show(answer);
+
+    expect(screen.queryByTestId('ny-list-old')).toBeNull();
+  });
+
+  it('shows no wait for an item OpenRig gave no time', async () => {
+    await show(
+      listed([entry('queue:undated', { at: null }), entry('health:1', { kind: 'update' })])
+    );
+
+    const card = screen
+      .getAllByTestId('ny-card')
+      .find((c) => c.dataset.attention === 'queue:undated')!;
+
+    expect(within(card).getByTestId('ny-wait')).toBeEmptyDOMElement();
+    expect(card).not.toHaveTextContent('just now');
   });
 });

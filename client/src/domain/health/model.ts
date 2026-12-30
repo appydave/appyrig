@@ -2,10 +2,12 @@ import {
   healthCaveats,
   type FleetMachine,
   type HealthData,
+  type MachineSnapshot,
   type HealthFindingsOutput,
   type SettingsGetOutput,
 } from '@appydave/shared';
 import { freshness, seatName } from '@client/domain/fleet/model.js';
+import { contextAge } from '@client/domain/fleet/blocked/attention.js';
 
 /** One machine's row of health.findings (shared/src/daemondata.ts). */
 export type HealthFindingsMachine = HealthFindingsOutput['machines'][number];
@@ -238,7 +240,14 @@ export interface ContextRollup {
   warning: number;
   /** 'unmeasured' when no seat reports its context: never read as fine. */
   level: 'critical' | 'warning' | 'ok' | 'unmeasured';
-  top: { name: string; rig: string | null; pct: number; tokens: number | null }[];
+  top: {
+    name: string;
+    rig: string | null;
+    pct: number;
+    tokens: number | null;
+    /** Set when the reading is stale (contextAge). */
+    age: string | null;
+  }[];
 }
 
 export function contextRollup(
@@ -246,7 +255,8 @@ export function contextRollup(
   t: Pick<Thresholds, 'critical' | 'warning'> = {
     critical: ASSUMED_CRITICAL,
     warning: ASSUMED_WARNING,
-  }
+  },
+  now = Date.now()
 ): ContextRollup {
   const live = fm.snapshot.seats.filter((s) => s.status !== 'stopped');
   const read = live.filter((s) => s.contextUsedPct !== null && s.contextUsedPct !== undefined);
@@ -269,6 +279,7 @@ export function contextRollup(
         rig: s.rig,
         pct: pct(s),
         tokens: s.contextTokens ?? null,
+        age: contextAge(s, now),
       })),
   };
 }
@@ -303,4 +314,37 @@ export function daemonReach(fm: FleetMachine): { ok: boolean; words: string } {
   return d.ok
     ? { ok: true, words: `answering${d.version ? ` · OpenRig ${d.version}` : ''}` }
     : { ok: false, words: `not answering${d.error ? `: ${d.error}` : ''}` };
+}
+
+type FindingScope = NonNullable<
+  NonNullable<HealthFindingsMachine['data']>['findings']
+>[number]['scope'];
+
+/** A seat by its session name, else by the id OpenRig gave. */
+function seatSubject(
+  { seatId }: NonNullable<FindingScope>,
+  rig: string | null,
+  snapshot: MachineSnapshot | undefined
+): string {
+  const seat = snapshot?.seats.find((s) => s.nodeId === seatId)?.id;
+
+  return seat ?? `seat ${seatId} in ${rig ?? 'an unnamed rig'}`;
+}
+
+/**
+ * The seat or rig a finding is about, by name. An id this machine's snapshot does not list is shown
+ * as it is; a finding of any other scope says which kind.
+ */
+export function findingSubject(scope: FindingScope, snapshot: MachineSnapshot | undefined): string {
+  if (!scope) {
+    return 'not said';
+  }
+
+  const rig = snapshot?.rigs.find((r) => r.id === scope.rigId)?.name ?? scope.rigId;
+
+  if (scope.seatId) {
+    return seatSubject(scope, rig, snapshot);
+  }
+
+  return rig ? `rig ${rig}` : scope.type;
 }

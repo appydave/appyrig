@@ -126,15 +126,11 @@ function RigBox({
           </span>
         )}
         {rig.flags.stuck > 0 && (
-          <span
-            className="g2-flag"
-            data-flag="stuck"
-            title={`${rig.flags.stuck} seat${rig.flags.stuck === 1 ? '' : 's'} with work waiting over 2 h`}
-          >
+          <span className="g2-flag" data-flag="stuck" title={rig.stuckReasons.join('\n')}>
             <span className="g2-flag-glyph" aria-hidden="true">
               ⌛
             </span>{' '}
-            {rig.flags.stuck} waiting
+            {rig.flags.stuck} stuck
           </span>
         )}
         {rig.flags.failing > 0 && (

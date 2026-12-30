@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { DaemonDataPushSchema, SeatSchema } from '@appydave/shared';
+import { DaemonDataPushSchema, stripFindingReasons, SeatSchema } from '@appydave/shared';
 import {
   DaemonDataReader,
   parseLibraryPacks,
@@ -1134,6 +1134,42 @@ describe('v2 · health findings (step 5)', () => {
         daemon: { semver: '0.6.6', eventLoopLagP99Ms: 17 },
       },
     });
+  });
+
+  it('carries what each finding is about, and drops it for a hub that cannot take it', async () => {
+    const record = {
+      id: 'made-up-1',
+      summary: 'A made-up mismatch',
+      scope: { type: 'seat', rigId: 'rig-made-up', seatId: 'node-made-up' },
+      status: 'active',
+      startedAt: '2026-10-18T09:00:00.000Z',
+      lastObservedAt: '2026-10-18T10:00:00.000Z',
+      explanation: 'It differs.',
+      suggestedInspection: 'Read it.',
+    };
+    const health = { records: [record, { id: 'made-up-2' }], coverage: [] };
+    const push = (await healthReader({ ...live, '/api/health': health }).next([]))!.pushes[0]!;
+
+    expect(DaemonDataPushSchema.safeParse(push).success).toBe(true);
+    expect(push).toMatchObject({
+      data: {
+        findings: [
+          { scope: record.scope, evaluatedAt: record.lastObservedAt, explanation: 'It differs.' },
+          { scope: null, status: null },
+        ],
+      },
+    });
+
+    const old = stripFindingReasons(push);
+
+    expect(DaemonDataPushSchema.safeParse(old).success).toBe(true);
+    expect(Object.keys((old.data as { findings: object[] }).findings[0]!)).toEqual([
+      'id',
+      'detector',
+      'severity',
+      'summary',
+      'evaluatedAt',
+    ]);
   });
 
   it('a part that cannot be read is null (not empty) and logged once; the rest still goes', async () => {

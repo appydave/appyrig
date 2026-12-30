@@ -20,7 +20,7 @@ const Facts = z.looseObject({
   startedWithoutRequired: z.array(z.unknown()).nullish().catch(null),
   arbitratedNeedsInput: z.boolean().nullish().catch(null),
   agentActivity: z
-    .looseObject({ state: text, reason: text, stale: z.unknown() })
+    .looseObject({ state: text, reason: text, stale: z.unknown().optional() })
     .nullish()
     .catch(null),
   identityVerdict: z.looseObject({ reason: text }).nullish().catch(null),

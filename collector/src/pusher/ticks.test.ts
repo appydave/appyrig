@@ -155,7 +155,8 @@ describe('Feature: a queue longer than 500 goes only to a hub that takes it', ()
       build: async () => ({
         ...base,
         queue: Array.from({ length: 600 }, (_, i) => ({ ...base.queue[0]!, id: `q-${i}` })),
-        queueInfo: { closedSince: null, openLeftOut: 0, badRows: 0 },
+        seats: [{ ...base.seats[0]!, nodeId: 'node-made-up', attentionReason: 'held: made up' }],
+        queueInfo: { closedSince: null, openLeftOut: 0, badRows: 0, readCut: true },
       }),
       push: async (s) => {
         sent.push(s);
@@ -185,5 +186,16 @@ describe('Feature: a queue longer than 500 goes only to a hub that takes it', ()
 
     expect(got.queue).toHaveLength(600);
     expect(got.queueInfo).toBeDefined();
+  });
+
+  it('Scenario: seat reasons and a cut read go only to a hub with state-reasons', async () => {
+    const old = await pushed(['queue-open']);
+    const current = await pushed(['queue-open', 'state-reasons']);
+
+    expect(old.seats[0]).not.toHaveProperty('attentionReason');
+    expect(old.seats[0]).not.toHaveProperty('nodeId');
+    expect(old.queueInfo).not.toHaveProperty('readCut');
+    expect(current.seats[0]).toMatchObject({ attentionReason: 'held: made up' });
+    expect(current.queueInfo).toMatchObject({ readCut: true });
   });
 });
