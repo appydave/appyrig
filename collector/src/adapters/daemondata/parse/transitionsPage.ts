@@ -20,6 +20,8 @@ function watermarkOf(v: unknown): number | null {
 export function parseTransitionsPage(raw: unknown): {
   rows: TransitionRow[];
   nextCursor: string | null;
+  /** The daemon no longer honours the cursor it was sent: no next one, only a restart one. */
+  cursorReset: boolean;
   hasMore: boolean;
   retainedHigh: number | null;
   hostId: string | null;
@@ -31,9 +33,12 @@ export function parseTransitionsPage(raw: unknown): {
 
   const source = recOf(raw.source);
 
+  const nextCursor = txt(raw.page.nextCursor, CURSOR_MAX);
+
   return {
     rows: raw.rows.flatMap((r) => parseTransitionRow(r) ?? []),
-    nextCursor: txt(raw.page.nextCursor, CURSOR_MAX),
+    nextCursor,
+    cursorReset: !nextCursor && Boolean(txt(raw.page.restartCursor, CURSOR_MAX)),
     hasMore: raw.page.hasMore === true,
     retainedHigh: watermarkOf(raw.page.retainedHighWatermark),
     hostId: txt(source.hostId, TEXT_MEDIUM_MAX),

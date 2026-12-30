@@ -775,6 +775,73 @@ describe('v2 · queue transitions (step 4)', () => {
     expect(lines).toHaveLength(1);
   });
 
+  /**
+   * OpenRig's own reply to a bookmark from before a restart (domain/finite-telemetry.ts): HTTP 200,
+   * no rows, no next cursor, and a restart cursor that sits at the NEWEST row.
+   */
+  const resetReply = (boot: string, high: number) => ({
+    schemaVersion: 1,
+    stream: 'queue-transitions',
+    source: { hostId: 'host-1', bootEpoch: boot, sequenceSpaceId: null },
+    rows: [],
+    page: {
+      lastScanned: String(high),
+      retainedHighWatermark: String(high),
+      hasMore: false,
+      nextCursor: null,
+      restartCursor: 'restart-at-the-newest-row',
+    },
+    coverage: {
+      status: 'unavailable',
+      gaps: [{ code: 'boot_boundary_history_unverified' }],
+      gapCount: 1,
+    },
+  });
+
+  it('a 200 reply with a restart cursor and no next one starts again from the oldest kept row', async () => {
+    let d = fakeTelemetry({ n: 10 });
+    let restarted = false;
+    const calls: string[] = [];
+    const { r, tick } = trReader(async (p) => {
+      calls.push(p);
+
+      return restarted && p.includes('cursor=') ? resetReply('boot-2', 10) : d.get(p);
+    });
+
+    (await r.next([]))!.markSent();
+    // OpenRig restarts: a new boot holding the same history, and the held bookmark is dead
+    restarted = true;
+    d = fakeTelemetry({ n: 12 });
+    d.newBoot('boot-2');
+    d.grow(7);
+    tick();
+
+    const before = calls.length;
+    const p = await r.next([]);
+
+    expect(data(p).rows).toHaveLength(12);
+    expect(data(p).rows[0]!.id).toBe('1');
+    expect(calls.slice(before)).toEqual([
+      expect.stringContaining('cursor='),
+      expect.stringContaining('start=retained'),
+    ]);
+    expect(calls.join()).not.toContain('restart-at-the-newest-row');
+  });
+
+  it('a caught-up feed on a healthy OpenRig never starts again', async () => {
+    const d = fakeTelemetry({ n: 10 });
+    const { r, tick } = trReader(d.get);
+
+    (await r.next([]))!.markSent();
+    for (let round = 0; round < 3; round++) {
+      tick();
+      expect(await r.next([])).toBeNull();
+    }
+
+    expect(d.calls.filter((c) => c.includes('start=retained'))).toHaveLength(1);
+    expect(d.calls).toHaveLength(4);
+  });
+
   it('L1: retained is the daemon high-water mark, not rows read', async () => {
     const d = fakeTelemetry({ n: 300 });
     const { r } = trReader(d.get);
