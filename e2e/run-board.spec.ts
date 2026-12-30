@@ -108,13 +108,6 @@ test.describe('v2 Run board (frozen busy snapshot, 1440 px)', () => {
     await expect(page.getByTestId('run-doc-spec')).toBeVisible();
     await expect(page.getByTestId('run-doc-mission')).toHaveCount(0);
 
-    // the sample preview is labelled, and back to real data drops every sample mark
-    await page.getByTestId('run-preview').click();
-    await expect(page.getByTestId('run-topline')).toContainText(/Job \d+ of \d+/);
-    expect(await page.getByTestId('mock-mark').count()).toBeGreaterThan(0);
-    await page.getByTestId('run-preview').click();
-    await expect(page.getByTestId('run-topline')).toContainText('Waiting for GO');
-
     // a station's Docs opens the Agent panel on Documents (no full-screen overlay); closing it
     // leaves the Run board in place
     await page.getByTestId('run-station-docs').first().click();

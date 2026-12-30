@@ -1,4 +1,4 @@
-import type { Namespace, Server } from 'socket.io';
+import type { Namespace, Server, Socket } from 'socket.io';
 import type { z } from 'zod';
 import {
   AUTH_ERRORS,
@@ -16,6 +16,7 @@ import {
   MissionFilesPushSchema,
   RigCommandsPushSchema,
   RigSpecsPushSchema,
+  AttentionPushSchema,
   SOCKET_NAMESPACES,
   type CollectorAck,
   type CollectorClientToServerEvents,
@@ -42,6 +43,7 @@ const HUB_CAP_LIST = [
   HUB_CAPS.RIG_SPECS,
   HUB_CAPS.RIG_COMMANDS,
   HUB_CAPS.QUEUE_OPEN,
+  HUB_CAPS.ATTENTION,
 ];
 
 /** The first five schema issues as one line, for a refusal's message. */
@@ -95,6 +97,33 @@ export interface CollectorIngestOptions {
   onSnapshot: (machine: FleetMachine) => void;
   /** A push passed its checks but could not be stored; it has been refused. */
   onFault?: FaultSink;
+}
+
+type Guarded = <S extends z.ZodType<{ machineId: string }>>(
+  schema: S,
+  what: string,
+  store: (data: z.output<S>) => void
+) => ReturnType<typeof refusingOnThrow<z.input<S>>>;
+
+/** The channels the hub keeps only the latest push of, per machine. Same checks as the others. */
+function onLatestPushes(
+  socket: Socket<CollectorClientToServerEvents, CollectorServerToClientEvents>,
+  guarded: Guarded,
+  store: FleetStore
+): void {
+  // N10: every rig spec the machine found, and its newest `rig` commands.
+  socket.on(
+    FLEET_EVENTS.RIGSPECS,
+    guarded(RigSpecsPushSchema, 'rig specs', (d) => store.rigSpecs.put(d))
+  );
+  socket.on(
+    FLEET_EVENTS.RIGCOMMANDS,
+    guarded(RigCommandsPushSchema, 'rig commands', (d) => store.rigCommands.put(d))
+  );
+  socket.on(
+    FLEET_EVENTS.ATTENTION,
+    guarded(AttentionPushSchema, 'attention list', (d) => store.attention.put(d))
+  );
 }
 
 export function attachCollectorIngest(io: Server, opts: CollectorIngestOptions): void {
@@ -232,14 +261,6 @@ export function attachCollectorIngest(io: Server, opts: CollectorIngestOptions):
       FLEET_EVENTS.DAEMONDATA,
       guarded(DaemonDataPushSchema, 'daemon data', (d) => opts.store.daemonData.put(d))
     );
-    // N10: every rig spec the machine found, and its newest `rig` commands. Same checks as the others.
-    socket.on(
-      FLEET_EVENTS.RIGSPECS,
-      guarded(RigSpecsPushSchema, 'rig specs', (d) => opts.store.rigSpecs.put(d))
-    );
-    socket.on(
-      FLEET_EVENTS.RIGCOMMANDS,
-      guarded(RigCommandsPushSchema, 'rig commands', (d) => opts.store.rigCommands.put(d))
-    );
+    onLatestPushes(socket, guarded, opts.store);
   });
 }

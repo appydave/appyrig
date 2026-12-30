@@ -1,190 +1,52 @@
 import { useMemo, useState } from 'react';
+import type { AttentionListOutput } from '@appydave/shared';
 import '@client/kit/data/coverage.css';
-import { FakeControl, MockMark, MockNote, PageHeader, SampleData } from '@client/kit/index.js';
+import { PageHeader } from '@client/kit/index.js';
 import type { PageDef, PageProps } from '@client/app/types.js';
 import { useGates } from '@client/kit/data/useGates.js';
+import { useAttention } from '@client/kit/data/useAttention.js';
 import { isShown, onHiddenMacs } from '@client/domain/fleet/macs/macs.js';
 import { HiddenNote } from '@client/kit/macs/HiddenNote.js';
 import './needs.css';
+import { Card } from './Card.js';
+import { ListNotes } from './ListNotes.js';
 import { emptyWords } from '@client/domain/needs-you/emptyWords.js';
 import {
   FILTERS,
-  KIND_LABEL,
-  SUBSCRIPTION_KINDS,
   STALE_DAYS,
   buildNeeds,
+  buildUpdates,
   countsByFilter,
   matches,
-  sampleNeeds,
   sweepCount,
-  waited,
   type GatesByRig,
   type NeedFilter,
-  type NeedItem,
 } from '@client/domain/needs-you/model.js';
 
-type Pretend = 'Approved' | 'Dismissed' | 'Snoozed' | 'Replied';
-
-const ACTIONS: { label: string; done: Pretend; kinds?: NeedItem['kind'][] }[] = [
-  { label: 'Approve', done: 'Approved', kinds: ['action', 'gate', 'approval'] },
-  { label: 'Reply', done: 'Replied' },
-  { label: 'Snooze', done: 'Snoozed' },
-  { label: 'Dismiss', done: 'Dismissed' },
-];
-
-/**
- * The four per-card actions. They are mocks: a click only changes this card's own look
- * ("Approved (pretend)") and never calls the hub, the socket or OpenRig.
- */
-function ItemActions({ item }: { item: NeedItem }) {
-  const [done, setDone] = useState<Pretend | null>(null);
-
-  if (done) {
-    return (
-      <span className="ny-actions" data-testid="ny-pretend">
-        {done} (pretend){' '}
-        <button type="button" className="pill-btn" onClick={() => setDone(null)}>
-          Undo
-        </button>{' '}
-        <MockMark />
-      </span>
-    );
-  }
-
-  return (
-    <span className="ny-actions ar-fake" data-phase="idle">
-      {ACTIONS.filter((a) => !a.kinds || a.kinds.includes(item.kind)).map((a) => (
-        <button
-          key={a.label}
-          type="button"
-          className="pill-btn"
-          data-testid={`ny-${a.label.toLowerCase()}`}
-          onClick={() => setDone(a.done)}
-        >
-          {a.label}
-        </button>
-      ))}{' '}
-      <MockMark />
-    </span>
-  );
-}
-
-function KindAndMac({ item }: { item: NeedItem }) {
-  return (
-    <>
-      <span className="ny-kind">{KIND_LABEL[item.kind]}</span>
-      <span className="ny-mac" data-testid="ny-mac">
-        {item.machineLabel}
-      </span>
-    </>
-  );
-}
-
 /** Every Mac's items (for the hidden count) and the shown Macs' ones. */
-function useShownNeeds({ allMachines, macs, now }: PageProps['ctx'], gates: GatesByRig) {
-  const every = useMemo(() => buildNeeds(allMachines, gates, now), [allMachines, gates, now]);
+function useShownNeeds(
+  { allMachines, macs, now }: PageProps['ctx'],
+  gates: GatesByRig,
+  attention: AttentionListOutput | null
+) {
+  const every = useMemo(
+    () => buildNeeds(allMachines, { gates, attention }, now),
+    [allMachines, gates, now, attention]
+  );
   const real = useMemo(
     () => every.filter((i) => isShown(macs.off, i.machineId)),
     [every, macs.off]
   );
-
-  return { every, real };
-}
-
-/** The ask; a reworded reason keeps the sent text on hover. */
-function Summary({ item }: { item: NeedItem }) {
-  return (
-    <p className="ny-summary" title={item.raw}>
-      {item.summary}
-    </p>
+  const updates = useMemo(
+    () => buildUpdates(allMachines, attention, now).filter((i) => isShown(macs.off, i.machineId)),
+    [allMachines, attention, now, macs.off]
   );
-}
 
-function Card({ item, ctx }: { item: NeedItem; ctx: PageProps['ctx'] }) {
-  const rigRef = item.rig
-    ? ctx.rigs.find((r) => r.machineId === item.machineId && r.name === item.rig)
-    : undefined;
-
-  return (
-    <li
-      className={`ny-card ny-${item.kind}${item.stale ? ' ny-stale' : ''}`}
-      data-testid="ny-card"
-      data-kind={item.kind}
-      data-real={item.real ? 'real' : 'sample'}
-      data-id={item.id}
-    >
-      <div className="ny-top">
-        <KindAndMac item={item} />
-        <span className="ny-wait" data-testid="ny-wait" title={new Date(item.since).toISOString()}>
-          waited {waited(item.waitedMs)}
-          {item.stale && ' · stale'}
-        </span>
-      </div>
-      <Summary item={item} />
-      <p className="ny-meta">
-        asked by <b>{item.from}</b>
-        {item.to ? (
-          <>
-            {' '}
-            → <b>{item.to}</b>
-          </>
-        ) : null}
-        {item.rig && (
-          <>
-            {' '}
-            in <b>{item.rig}</b>
-          </>
-        )}{' '}
-        on <b>{item.machineLabel}</b>
-        {item.link && (
-          <>
-            {' · '}
-            <a href={item.link} target="_blank" rel="noreferrer" data-testid="ny-gate-link">
-              Open the gate in FliStudio ↗
-            </a>
-          </>
-        )}
-      </p>
-      <div className="ny-row">
-        <ItemActions item={item} />
-        <span className="ny-jump">
-          {item.seatKey && (
-            <button
-              type="button"
-              className="pill-btn"
-              data-testid="ny-open-agent"
-              onClick={() => ctx.openAgentPage(item.seatKey!)}
-            >
-              Open agent
-            </button>
-          )}
-          {rigRef && (
-            <button
-              type="button"
-              className="pill-btn"
-              data-testid="ny-open-rig"
-              onClick={() => {
-                ctx.chooseRig(rigRef.key);
-                ctx.goTo('flow');
-              }}
-            >
-              Open rig
-            </button>
-          )}
-        </span>
-      </div>
-    </li>
-  );
+  return { every, real, updates };
 }
 
 const filterName = (filter: NeedFilter) =>
   filter === 'all' ? null : FILTERS.find((f) => f.key === filter)!.label;
-
-/** The filter's name, when it is one nothing real is collected for yet. */
-const uncollectedLabel = (filter: NeedFilter) =>
-  filter === 'approval' || filter === 'shipped' || filter === 'progress'
-    ? FILTERS.find((f) => f.key === filter)!.label.toLowerCase()
-    : null;
 
 /** The count beside the title. With everything on hidden Macs it says so, never "0 waiting". */
 function TotalLine({
@@ -224,12 +86,22 @@ function TotalLine({
   );
 }
 
+/** Updates are counted apart: they are not waiting on anyone. */
+function UpdateCount({ updates }: { updates: number }) {
+  return updates > 0 ? (
+    <span className="ny-summary-line" data-testid="ny-update-count">
+      Also {updates} {updates === 1 ? 'update' : 'updates'}, nothing to decide.
+    </span>
+  ) : null;
+}
+
 function Explainer({ someOff }: { someOff: boolean }) {
   return (
     <p className="quiet ar-explainer">
       Everything waiting on David, on {someOff ? 'the machines you’re showing' : 'every machine'},
       in one list. The longest wait is first; anything older than {STALE_DAYS} days is filed under
-      Stale at the bottom.
+      Stale at the bottom. A request on OpenRig&apos;s own list is never filed there. Approvals,
+      shipped and progress: not collected. Nothing is answered from this page.
     </p>
   );
 }
@@ -237,22 +109,17 @@ function Explainer({ someOff }: { someOff: boolean }) {
 function NeedsYou({ ctx }: PageProps) {
   const [filter, setFilter] = useState<NeedFilter>('all');
   const [showStale, setShowStale] = useState(false);
-  const [showSamples, setShowSamples] = useState(false);
   const { byRig: gates, unread, loaded } = useGates(ctx.allMachines, ctx.getSocket);
-  const sweeps = useMemo(() => sweepCount(ctx.machines), [ctx.machines]);
-  const { every, real } = useShownNeeds(ctx, gates);
-  const sample = useMemo(() => sampleNeeds(ctx.machines, ctx.now), [ctx.machines, ctx.now]);
+  const attention = useAttention(ctx.getSocket, ctx.allMachines.length > 0);
+  const sweeps = useMemo(() => sweepCount(ctx.machines, attention), [ctx.machines, attention]);
+  const { every, real, updates } = useShownNeeds(ctx, gates, attention);
   const counts = countsByFilter(real);
   // across every filter: a picked filter must not turn what is waiting into "nothing"
   const hidden = onHiddenMacs(every, ctx.macs.off).count;
   const shown = real.filter((i) => matches(i, filter));
   const fresh = shown.filter((i) => !i.stale);
   const stale = shown.filter((i) => i.stale);
-  const sampleShown = sample.filter((i) => matches(i, filter));
-  // Real items come first; when there are any, the made-up cards are tucked behind a toggle.
-  const hasReal = fresh.length + stale.length > 0;
   const asleep = ctx.machines.filter((m) => m.liveness === 'asleep');
-  const [levels, setLevels] = useState<Record<string, string>>({});
 
   return (
     <main className="view ar-needs" data-testid="ar-needs-you">
@@ -267,11 +134,9 @@ function NeedsYou({ ctx }: PageProps) {
             hidden={hidden}
             machines={ctx.machines.length}
           />,
+          <UpdateCount key="updates" updates={updates.length} />,
         ]}
       />
-      <MockNote>
-        Approve, Reply, Snooze, Dismiss and Clear stale are mocks — nothing is sent
-      </MockNote>
       <Explainer someOff={ctx.macs.off.size > 0} />
       {!ctx.hubConnected && (
         <p className="ar-note ar-note-warn" data-testid="ny-hub-down">
@@ -292,6 +157,7 @@ function NeedsYou({ ctx }: PageProps) {
               {asleep.map((m) => m.machine.label).join(', ')} asleep (last report)
             </span>
           )}
+          <ListNotes ctx={ctx} attention={attention} />
           {!loaded && ' · reading gates…'}
           {loaded && unread > 0 && (
             <span data-testid="ny-unread">
@@ -328,7 +194,6 @@ function NeedsYou({ ctx }: PageProps) {
       {fresh.length === 0 && stale.length === 0 && (
         <p className="quiet" data-testid="ny-empty">
           {emptyWords({
-            uncollected: uncollectedLabel(filter),
             machineCount: ctx.machines.length,
             hidden,
             waiting: real.length,
@@ -357,11 +222,6 @@ function NeedsYou({ ctx }: PageProps) {
             </span>
           </h3>
           <p>
-            <FakeControl
-              label={`Clear ${stale.length} stale`}
-              question={`Close all ${stale.length} items older than ${STALE_DAYS} days?`}
-              result={`${stale.length} stale items cleared (pretend)`}
-            />{' '}
             <button
               type="button"
               className="pill-btn"
@@ -381,56 +241,18 @@ function NeedsYou({ ctx }: PageProps) {
         </section>
       )}
 
-      {sampleShown.length > 0 && hasReal && (
-        <p>
-          <button
-            type="button"
-            className="pill-btn"
-            data-testid="ny-toggle-sample"
-            aria-expanded={showSamples}
-            onClick={() => setShowSamples((v) => !v)}
-          >
-            {showSamples ? 'Hide sample cards' : 'Show sample cards'}
-          </button>{' '}
-          <span className="quiet">{sampleShown.length} made-up cards, not counted above</span>
-        </p>
-      )}
-      {sampleShown.length > 0 && (!hasReal || showSamples) && (
-        <SampleData
-          title="Approvals, shipped and progress"
-          what="Made up from real machine, rig and seat names: AppyRig does not collect approvals, shipped or progress cards yet. They are not counted above."
-        >
-          <ul className="ny-list" aria-label="Sample cards" data-testid="ny-sample">
-            {sampleShown.map((i) => (
+      {filter === 'all' && updates.length > 0 && (
+        <section data-testid="ny-updates">
+          <h3>
+            Updates ({updates.length}) <span className="quiet">told to you, nothing to decide</span>
+          </h3>
+          <ul className="ny-list" aria-label="Updates">
+            {updates.map((i) => (
               <Card key={i.id} item={i} ctx={ctx} />
             ))}
           </ul>
-        </SampleData>
+        </section>
       )}
-
-      <SampleData
-        title="What reaches this inbox"
-        what="Subscription levels as OpenRig's For You has them. The choices below are not saved anywhere."
-      >
-        <ul className="ny-subs" data-testid="ny-subs">
-          {SUBSCRIPTION_KINDS.map((s) => (
-            <li key={s.kind}>
-              <label>
-                {s.label}{' '}
-                <select
-                  value={levels[s.kind] ?? s.level}
-                  onChange={(e) => setLevels({ ...levels, [s.kind]: e.target.value })}
-                >
-                  {['Always', 'Daily digest', 'Off'].map((l) => (
-                    <option key={l}>{l}</option>
-                  ))}
-                </select>
-              </label>
-            </li>
-          ))}
-        </ul>
-        <MockMark />
-      </SampleData>
     </main>
   );
 }
@@ -441,5 +263,5 @@ export const page: PageDef = {
   group: 'work',
   component: NeedsYou,
   blurb:
-    'Everything waiting on David across all machines, oldest first (real queue items and blocked seats; approvals are sample).',
+    'Everything waiting on David across all machines, oldest first, with the updates he only needs to read listed apart.',
 };

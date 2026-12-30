@@ -13,14 +13,13 @@ import {
   type HistoryTransitionsOutput,
   type VerbState,
 } from '@client/kit/data/index.js';
-import { PageHeader, SampleData } from '@client/kit/index.js';
+import { PageHeader } from '@client/kit/index.js';
 import type { PageDef, PageProps } from '@client/app/types.js';
 import {
   filterHistory,
   fromQueue,
   fromTransitions,
   rigOfAddress,
-  sampleEvents,
   statesOf,
   type HistRow,
 } from '@client/domain/history/model.js';
@@ -266,7 +265,6 @@ function History({ ctx }: PageProps) {
   );
   const found = useOnShownMacs(inBox, ctx.macs.off);
   const shown = found.slice(0, limit);
-  const events = useMemo(() => sampleEvents(ctx.machines, ctx.now), [ctx.machines, ctx.now]);
   const ok = onShown(live?.machines ?? [], ctx.macs.off).filter((m) => m.status === 'ok');
   const held = ok.reduce((n, m) => n + m.held, 0);
   const filtering = !!(query.text.trim() || query.state || query.machine);
@@ -419,24 +417,9 @@ function History({ ctx }: PageProps) {
         </>
       )}
 
-      <SampleData
-        title="Event lane"
-        what="Seat start-up and session events from OpenRig's event stream. AppyRig has no read for it yet, so these are made up on real seat names."
-      >
-        <ul className="hist-list" data-testid="hist-events">
-          {events.map((e) => (
-            <li key={`${e.type}:${e.seat}:${e.at}`} className="hist-row">
-              <div className="hist-main">
-                <span className="hist-at">{agoFrom(new Date(e.at).toISOString(), ctx.now)}</span>{' '}
-                <code>{e.type}</code>{' '}
-                <span className="quiet">
-                  {e.seat} · {e.rig} · {e.machine}
-                </span>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </SampleData>
+      <p className="quiet" data-testid="hist-events-none">
+        Seat start-up and session events: not collected.
+      </p>
     </main>
   );
 }
@@ -446,5 +429,5 @@ export const page: PageDef = {
   label: 'History',
   group: 'work',
   component: History,
-  blurb: 'Queue transitions with closure reasons, searchable; an event lane (sample).',
+  blurb: 'Queue transitions with closure reasons, searchable.',
 };

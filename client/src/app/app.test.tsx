@@ -17,7 +17,7 @@ import {
 } from './frozen/frozenSocket.js';
 import { loadFrozen } from './frozen/load.js';
 import { guardPortFor, isLocalDevRequest } from './devProxy.js';
-import { FakeControl, MockMark, MOCK_TEXT, SampleData, realNames } from '@client/kit/index.js';
+import { FakeControl, MOCK_TEXT } from '@client/kit/index.js';
 import { groupOf, navGroups, navLabel, pageFor } from './registry.js';
 import { socketWithEvents } from '@client/test/socketWithEvents.js';
 
@@ -318,20 +318,6 @@ describe('v2 kit', () => {
     expect(spy.raw.timeout.mock.calls.length).toBe(timeoutCalls);
     expect(spy.raw.emit.mock.calls.length).toBe(emitCalls);
     expect(fake.querySelector('[data-testid="mock-mark"]')).toHaveAttribute('title', MOCK_TEXT);
-  });
-
-  it('SampleData is labelled and builds from real names', () => {
-    const machines = [fleetMachine(snapshot('roamy'))];
-    const names = realNames(machines);
-
-    expect(names.machines[0]!.id).toBe('roamy');
-    expect(names.seats.length).toBeGreaterThan(0);
-    render(
-      <SampleData title="t" what="made up">
-        <MockMark />
-      </SampleData>
-    );
-    expect(screen.getByTestId('sample-label')).toHaveTextContent('sample data');
   });
 
   it('FakeControl can be cancelled', () => {

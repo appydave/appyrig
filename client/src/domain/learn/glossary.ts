@@ -433,11 +433,6 @@ export const GLOSSARY: Record<string, Term> = {
     what: 'Not wired: this control is a mock and changes nothing.',
     why: 'A mock shows how a control would feel before it is built. Pressing it never reaches the hub, OpenRig or any machine.',
   },
-  'ar-sample': {
-    term: 'Sample data',
-    what: 'Believable data built from the real machine, rig and seat names, but not collected from them.',
-    why: 'It shows what a page would look like once AppyRig collects this. Do not act on its numbers.',
-  },
   'ar-switch': {
     term: 'V1 archive',
     what: 'Screenshots of the old V1 screens, kept under the ⋯ menu.',

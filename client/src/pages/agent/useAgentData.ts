@@ -13,7 +13,7 @@ type DetailState =
   | { state: 'ok'; view: SeatDetailView }
   /** The seat is not an OpenRig seat: no spec or startup files exist, and none are invented. */
   | { state: 'not-openrig' }
-  /** The verb is unknown, refused, timed out or sent nothing readable: the page shows sample data. */
+  /** The verb is unknown, refused, timed out or sent nothing readable: the page says so. */
   | { state: 'sample'; why: string };
 
 /** Everything the Agent page reads for one seat. All read-only verbs. */

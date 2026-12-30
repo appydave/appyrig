@@ -21,17 +21,10 @@ import {
   tokensText,
 } from '@client/kit/SeatCardLines.js';
 import { attachLine } from '@client/kit/WaitingOnDavid.js';
-import {
-  DocsLayout,
-  FakeControl,
-  MockMark,
-  PageHeader,
-  SampleData,
-  SkillsPanel,
-} from '@client/kit/index.js';
+import { DocsLayout, FakeControl, MockMark, PageHeader, SkillsPanel } from '@client/kit/index.js';
 import { allTiles, findTile, seatAddresses, seatQueueRows } from '@client/domain/fleet/seats.js';
 import type { PageContext, PageDef, PageProps } from '@client/app/types.js';
-import { isOpenRigSeat, sampleDetail, type SeatDetailView } from '@client/domain/agent/detail.js';
+import { isOpenRigSeat, type SeatDetailView } from '@client/domain/agent/detail.js';
 import { useAgentData } from './useAgentData.js';
 import './agent.css';
 import '@client/kit/drawer/working.css';
@@ -57,30 +50,6 @@ function Section({
       {note && <p className="quiet">{note}</p>}
       {children}
     </section>
-  );
-}
-
-/** Real content, or the same section as labelled sample data. */
-function MaybeSample({
-  sample,
-  title,
-  what,
-  children,
-}: {
-  sample: boolean;
-  title: string;
-  what: string;
-  children: ReactNode;
-}) {
-  return sample ? (
-    <SampleData title={title} what={what}>
-      {children}
-    </SampleData>
-  ) : (
-    <>
-      <h3 className="ar-agent-h">{title}</h3>
-      {children}
-    </>
   );
 }
 
@@ -359,11 +328,11 @@ function Messages({ tile, now }: { tile: TileRef; now: number }) {
 function Peers({
   tile,
   detail,
-  sample,
+  unread,
 }: {
   tile: TileRef;
   detail: SeatDetailView;
-  sample: boolean;
+  unread: boolean;
 }) {
   const { seat, machine } = tile;
   const rig = seat.rig ? machine.snapshot.rigs.find((r) => r.name === seat.rig) : undefined;
@@ -379,24 +348,20 @@ function Peers({
             </li>
           ))}
         </ul>
+      ) : unread ? (
+        <p className="quiet" data-testid="ar-agent-peers-none">
+          Peers: not collected for this agent.
+        </p>
+      ) : detail.peers.length === 0 ? (
+        <p className="quiet">No peers.</p>
       ) : (
-        <MaybeSample
-          sample={sample}
-          title="Peers"
-          what="The rig reported no planned lines for this agent, so these are its rig mates."
-        >
-          {detail.peers.length === 0 ? (
-            <p className="quiet">No peers.</p>
-          ) : (
-            <ul>
-              {detail.peers.map((p) => (
-                <li key={p.session ?? p.logicalId} className="mono">
-                  {p.session ?? p.logicalId}
-                </li>
-              ))}
-            </ul>
-          )}
-        </MaybeSample>
+        <ul>
+          {detail.peers.map((p) => (
+            <li key={p.session ?? p.logicalId} className="mono">
+              {p.session ?? p.logicalId}
+            </li>
+          ))}
+        </ul>
       )}
     </Section>
   );
@@ -439,15 +404,11 @@ function Terminal({ seat }: { seat: Seat }) {
 function AgentBody({ ctx, tile }: { ctx: PageContext; tile: TileRef }) {
   const { seat, machine } = tile;
   const data = useAgentData(ctx.getSocket, machine.machine.id, seat);
-  const mates = machine.snapshot.seats.filter((s) => s.rig === seat.rig).map((s) => s.id);
   const notOpenRig = !isOpenRigSeat(seat) || data.detail.state === 'not-openrig';
-  const sample = data.detail.state !== 'ok';
   const detail: SeatDetailView =
     data.detail.state === 'ok'
       ? data.detail.view
-      : notOpenRig
-        ? { spec: null, startupFiles: [], startupActions: [], peers: [], recoveryNotes: [] }
-        : sampleDetail(seat, mates);
+      : { spec: null, startupFiles: [], startupActions: [], peers: [], recoveryNotes: [] };
   const ssh =
     data.waiting.state === 'loading'
       ? 'loading'
@@ -465,7 +426,7 @@ function AgentBody({ ctx, tile }: { ctx: PageContext; tile: TileRef }) {
         </div>
         <div className="ar-agent-col">
           <Messages tile={tile} now={ctx.now} />
-          <Peers tile={tile} detail={detail} sample={sample && !notOpenRig} />
+          <Peers tile={tile} detail={detail} unread={data.detail.state !== 'ok' && !notOpenRig} />
         </div>
       </div>
       <Terminal seat={seat} />

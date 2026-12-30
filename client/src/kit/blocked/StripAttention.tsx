@@ -5,6 +5,7 @@ import type { FleetSocket } from '@client/domain/fleet/useFleet.js';
 import { BlockedMenu } from './BlockedMenu.js';
 import { hiddenAsks } from '@client/domain/needs-you/hidden.js';
 import { STALE_DAYS, buildNeeds } from '@client/domain/needs-you/model.js';
+import { useAttention } from '@client/kit/data/useAttention.js';
 import { useGates } from '@client/kit/data/useGates.js';
 import '@client/kit/macs/macs.css';
 
@@ -36,8 +37,9 @@ function HiddenAsks({ machines, macs, now, getSocket, page }: StripAttentionProp
     [machines, macs.off, page]
   );
   const { byRig, unread } = useGates(hidden, getSocket);
+  const attention = useAttention(getSocket, hidden.length > 0);
   const said = hiddenAsks({
-    asks: buildNeeds(hidden, byRig, now),
+    asks: buildNeeds(hidden, { gates: byRig, attention }, now),
     unread,
     asleep: hidden.filter((m) => m.liveness === 'asleep').map((m) => m.machine.label),
     off: hidden.map((m) => m.machine.id),

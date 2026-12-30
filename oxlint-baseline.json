@@ -46,23 +46,14 @@
     "client/src/domain/graph/model.ts": {
       "require-safety-comment-for-type-assertion": 2
     },
-    "client/src/domain/history/model.ts": {
-      "require-safety-comment-for-type-assertion": 1
-    },
     "client/src/domain/learn/atlas.ts": {
       "require-safety-comment-for-type-assertion": 1
     },
     "client/src/domain/learn/commands.ts": {
       "require-safety-comment-for-type-assertion": 1
     },
-    "client/src/domain/library/model.ts": {
-      "require-safety-comment-for-type-assertion": 1
-    },
-    "client/src/domain/missions/model.ts": {
-      "require-safety-comment-for-type-assertion": 3
-    },
     "client/src/domain/needs-you/model.ts": {
-      "require-safety-comment-for-type-assertion": 2
+      "require-safety-comment-for-type-assertion": 1
     },
     "client/src/domain/rig-map/lines.ts": {
       "require-safety-comment-for-type-assertion": 1

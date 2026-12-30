@@ -1,6 +1,4 @@
 interface EmptyFacts {
-  /** The filter's name when it is one nothing real is collected for yet. */
-  uncollected: string | null;
   machineCount: number;
   /** What waits on switched-off Macs, under any filter. */
   hidden?: number;
@@ -18,10 +16,6 @@ interface EmptyFacts {
 export function emptyWords(facts: EmptyFacts): string {
   const shown = shownWords(facts);
   const elsewhere = elsewhereWords(facts);
-
-  if (facts.uncollected) {
-    return `Nothing real is collected for ${facts.uncollected} yet; the sample cards below show the shape.`;
-  }
 
   if (!elsewhere) {
     return shown;

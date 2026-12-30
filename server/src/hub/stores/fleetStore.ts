@@ -23,6 +23,7 @@ import {
   type Liveness,
   type MachineSnapshot,
   type RigCommandsPush,
+  type AttentionPush,
   type RigSpecsPush,
 } from '@appydave/shared';
 import { MEMORY_LIMITS, RecentMap } from './bounded/recentMap.js';
@@ -116,6 +117,8 @@ export class FleetStore {
   readonly rigSpecs = new LatestByMachine<RigSpecsPush>();
   /** N10b: each machine's newest `rig` commands (redacted by its collector). Memory only. */
   readonly rigCommands = new LatestByMachine<RigCommandsPush>();
+  /** OpenRig's needs-you list per machine; memory only, like the other latest-push channels. */
+  readonly attention = new LatestByMachine<AttentionPush>();
   private readonly machines = new Map<string, FleetMachine>();
   private readonly now: () => Date;
   private readonly asleepAfterMs: number;

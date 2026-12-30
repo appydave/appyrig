@@ -2,9 +2,8 @@ import { useEffect, useState } from 'react';
 import type { DbSchemaOutput, SchemaChanges, TableChange } from '@appydave/shared';
 import SchemaView from '@client/kit/SchemaView.js';
 import { callVerb } from '@client/domain/fleet/coreCall.js';
-import { SampleData } from '@client/kit/index.js';
 import type { PageDef, PageProps } from '@client/app/types.js';
-import { sampleChanges, versionLine } from '@client/domain/schema/model.js';
+import { versionLine } from '@client/domain/schema/model.js';
 import '@client/pages/w4.css';
 import './schema.css';
 
@@ -116,11 +115,6 @@ function SchemaPage({ ctx }: PageProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ids]);
 
-  const outs = Object.values(answers).flatMap((a) => (a?.ok ? [a.out] : []));
-  const anyChanged = outs.some((o) => o.changes?.status === 'changed');
-  const tableNames = outs.find((o) => o.tables?.length)?.tables.map((t) => t.name) ?? [];
-  const version = outs.find((o) => o.openrigVersion)?.openrigVersion ?? '0.6.6';
-
   return (
     <main className="view w4-page db2-page" data-testid="ar-schema">
       <ul className="db2-lines" data-testid="db2-versions" aria-label="OpenRig version per machine">
@@ -146,17 +140,6 @@ function SchemaPage({ ctx }: PageProps) {
         })}
       </ul>
       <ShownTables ctx={ctx} />
-      {!anyChanged && outs.length > 0 && (
-        <details className="db2-details db2-sample" data-testid="db2-sample-details">
-          <summary>What a change will look like (sample)</summary>
-          <SampleData
-            title="What a change will look like"
-            what="No machine has seen a second OpenRig version yet, so there is nothing real to compare. This diff is made up, from this database's real table names."
-          >
-            <Changes c={sampleChanges(tableNames, version)} />
-          </SampleData>
-        </details>
-      )}
     </main>
   );
 }

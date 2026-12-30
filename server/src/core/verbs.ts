@@ -17,6 +17,9 @@ import {
   RigSpecsOutputSchema,
   type RigSpecsOutput,
   RigCommandsInputSchema,
+  AttentionListInputSchema,
+  AttentionListOutputSchema,
+  type AttentionListOutput,
   RigCommandsOutputSchema,
   type RigCommandsOutput,
   RIG_COMMANDS_MAX,
@@ -223,6 +226,33 @@ function machinesOf(ctx: VerbContext, id?: string): FleetMachine[] {
   }
 
   return [found];
+}
+
+/** `attention.list`: what each machine's OpenRig says needs a person, as its collector last sent it. */
+function attentionList(
+  ctx: VerbContext,
+  { machine, kind }: { machine?: string; kind?: 'action' | 'update' }
+): AttentionListOutput {
+  const pushed = machinesOf(ctx, machine).map((m) => ({
+    id: m.machine.id,
+    push: ctx.store.attention.get(m.machine.id),
+  }));
+
+  return {
+    machines: pushed.map(({ id, push }) => ({
+      machine: id,
+      status: push?.status ?? 'pending',
+      collectedAt: push?.collectedAt ?? null,
+      hostId: push?.hostId ?? null,
+      total: push?.total ?? 0,
+      notes: push?.notes ?? [],
+    })),
+    items: pushed.flatMap(({ id, push }) =>
+      (push?.items ?? [])
+        .filter((i) => kind === undefined || i.kind === kind)
+        .map((i) => ({ ...i, machine: id }))
+    ),
+  };
 }
 
 function seatOf(ctx: VerbContext, machine: string, seat: string) {
@@ -1119,6 +1149,14 @@ const VERB_SET = {
 
       return out;
     }
+  ),
+
+  'attention.list': query(
+    "What each machine's OpenRig says needs a person (its own attention list): requests to decide (kind `action`), with the question, its options and the recommended one where the asker gave them, and informational updates (kind `update`). Count the two apart. machines[] says per machine: 'ok', 'unsupported' (that OpenRig has no attention list), or 'pending' (nothing sent: an older collector, or not yet); notes[] names what could not be read, so a missing item is not \"none\". Read-only: nothing here answers a request.",
+    AttentionListInputSchema,
+    AttentionListOutputSchema,
+    NOT_FOUND,
+    (input, ctx): AttentionListOutput => attentionList(ctx, input)
   ),
 
   'mission.file': query(

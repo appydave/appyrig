@@ -121,9 +121,8 @@ const EVERYWHERE: LegendSection[] = [
         swatch: 'pill',
       },
       {
-        mark: 'mock · sample',
-        means:
-          'Dashed badge: this control or this data is NOT real. A mock changes nothing; sample data is labelled sample.',
+        mark: 'mock',
+        means: 'Dashed badge: this control is NOT real. A mock changes nothing.',
         swatch: 'mock',
       },
     ],
@@ -473,11 +472,6 @@ const PAGES: Partial<Record<PageKey, LegendSection[]>> = {
         },
         { mark: 'Job tile (waiting)', means: 'Not started yet.', swatch: 'run-job:waiting' },
         { mark: '↺N', means: 'Rework: handoffs sent back with a "changes" or "fail" verdict.' },
-        {
-          mark: 'Preview a mid-run (sample)',
-          means: 'A labelled preview with made-up numbers; never mixed with real data.',
-          swatch: 'mock',
-        },
       ],
     },
     {
@@ -588,13 +582,13 @@ const PAGES: Partial<Record<PageKey, LegendSection[]>> = {
       entries: [
         {
           mark: 'Oldest first',
-          means: 'Everything waiting on you, across machines: real queue items and blocked seats.',
+          means:
+            'Everything waiting on you, across machines: OpenRig’s requests, blocked seats and open gates.',
         },
         { mark: 'Kind · waited', means: 'What sort of thing it is and how long it has waited.' },
         {
-          mark: 'Approve · Defer · …',
-          means: 'Pretend actions: approvals are sample data.',
-          swatch: 'mock',
+          mark: 'Updates',
+          means: 'Told to you, nothing to decide. Never counted as waiting.',
         },
       ],
     },
@@ -779,10 +773,7 @@ const PAGES: Partial<Record<PageKey, LegendSection[]>> = {
   workflows: [
     {
       title: 'Workflows',
-      entries: [
-        { mark: 'Specs and runs', means: 'Built-in workflow specs and their runs.' },
-        { mark: 'Example run', means: 'A sample step trace, labelled as sample.', swatch: 'mock' },
-      ],
+      entries: [{ mark: 'Specs and runs', means: 'Built-in workflow specs and their runs.' }],
     },
   ],
   learn: [

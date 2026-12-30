@@ -156,13 +156,3 @@ export function machineView(
     seats: fm.snapshot.seats.length,
   };
 }
-
-/**
- * Load average is not collected. A believable figure for the layout, built from the machine's real
- * Claude process count, and always shown under the sample-data label.
- */
-export function sampleLoad(m: MachineView): number[] {
-  const base = Math.max(0.4, (m.claude ?? 2) * 0.32);
-
-  return [base * 1.15, base, base * 0.85].map((x) => Math.round(x * 100) / 100);
-}

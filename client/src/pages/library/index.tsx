@@ -1,5 +1,5 @@
 import { onShown } from '@client/domain/fleet/macs/macs.js';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import {
   Coverage,
   Loading,
@@ -11,7 +11,7 @@ import {
   type LibraryListOutput,
   type Source,
 } from '@client/kit/data/index.js';
-import { FakeControl, SampleData } from '@client/kit/index.js';
+import { FakeControl } from '@client/kit/index.js';
 import type { PageDef, PageProps } from '@client/app/types.js';
 import {
   LIB_FILTERS,
@@ -19,8 +19,6 @@ import {
   filterLibrary,
   itemKey,
   kindOf,
-  sampleFiles,
-  sampleLibrary,
   unreadByFilter,
   type LibFilter,
 } from '@client/domain/library/model.js';
@@ -30,23 +28,20 @@ const LIST_INPUT = { limit: 500 };
 
 function Detail({
   item,
-  live,
   ctx,
   label,
 }: {
   item: LibraryItem;
-  live: boolean;
   ctx: PageProps['ctx'];
   label: (id: string) => string;
 }) {
-  // Skill file names come from library.get (live only); a sample skill shows sample file names.
+  // Skill file names come from library.get.
   const got = useVerb<LibraryGetOutput>(
     ctx.getSocket,
-    live && item.group === 'skill' ? 'library.get' : null,
+    item.group === 'skill' ? 'library.get' : null,
     { machine: item.machine, group: item.group, id: item.id }
   );
-  const files =
-    !live || item.group !== 'skill' ? sampleFiles(item) : got.phase === 'ok' ? got.value.files : [];
+  const files = got.phase === 'ok' ? got.value.files : [];
   const facts = Object.entries(item.facts);
   const kind = kindOf(item);
 
@@ -82,7 +77,7 @@ function Detail({
           Files:{' '}
           {files.length
             ? files.map((f) => `${f.name}${f.size != null ? ` (${f.size} B)` : ''}`).join(', ')
-            : live && got.phase === 'loading'
+            : got.phase === 'loading'
               ? 'reading…'
               : 'not listed'}
         </p>
@@ -101,31 +96,34 @@ function Detail({
 }
 
 /** What the shown Macs hold, and which of their lists were read. */
-function shownLibrary(
-  src: Source<LibraryListOutput>,
-  sample: LibraryItem[],
-  off: ReadonlySet<string>
-) {
+function shownLibrary(src: Source<LibraryListOutput>, off: ReadonlySet<string>) {
   const value = src.kind === 'live' ? src.value : null;
 
   return {
-    items: onShown(value?.items ?? sample, off),
+    items: onShown(value?.items ?? [], off),
     listed: onShown(value?.machines ?? [], off),
   };
+}
+
+/** Said when the hub sent no library at all: not the same as an empty one. */
+function NotRead({ kind }: { kind: Source<LibraryListOutput>['kind'] }) {
+  return kind === 'sample' ? (
+    <p className="quiet" data-testid="lib-not-read">
+      The library: not read. That is not the same as an empty library.
+    </p>
+  ) : null;
 }
 
 function Library({ ctx }: PageProps) {
   const label = useMachineLabel(ctx.allMachines);
   const s = useVerb<LibraryListOutput>(ctx.getSocket, 'library.list', LIST_INPUT);
   const src = pick(s, (v) => v.machines, label);
-  const sample = useMemo(() => sampleLibrary(ctx.machines), [ctx.machines]);
   const [filter, setFilter] = useState<LibFilter>('all');
   const [text, setText] = useState('');
   const [open, setOpen] = useState<string | null>(null);
   const [all, setAll] = useState(false);
 
-  const live = src.kind === 'live';
-  const { items, listed } = shownLibrary(src, sample, ctx.macs.off);
+  const { items, listed } = shownLibrary(src, ctx.macs.off);
   const counts = countByKind(items);
   const unread = unreadByFilter(listed, label);
   const found = filterLibrary(items, filter, text);
@@ -151,8 +149,9 @@ function Library({ ctx }: PageProps) {
             : undefined
         }
       />
-      {src.kind !== 'loading' && (
-        <SampleWrap sample={!live}>
+      <NotRead kind={src.kind} />
+      {src.kind === 'live' && (
+        <>
           <div className="lib-controls">
             <input
               type="search"
@@ -217,7 +216,7 @@ function Library({ ctx }: PageProps) {
                         {label(i.machine)}
                       </span>
                     </button>
-                    {isOpen && <Detail item={i} live={live} ctx={ctx} label={label} />}
+                    {isOpen && <Detail item={i} ctx={ctx} label={label} />}
                   </li>
                 );
               })}
@@ -230,23 +229,9 @@ function Library({ ctx }: PageProps) {
               )}
             </ul>
           )}
-        </SampleWrap>
+        </>
       )}
     </main>
-  );
-}
-
-/** Wraps the browser in the sample label only when it is sample data. */
-function SampleWrap({ sample, children }: { sample: boolean; children: React.ReactNode }) {
-  return sample ? (
-    <SampleData
-      title="Library"
-      what="Made-up specs, skills and packs with real rig and role names. The real library appears here once the hub serves it."
-    >
-      {children}
-    </SampleData>
-  ) : (
-    <>{children}</>
   );
 }
 

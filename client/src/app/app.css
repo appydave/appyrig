@@ -135,28 +135,13 @@
 .ar-fake-done {
   color: var(--ar-working-ink);
 }
-.ar-sample {
-  margin: 12px 0;
-  padding: 8px 12px;
-  border: 1px dashed var(--ar-sequence);
-  border-radius: 8px;
-  background: var(--ar-surface-raised);
-}
+
 .ar-sample-title {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-.ar-sample-label {
-  font-family: var(--ar-font-label);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: var(--ar-blocked-bg);
-  color: var(--ar-blocked-ink);
-}
+
 .ar-about {
   max-width: 820px;
 }
@@ -178,8 +163,7 @@
 }
 .ny-list,
 .ms-slices,
-.ms-jobs,
-.ny-subs {
+.ms-jobs {
   list-style: none;
   margin: 8px 0;
   padding: 0;

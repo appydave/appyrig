@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { FleetMachine, HealthFindingsOutput, SettingsGetOutput } from '@appydave/shared';
 import { callVerb } from '@client/domain/fleet/coreCall.js';
-import { FakeControl, SampleData } from '@client/kit/index.js';
+import { FakeControl } from '@client/kit/index.js';
 import type { PageDef, PageProps } from '@client/app/types.js';
 import {
   contextRollup,
@@ -9,7 +9,6 @@ import {
   daemonReach,
   HEALTH_REFRESH_MS,
   reconcile,
-  sampleFindings,
   staleWords,
   thresholdsFor,
   verdictFor,
@@ -108,21 +107,9 @@ function MachineHealth({
         </table>
       )}
       {v.kind === 'cannot-tell' && (
-        <SampleData
-          title="What findings will look like here"
-          what={`Made up from ${fm.machine.label}'s real rig and seat names, because no real findings could be read.`}
-        >
-          <ul className="hl2-sample" data-testid="hl2-sample">
-            {sampleFindings(fm).map((f) => (
-              <li key={f.detector}>
-                <span className="hl2-sev" data-sev={f.severity}>
-                  {f.severity}
-                </span>{' '}
-                <span className="mono">{f.detector}</span> · {f.summary}
-              </li>
-            ))}
-          </ul>
-        </SampleData>
+        <p className="quiet" data-testid="hl2-no-findings">
+          Findings: not read from this machine.
+        </p>
       )}
 
       <dl className="hl2-facts">

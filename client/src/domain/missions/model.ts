@@ -1,7 +1,6 @@
 import { compareTimes } from '@appydave/shared';
 import type { FleetMachine, QueueItem } from '@appydave/shared';
 import { isOpen, isSweep } from '@client/domain/fleet/views/core/queue.js';
-import { realNames } from '@client/domain/fleet/realNames.js';
 
 /**
  * Missions: mission to slices to jobs.
@@ -9,7 +8,7 @@ import { realNames } from '@client/domain/fleet/realNames.js';
  * OpenRig's own mission and slice store is empty on this fleet, so the REAL view here is derived
  * from queue tags: `mission:<id>` and `slice:<id>` (or `slice-<n>`). A queue item is a job; open
  * means someone still holds it (its destination), closed means done. Nothing here is OpenRig's
- * model, and the page says so. The sample tree is separate and labelled.
+ * model, and the page says so.
  */
 
 const WHOLE_MISSION = '(whole mission)';
@@ -257,68 +256,6 @@ export function untaggedMissionCount(machines: FleetMachine[]): number {
 }
 
 export const pct = (p: number) => `${Math.round(p * 100)}%`;
-
-// ---------------------------------------------------------------- sample
-
-interface SampleJob {
-  title: string;
-  holder: string;
-  rig: string;
-  machine: string;
-  state: 'done' | 'working' | 'queued';
-}
-interface SampleSlice {
-  name: string;
-  jobs: SampleJob[];
-  progress: number;
-}
-export interface SampleMission {
-  name: string;
-  slices: SampleSlice[];
-}
-
-/** A made-up mission tree built from real rig and seat names: who holds which job, how far along. */
-export function sampleMission(machines: FleetMachine[]): SampleMission {
-  const names = realNames(machines);
-  const fallback = [
-    { machine: 'M4', rig: 'ylo-d10' as string | null, id: 'ylo-lead@ylo-d10' },
-    { machine: 'M4', rig: 'ylo-d10' as string | null, id: 'ylo-build@ylo-d10' },
-    { machine: 'M4', rig: 'ylo-d10' as string | null, id: 'ylo-qa@ylo-d10' },
-  ];
-  const seats = names.seats.length >= 3 ? names.seats : fallback;
-  const at = (i: number) => seats[i % seats.length]!;
-  const job = (i: number, title: string, state: SampleJob['state']): SampleJob => ({
-    title,
-    state,
-    holder: at(i).id.split('@')[0] || at(i).id,
-    rig: at(i).rig ?? '?',
-    machine: at(i).machine,
-  });
-  const slice = (name: string, jobs: SampleJob[]): SampleSlice => ({
-    name,
-    jobs,
-    progress: jobs.filter((j) => j.state === 'done').length / jobs.length,
-  });
-
-  return {
-    name: 'Ship the new inbox',
-    slices: [
-      slice('Slice 1 · Plan', [
-        job(0, 'Write the brief', 'done'),
-        job(1, 'List the open questions', 'done'),
-      ]),
-      slice('Slice 2 · Build', [
-        job(1, 'Build the list and filters', 'done'),
-        job(2, 'Build the stale band', 'working'),
-        job(3, 'Wire the jump links', 'queued'),
-      ]),
-      slice('Slice 3 · Review', [
-        job(2, 'Check it against the live data', 'queued'),
-        job(0, 'Sign off', 'queued'),
-      ]),
-    ],
-  };
-}
 
 /** A MISSION.md's title and opening lines: skips YAML front matter, prefers its `title:`, else the first heading. */
 export function missionDocSummary(text: string): { title: string; lead: string } {

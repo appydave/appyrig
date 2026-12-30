@@ -294,9 +294,7 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
-.ar-agent-section .ar-sample {
-  margin: 0;
-}
+
 .ar-agent-cols {
   display: grid;
   grid-template-columns: 1fr 1fr;

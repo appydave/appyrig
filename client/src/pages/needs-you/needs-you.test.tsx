@@ -9,11 +9,10 @@ import {
   buildNeeds,
   countsByFilter,
   matches,
-  sampleNeeds,
   sweepCount,
-  waited,
   NEEDS_YOU_STALE_MS,
 } from '@client/domain/needs-you/model.js';
+import { waited } from '@client/domain/needs-you/waited.js';
 import { macSwitch } from '@client/pages/page-test-kit.js';
 
 const NOW = Date.parse('2026-10-18T12:00:00.000Z');
@@ -196,17 +195,19 @@ describe('Needs You model', () => {
     const items = buildNeeds(
       ms,
       {
-        'm2:fernbed-team': [
-          {
-            gate: 'g_0123456789',
-            itemId: 'x',
-            at: ago(4 * H),
-            from: 'orch-lead@fernbed-team',
-            to: null,
-            context: 'ship it?',
-            link: null,
-          },
-        ],
+        gates: {
+          'm2:fernbed-team': [
+            {
+              gate: 'g_0123456789',
+              itemId: 'x',
+              at: ago(4 * H),
+              from: 'orch-lead@fernbed-team',
+              to: null,
+              context: 'ship it?',
+              link: null,
+            },
+          ],
+        },
       },
       NOW
     );
@@ -217,23 +218,10 @@ describe('Needs You model', () => {
 
     expect(c.action).toBe(items.filter((i) => i.kind === 'action' || i.kind === 'gate').length);
     expect(c.blocked).toBe(1);
-    expect(c.approval + c.shipped + c.progress).toBe(0);
     expect(c.all).toBe(items.length);
     expect(items.filter((i) => matches(i, 'blocked')).every((i) => i.kind === 'blocked')).toBe(
       true
     );
-  });
-
-  it('builds sample cards from real names and keeps them out of real counts', () => {
-    const ms = twoMachines();
-    const sample = sampleNeeds(ms, NOW);
-
-    expect(sample.every((s) => !s.real)).toBe(true);
-
-    const seatIds = ms.flatMap((m) => m.snapshot.seats.map((s) => s.id.split('@')[0]));
-
-    expect(sample.every((s) => seatIds.includes(s.from))).toBe(true);
-    expect(buildNeeds(ms, {}, NOW).every((i) => i.real)).toBe(true);
   });
 
   it('says a wait in its two largest units', () => {
@@ -247,41 +235,23 @@ describe('Needs You model', () => {
 describe('Needs You page', () => {
   const Page = needsYou.component;
 
-  it('shows real cards across both machines, stale ones in their own band, samples labelled', () => {
+  it('shows cards across both machines, stale ones in their own band, and no made-up card', () => {
     render(<Page ctx={ctxFor(twoMachines())} />);
 
     const fresh = within(screen.getByTestId('ny-fresh')).getAllByTestId('ny-card');
 
-    expect(fresh.every((c) => c.dataset.real === 'real')).toBe(true);
     expect(fresh.some((c) => c.textContent?.includes('Which port?'))).toBe(true);
     expect(fresh.some((c) => c.textContent?.includes('Roamy'))).toBe(true);
     expect(screen.getByTestId('ny-stale-band')).toHaveTextContent('Stale (1)');
     expect(screen.queryByTestId('ny-stale')).toBeNull();
     fireEvent.click(screen.getByTestId('ny-toggle-stale'));
     expect(screen.getByTestId('ny-stale')).toHaveTextContent('Ancient question');
-    // real items exist, so the sample cards start collapsed behind a toggle below the real list
-    expect(screen.queryByTestId('ny-sample')).toBeNull();
-    fireEvent.click(screen.getByTestId('ny-toggle-sample'));
-    expect(screen.getByTestId('ny-toggle-sample')).toHaveTextContent('Hide sample cards');
-    expect(screen.getAllByTestId('sample-label').length).toBeGreaterThan(0);
-
-    const sample = within(screen.getByTestId('ny-sample')).getAllByTestId('ny-card');
-
-    expect(sample.every((c) => c.dataset.real === 'sample')).toBe(true);
+    expect(screen.queryByTestId('sample-label')).toBeNull();
+    expect(screen.queryByTestId('mock-mark')).toBeNull();
+    expect(screen.getByTestId('ar-needs-you')).toHaveTextContent('not collected');
   });
 
-  it('puts the toggle after the real list, and says when nothing fresh is waiting', () => {
-    const ms = twoMachines();
-
-    render(<Page ctx={ctxFor(ms)} />);
-
-    const toggle = screen.getByTestId('ny-toggle-sample');
-    const band = screen.getByTestId('ny-stale-band');
-
-    expect(band.compareDocumentPosition(toggle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(screen.getByTestId('ny-total')).toHaveTextContent('waiting (');
-
-    // only stale items: header leads with "Nothing new waiting"
+  it('says when nothing fresh is waiting', () => {
     const m2 = fleetMachine(snapshot('m2'));
 
     m2.snapshot = {
@@ -291,20 +261,8 @@ describe('Needs You page', () => {
         q('stale-ask', { summary: 'Ancient question', createdAt: ago(NEEDS_YOU_STALE_MS + 2 * H) }),
       ],
     };
-
-    const stale = [m2];
-
-    render(<Page ctx={ctxFor(stale)} />);
-    expect(screen.getAllByTestId('ny-total').at(-1)).toHaveTextContent(
-      /Nothing new waiting · 1 stale/
-    );
-  });
-
-  it('shows the sample cards straight away when there is no real item to show', () => {
-    render(<Page ctx={ctxFor(twoMachines())} />);
-    fireEvent.click(screen.getByTestId('ny-filter-approval'));
-    expect(screen.queryByTestId('ny-toggle-sample')).toBeNull();
-    expect(screen.getByTestId('ny-sample')).toBeInTheDocument();
+    render(<Page ctx={ctxFor([m2])} />);
+    expect(screen.getByTestId('ny-total')).toHaveTextContent(/Nothing new waiting · 1 stale/);
   });
 
   it('filters the list', () => {
@@ -314,36 +272,19 @@ describe('Needs You page', () => {
     const cards = within(screen.getByTestId('ny-fresh')).getAllByTestId('ny-card');
 
     expect(cards.every((c) => c.dataset.kind === 'blocked')).toBe(true);
-    fireEvent.click(screen.getByTestId('ny-filter-approval'));
-    expect(screen.queryByTestId('ny-fresh')).toBeNull();
-    expect(screen.getByTestId('ny-empty')).toHaveTextContent('Nothing real is collected');
-    expect(
-      within(screen.getByTestId('ny-sample'))
-        .getAllByTestId('ny-card')
-        .every((c) => c.dataset.kind === 'approval')
-    ).toBe(true);
   });
 
-  it('fake actions and Clear stale make no socket call', async () => {
+  it('has no answer button, and only reads', async () => {
     const sent: string[] = [];
 
     render(<Page ctx={ctxFor(twoMachines(), sent)} />);
     await waitFor(() => expect(sent).toContain('rig.waiting'));
 
-    // the page may ask the hub to read gates (read-only rig.waiting); nothing else is allowed
-    const before = sent.length;
-
     for (const name of ['approve', 'dismiss', 'snooze', 'reply']) {
-      fireEvent.click(screen.getAllByTestId(`ny-${name}`)[0]!);
+      expect(screen.queryByTestId(`ny-${name}`)).toBeNull();
     }
 
-    expect(screen.getAllByTestId('ny-pretend').length).toBeGreaterThan(0);
-    fireEvent.click(screen.getByText(/Clear 1 stale/));
-    fireEvent.click(screen.getByTestId('fake-confirm'));
-    expect(sent.length).toBe(before);
-    expect(sent).toContain('rig.waiting');
-    expect(sent.every((v) => v === 'rig.waiting')).toBe(true);
-    expect(screen.getAllByTestId('mock-mark').length).toBeGreaterThan(0);
+    expect(new Set(sent)).toEqual(new Set(['attention.list', 'rig.waiting']));
   });
 
   it('jumps to the agent that asked', () => {

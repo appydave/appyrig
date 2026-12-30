@@ -69,3 +69,29 @@ export function flowMachine(queue: QueueItem[]): FleetMachine {
 
   return fm;
 }
+
+/** A pending handoff created and last touched at `at`; to David unless `over` says otherwise. */
+export function pendingAsk(id: string, at: string, over: Partial<QueueItem> = {}): QueueItem {
+  return {
+    id,
+    source: 'orch-lead@fernbed-team',
+    destination: 'human@kernel',
+    state: 'pending',
+    priority: null,
+    tags: [],
+    summary: id,
+    createdAt: at,
+    updatedAt: at,
+    ...over,
+  };
+}
+
+/** The fixture machine `name`, holding exactly these queue rows. */
+export function machineHolding(
+  name: Parameters<typeof snapshot>[0],
+  ...queue: QueueItem[]
+): FleetMachine {
+  const fm = fleetMachine(snapshot(name));
+
+  return { ...fm, snapshot: { ...fm.snapshot, queue } };
+}

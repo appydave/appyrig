@@ -5,20 +5,15 @@ import App from '@client/app/App.js';
 import { NEEDS_YOU_STALE_MS } from '@client/domain/needs-you/model.js';
 import { answeringSocket } from '@client/pages/page-test-kit.js';
 import { fleetMachine, snapshot, update } from '@client/test/fleetFixtures.js';
+import { pendingAsk } from '@client/test/queueFixtures.js';
 import { socketWithEvents } from '@client/test/socketWithEvents.js';
 
 const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
-const ask = (id: string, ageMs: number): QueueItem => ({
-  id,
-  state: 'pending',
-  source: 'dev-build@fernbed-team',
-  destination: 'human@fernbed-team',
-  priority: null,
-  tags: [],
-  summary: id,
-  createdAt: ago(ageMs),
-  updatedAt: ago(ageMs),
-});
+const ask = (id: string, ageMs: number): QueueItem =>
+  pendingAsk(id, ago(ageMs), {
+    source: 'dev-build@fernbed-team',
+    destination: 'human@fernbed-team',
+  });
 
 const roamy = fleetMachine(snapshot('roamy--blocked'));
 const m2Base = fleetMachine(snapshot('m2'));

@@ -414,23 +414,6 @@ describe('the job panel and its documents', () => {
 describe('the sample preview is labelled and the page sends nothing', () => {
   const Page = run.component;
 
-  it('Preview carries a MockMark, names itself sample, and makes no socket call but reads', async () => {
-    const { ctx, sent, emitted } = ctxFor(machineWith([]), missionAnswers(table(5)));
-
-    render(<Page ctx={ctx} />);
-    await waitFor(() => expect(screen.getByTestId('run-preview')).toBeInTheDocument());
-    fireEvent.click(screen.getByTestId('run-preview'));
-    expect(screen.getAllByTestId('mock-mark').length).toBeGreaterThan(1);
-    expect(screen.getByTestId('run-topline')).toHaveTextContent(/Job \d+ of 5/);
-    expect(emitted).toEqual([]);
-    expect(sent.every((v) => ['rig.files', 'rig.file', 'history.transitions'].includes(v))).toBe(
-      true
-    );
-    fireEvent.click(screen.getByTestId('run-preview'));
-    expect(screen.getByTestId('run-topline')).toHaveTextContent('Waiting for GO');
-    expect(screen.queryByTestId('mock-mark')).toBeNull();
-  });
-
   it("keeps two machines apart: it reads the chosen machine's rig only", async () => {
     const { ctx, sent } = ctxFor(machineWith([]), missionAnswers(table(2)));
 

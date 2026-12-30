@@ -1,5 +1,4 @@
 import { onShown } from '@client/domain/fleet/macs/macs.js';
-import { useMemo } from 'react';
 import {
   Coverage,
   Loading,
@@ -10,9 +9,8 @@ import {
   type WorkflowListOutput,
   type WorkflowSpec,
 } from '@client/kit/data/index.js';
-import { FakeControl, SampleData } from '@client/kit/index.js';
+import { FakeControl } from '@client/kit/index.js';
 import type { PageDef, PageProps } from '@client/app/types.js';
-import { CLOSURE_WORD, sampleInstance, sampleSpecs } from '@client/domain/workflows/model.js';
 
 function SpecList({ specs, label }: { specs: WorkflowSpec[]; label: (id: string) => string }) {
   return (
@@ -55,8 +53,6 @@ function Workflows({ ctx }: PageProps) {
   const label = useMachineLabel(ctx.allMachines);
   const s = useVerb<WorkflowListOutput>(ctx.getSocket, 'workflow.list', {});
   const src = pick(s, (v) => v.machines, label);
-  const specsSample = useMemo(() => sampleSpecs(ctx.machines), [ctx.machines]);
-  const inst = useMemo(() => sampleInstance(ctx.machines), [ctx.machines]);
 
   const live = src.kind === 'live' ? shownWorkflows(src.value, ctx.macs.off) : null;
   const specsRead = live?.machines.some((m) => m.status === 'ok' && m.specsRead) ?? false;
@@ -91,16 +87,9 @@ function Workflows({ ctx }: PageProps) {
           )}
         </>
       ) : src.kind === 'loading' ? null : (
-        <SampleData
-          title="Built-in workflow specs"
-          what={
-            live
-              ? 'The spec list could not be read from any machine, so these are the six built-ins OpenRig 0.6.6 ships, with made-up wording.'
-              : 'The six built-ins OpenRig 0.6.6 ships, with made-up wording.'
-          }
-        >
-          <SpecList specs={specsSample} label={label} />
-        </SampleData>
+        <p className="quiet" data-testid="wf-specs-none">
+          Specs: not read from any machine. That is not the same as having none.
+        </p>
       )}
 
       <h3>Runs</h3>
@@ -147,32 +136,9 @@ function Workflows({ ctx }: PageProps) {
         </p>
       )}
 
-      <SampleData
-        title="Example run with its step trace"
-        what={`Made up: a gated-release run on ${inst.rig} (${inst.machine}) with real seat names. No live run exists to show, and the trace is not collected yet.`}
-      >
-        <p>
-          <b>{inst.workflow}</b> <code>{inst.instanceId}</code> · {inst.status} · {inst.hopCount}{' '}
-          hops · now at <b>{inst.currentStepId}</b>{' '}
-          <FakeControl label="Route" question="Route to the next step?" result="Routed (pretend)" />{' '}
-          <FakeControl label="Resume" question="Resume this run?" result="Resumed (pretend)" />{' '}
-          <FakeControl label="Abort" question="Abort this run?" result="Aborted (pretend)" />
-        </p>
-        <ol className="wf-trail" data-testid="wf-trail">
-          {inst.trail.map((t) => (
-            <li
-              key={t.stepId}
-              data-testid="wf-step"
-              data-closure={t.closure ?? 'pending'}
-              className={t.stepId === inst.currentStepId ? 'wf-current' : undefined}
-            >
-              <b>{t.stepId}</b> <span className="quiet">({t.role})</span> by {t.actor}:{' '}
-              <span className="ms-state">{t.closure ? CLOSURE_WORD[t.closure] : 'pending'}</span>{' '}
-              {t.note}
-            </li>
-          ))}
-        </ol>
-      </SampleData>
+      <p className="quiet" data-testid="wf-trail-none">
+        A run&apos;s step trace: not collected.
+      </p>
     </main>
   );
 }
@@ -182,5 +148,5 @@ export const page: PageDef = {
   label: 'Workflows',
   group: 'agents',
   component: Workflows,
-  blurb: 'Built-in workflow specs and runs; an example run shows the step trace.',
+  blurb: 'Built-in workflow specs and runs.',
 };

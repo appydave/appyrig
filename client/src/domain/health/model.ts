@@ -304,25 +304,3 @@ export function daemonReach(fm: FleetMachine): { ok: boolean; words: string } {
     ? { ok: true, words: `answering${d.version ? ` · OpenRig ${d.version}` : ''}` }
     : { ok: false, words: `not answering${d.error ? `: ${d.error}` : ''}` };
 }
-
-/** Sample findings for a machine with no real ones to show, built from its real rig and seat names. */
-export function sampleFindings(
-  fm: FleetMachine
-): { detector: string; severity: string; summary: string }[] {
-  const rig = fm.snapshot.rigs.find((r) => r.status === 'running') ?? fm.snapshot.rigs[0];
-  const seats = fm.snapshot.seats.filter((s) => s.rig === rig?.name).map(seatName);
-  const [a = 'dev-build', b = 'dev-qa'] = seats;
-
-  return [
-    {
-      detector: 'review-carousel',
-      severity: 'warning',
-      summary: `${rig?.name ?? 'a rig'}: the same item went ${a} → ${b} → ${a} three times`,
-    },
-    {
-      detector: 'ceremony-amplification',
-      severity: 'info',
-      summary: `${rig?.name ?? 'a rig'}: 6 status notes for 1 change`,
-    },
-  ];
-}

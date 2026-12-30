@@ -27,7 +27,7 @@ export default function HowRunWent({
   const tl = useMemo(() => buildTimeline(fm, rig, tenMin), [fm, rig, tenMin]);
   const doneJobs = run.jobs.filter((j) => j.status === 'done');
 
-  if (run.sample || doneJobs.length === 0) {
+  if (doneJobs.length === 0) {
     return null;
   }
 

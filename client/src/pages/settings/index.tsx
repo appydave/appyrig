@@ -1,14 +1,12 @@
 import { onShown } from '@client/domain/fleet/macs/macs.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { callVerb } from '@client/domain/fleet/coreCall.js';
-import { MockMark, SampleData, SampleLabel, useFakeAction } from '@client/kit/index.js';
+import { MockMark, useFakeAction } from '@client/kit/index.js';
 import type { SettingsGetOutput } from '@appydave/shared';
 import '@client/kit/data/coverage.css';
 import type { PageDef, PageProps } from '@client/app/types.js';
 import {
   groupSettings,
-  sampleSchedules,
-  sampleSettings,
   show,
   showSource,
   type SettingLine,
@@ -116,7 +114,7 @@ const valueText = (v: SettingValue | undefined) => show(v);
 /**
  * v2 Settings (C31, home for C20): the OpenRig daemon's settings per machine, read-only, grouped,
  * values that differ from the default highlighted, and machines that disagree marked. Every edit is
- * a mock. Schedules are mock rows with sample last runs.
+ * a mock. Schedules are not collected.
  */
 function SettingsPage({ ctx }: PageProps) {
   const [loaded, setLoaded] = useState<Loaded>({ state: 'loading' });
@@ -156,8 +154,8 @@ function SettingsPage({ ctx }: PageProps) {
   const missing = read
     .filter((m) => m.status !== 'ok')
     .map((m) => `${label(m.machine)}: ${m.status}${m.reason ? ` (${m.reason})` : ''}`);
-  const sample = loaded.state !== 'loading' && real.length === 0;
-  const shown = sample ? sampleSettings(ctx.machines) : real;
+  const none = loaded.state !== 'loading' && real.length === 0;
+  const shown = real;
   const groups = groupSettings(shown, changedOnly);
   const ids = shown.map((m) => m.machine);
 
@@ -253,13 +251,13 @@ function SettingsPage({ ctx }: PageProps) {
         </details>
       </div>
       {loaded.state === 'loading' && <p className="quiet">Asking the hub…</p>}
-      {sample ? (
-        <SampleData
-          title="Settings"
-          what={`No machine sent its settings (${loaded.state === 'refused' ? `the hub said: ${loaded.why.replace(/\.+$/, '')}` : missing.join('; ') || 'none reported'}). These keys and values are made up in OpenRig's shape, for this fleet's machines.`}
-        >
-          {table}
-        </SampleData>
+      {none ? (
+        <p className="quiet" data-testid="st2-none">
+          Settings: not collected.{' '}
+          {loaded.state === 'refused'
+            ? `The hub said: ${loaded.why.replace(/\.+$/, '')}.`
+            : `No machine sent its settings (${missing.join('; ') || 'none reported'}).`}
+        </p>
       ) : (
         loaded.state === 'ok' && (
           <>
@@ -279,43 +277,9 @@ function SettingsPage({ ctx }: PageProps) {
         )
       )}
 
-      <section className="x2-section" data-testid="st2-schedules">
-        <h3 className="x2-h">
-          Schedules <SampleLabel /> <MockMark />
-        </h3>
-        <p className="quiet">
-          AppyRig has no scheduler yet. These rows show how scheduled work would read: what, when,
-          where, last run.
-        </p>
-        <table className="x2-table">
-          <thead>
-            <tr>
-              <th>what</th>
-              <th>when</th>
-              <th>where</th>
-              <th>last run</th>
-              <th>result</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {sampleSchedules(ctx.machines).map((s) => (
-              <tr key={s.id} data-testid="st2-schedule">
-                <td>{s.what}</td>
-                <td className="mono">{s.when}</td>
-                <td>{s.machine}</td>
-                <td className="mono">{s.lastRun}</td>
-                <td className="st2-result" data-result={s.result}>
-                  {s.result === 'pass' ? '● pass' : s.result === 'fail' ? '■ fail' : '– never run'}
-                </td>
-                <td>
-                  <ScheduleRun what={s.what} onToast={toast} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
+      <p className="quiet" data-testid="st2-schedules">
+        Schedules: not collected. AppyRig has no scheduler.
+      </p>
       {toasts.length > 0 && (
         <div className="x2-toasts" aria-live="polite">
           {toasts.map((t) => (
@@ -329,53 +293,10 @@ function SettingsPage({ ctx }: PageProps) {
   );
 }
 
-function ScheduleRun({ what, onToast }: { what: string; onToast: Toast }) {
-  const a = useFakeAction(900);
-  const { phase, reset } = a;
-
-  useEffect(() => {
-    if (phase !== 'done') {
-      return;
-    }
-
-    onToast(`ran "${what}" (pretend): nothing ran`);
-    reset();
-  }, [phase, reset, onToast, what]);
-  if (phase === 'confirm') {
-    return (
-      <span>
-        Run now?{' '}
-        <button
-          type="button"
-          className="pill-btn ar-fake-yes"
-          data-testid="st2-run-yes"
-          onClick={a.confirm}
-        >
-          Yes
-        </button>{' '}
-        <button type="button" className="pill-btn" onClick={a.cancel}>
-          No
-        </button>
-      </span>
-    );
-  }
-
-  if (phase === 'working') {
-    return <span className="ar-fake-bar" aria-label="running" />;
-  }
-
-  return (
-    <button type="button" className="pill-btn" data-testid="st2-run" onClick={a.ask}>
-      Run now
-    </button>
-  );
-}
-
 export const page: PageDef = {
   key: 'settings',
   label: 'Settings',
   group: 'hood',
   component: SettingsPage,
-  blurb:
-    'OpenRig settings per machine, read-only, changed-from-default highlighted; mock edits and schedules.',
+  blurb: 'OpenRig settings per machine, read-only, changed-from-default highlighted; mock edits.',
 };

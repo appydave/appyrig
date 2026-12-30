@@ -275,28 +275,23 @@ describe('#5 OpenRig DB', () => {
     expect(versionLine('M4', null, null)).toBe('M4: asking…');
   });
 
-  it('the table browser comes first; the sample diff waits in a closed disclosure below it', async () => {
+  it('the version lines come first, then the tables, and no made-up diff', async () => {
     const { socket } = verbSocket({ 'db.schema': () => ({ ok: true, value: out('baseline') }) });
     const { container } = render(
       <schemaPage.component ctx={makeCtx([fleetMachine(snapshot('roamy'))], socket)} />
     );
 
-    await waitFor(() => expect(screen.getByTestId('db2-sample-details')).toBeInTheDocument());
-    expect(screen.getByTestId('db2-machine')).toHaveTextContent(
-      'Roamy: baseline 0.6.6 (2620dea8), nothing to compare yet'
+    await waitFor(() =>
+      expect(screen.getByTestId('db2-machine')).toHaveTextContent(
+        'Roamy: baseline 0.6.6 (2620dea8), nothing to compare yet'
+      )
     );
+    expect(screen.queryByTestId('db2-diff')).toBeNull();
 
-    const details = screen.getByTestId('db2-sample-details') as HTMLDetailsElement;
-
-    expect(details.open).toBe(false);
-    expect(within(details).getByTestId('sample-data')).toBeInTheDocument();
-
-    // order on the page: version lines, then the tables, then the sample
     const main = container.querySelector('main')!;
     const kids = [...main.children].map((el) => el.getAttribute('data-testid') ?? el.tagName);
 
     expect(kids.indexOf('db2-versions')).toBeLessThan(kids.indexOf('schema'));
-    expect(kids.indexOf('schema')).toBeLessThan(kids.indexOf('db2-sample-details'));
     expect(kids.filter((k) => k === 'db2-versions')).toHaveLength(1);
     expect(screen.queryByText('Version to version')).toBeNull();
   });

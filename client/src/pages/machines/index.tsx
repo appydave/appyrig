@@ -1,11 +1,10 @@
 import { gb, swapUsed } from '@client/lib/readings.js';
-import { FakeControl, MockNote, SampleLabel } from '@client/kit/index.js';
+import { FakeControl, MockNote } from '@client/kit/index.js';
 import type { PageDef, PageProps } from '@client/app/types.js';
 import {
   behindWords,
   machineView,
   newestVersion,
-  sampleLoad,
   type MachineView,
 } from '@client/domain/machines/model.js';
 import '@client/pages/w4.css';
@@ -55,8 +54,6 @@ function SwapRow({ used }: { used: number | null }) {
 }
 
 function Card({ m, newest }: { m: MachineView; newest: string | null }) {
-  const load = sampleLoad(m);
-
   return (
     <section
       className="w4-card mc2-card"
@@ -112,10 +109,8 @@ function Card({ m, newest }: { m: MachineView; newest: string | null }) {
           </dd>
         </div>
         <div>
-          <dt>
-            load 1/5/15 <SampleLabel />
-          </dt>
-          <dd data-testid="mc2-load">{load.map((x) => x.toFixed(2)).join(' ')}</dd>
+          <dt>load 1/5/15</dt>
+          <dd data-testid="mc2-load">not collected</dd>
         </div>
       </dl>
       {m.apps.length > 0 && (
@@ -158,7 +153,7 @@ function Card({ m, newest }: { m: MachineView; newest: string | null }) {
 /**
  * v2 Machines: one card per machine. Memory as a meter, swap as what is used, the pressure
  * verdict (macOS memory pressure), processes, and the OpenRig and collector versions against
- * the newest OpenRig version the fleet reports (C21). Load is sample data, labelled.
+ * the newest OpenRig version the fleet reports (C21). Load is not collected.
  */
 function MachinesPage({ ctx }: PageProps) {
   const newest = newestVersion(ctx.machines.map((fm) => fm.snapshot.sources.daemon.version));

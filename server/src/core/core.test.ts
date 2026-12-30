@@ -40,6 +40,7 @@ describe('AC 9 — every verb is a read-only query', () => {
   it('the registry is exactly the plan §0.2 verb list', () => {
     expect(Object.keys(VERBS).sort()).toEqual([
       'account.list',
+      'attention.list',
       'db.rows',
       'db.schema',
       'fleet.get',
@@ -383,7 +384,7 @@ describe('B14 + refusal table', () => {
 
     expect(core.call(AGENT, 'system.status', {})).toMatchObject({
       ok: true,
-      value: { app: 'AppyRig', version: real.version, verbs: 31 },
+      value: { app: 'AppyRig', version: real.version, verbs: 32 },
     });
   });
 
