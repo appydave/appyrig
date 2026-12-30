@@ -154,14 +154,25 @@ export interface QueueRead {
 }
 
 /**
- * The newest QUEUE_MAX_ITEMS of the history read, plus every row of the open read (`null` = that read
- * failed), merged by id: the open read is the later one, so its copy of a row wins. Newest first.
+ * Every open row either read saw, newest first. The open read is the later one, so its copy wins; a
+ * row open only in the history read (the open read failed, or it closed in between) is kept.
+ */
+function openOf(history: QueueItem[], open: QueueRow[]): QueueItem[] {
+  const seen = history.filter((q) => OPEN_QUEUE_STATES.includes(q.state));
+  const byId = new Map([...seen, ...open.map(itemOf)].map((q) => [q.id, q]));
+
+  return [...byId.values()].sort(newestFirst);
+}
+
+/**
+ * The newest QUEUE_MAX_ITEMS of the history read, plus every open row (`openRaw` null = that read
+ * failed), merged by id. Newest first.
  */
 export function mergeQueue(recentRaw: unknown, openRaw: unknown, read?: ClosedRead): QueueRead {
   const { recent, open, badRows } = splitReads(recentRaw, openRaw);
   const newest = recent.map(itemOf).sort(newestFirst);
   const window = newest.slice(0, QUEUE_MAX_ITEMS);
-  const openItems = open.map(itemOf).sort(newestFirst);
+  const openItems = openOf(newest, open);
   const room = QUEUE_ROWS_MAX - QUEUE_MAX_ITEMS;
   const byId = new Map([...window, ...openItems.slice(0, room)].map((q) => [q.id, q]));
   const bodies = bodiesOf([...recent, ...open].filter((q) => byId.has(q.qitemId)));

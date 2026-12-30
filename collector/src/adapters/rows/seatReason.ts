@@ -44,6 +44,8 @@ const asksForInput = (n: Node): boolean =>
 /** The first that applies names the reason: the most specific first. */
 const REASONS: ((n: Node) => string | false | null | undefined)[] = [
   (n) => usageLimited(n) && 'usage limit reached',
+  (n) => n.agentActivity?.reason === 'provider_auth_error' && 'sign-in failed',
+  (n) => n.agentActivity?.reason === 'provider_billing_error' && 'billing problem',
   (n) => n.startupStatus === 'failed' && `startup failed: ${n.latestError ?? 'no error recorded'}`,
   (n) => asksForInput(n) && 'waiting for input',
   (n) => n.heldReason && `held: ${n.heldReason}`,

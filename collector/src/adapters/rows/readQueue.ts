@@ -2,8 +2,6 @@ import { OPEN_QUEUE_STATES, type QueueInfo, type QueueItem } from '@appydave/sha
 import { errorMessage } from '@collector/adapters/narrow/errors.js';
 import { mergeQueue, type QueueRead } from './queue.js';
 
-const CLOSED_STATES = 'done,canceled,handed-off,failed,denied';
-
 /** The queue reads of one machine through the `rig` program, reused for a while (the queue is large). */
 
 type Run = (
@@ -27,7 +25,7 @@ export interface QueuePart {
 const CUT = /more rows match/;
 const HISTORY_LIMIT = 5000;
 /**
- * How far back closed rows are asked for. The narrow window is used while the wide one is cut: a
+ * How far back the history is asked for. The narrow window is used while the wide one is cut: a
  * busy Mac closes more than HISTORY_LIMIT rows in 30 days.
  */
 const WIDE_MS = 30 * 86_400_000;
@@ -47,11 +45,10 @@ async function listQueue(run: Run, rigBin: string, args: string[]) {
   return { rows, cut: CUT.test(r.stderr) };
 }
 
-async function listClosed(run: Run, rigBin: string, windowMs: number) {
+/** Rows of every state updated lately: the open ones stay even when the open read fails. */
+async function listHistory(run: Run, rigBin: string, windowMs: number) {
   const since = new Date(Date.now() - windowMs).toISOString();
   const got = await listQueue(run, rigBin, [
-    '--state',
-    CLOSED_STATES,
     '--updated-since',
     since,
     '--limit',
@@ -61,11 +58,11 @@ async function listClosed(run: Run, rigBin: string, windowMs: number) {
   return { ...got, since, windowMs };
 }
 
-/** Closed rows from the wide window, or the narrow one when the wide read is cut. */
+/** The history from the wide window, or the narrow one when the wide read is cut. */
 async function readHistory(run: Run, rigBin: string, from: number) {
-  const first = await listClosed(run, rigBin, from);
+  const first = await listHistory(run, rigBin, from);
 
-  return first.cut && from > NARROW_MS ? listClosed(run, rigBin, NARROW_MS) : first;
+  return first.cut && from > NARROW_MS ? listHistory(run, rigBin, NARROW_MS) : first;
 }
 
 /** The window the next refresh starts with. */
@@ -74,9 +71,9 @@ function nextWindow({ windowMs, rows }: { windowMs: number; rows: unknown }): nu
 }
 
 /**
- * Two reads: the closed rows updated lately (OpenRig cuts a page by date created, so the read is
- * bounded by update time first), and the open rows by themselves, so open work never depends on
- * that cut. A failed open read keeps the history and says so.
+ * Two reads: the rows updated lately (OpenRig cuts a page by date created, so the read is bounded
+ * by update time first), and the open rows by themselves, so open work never depends on that cut.
+ * A failed open read keeps the history, open rows included, and says so.
  */
 async function readBoth(run: Run, rigBin: string, from: number) {
   const history = await readHistory(run, rigBin, from);

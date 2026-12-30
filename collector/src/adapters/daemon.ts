@@ -34,7 +34,6 @@ export function parsePs(raw: unknown, onBad?: OnBadRow): RigSummary[] {
     }));
 }
 
-/** D4: stopped when the session is not running; blocked when anyone needs input; else the oracle. */
 /** `attached` is a seat an outside program runs: up, though OpenRig holds no terminal for it. */
 const UP_SESSIONS = ['running', 'attached'];
 
@@ -60,6 +59,10 @@ function activityStatus(a: Activity): Derived {
     : (DISPLAY[a.display] ?? is('unknown'));
 }
 
+/**
+ * D4: stopped when the session is neither running nor attached; unknown when the terminal does not
+ * answer; else blocked when anyone needs input, else the oracle.
+ */
 function deriveStatus(node: LenientNodeT): Derived {
   // a terminal server that does not answer says nothing about what the seat is doing
   const unread = node.lifecycleState === 'not_answering';

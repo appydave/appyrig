@@ -85,15 +85,38 @@ describe('the queue is read twice: history, and the open rows by themselves', ()
     expect(snap.sources.daemon.error).toContain('open requests not read');
   });
 
+  it('keeps an open row from the history read when the open read fails', async () => {
+    const history = `echo '${JSON.stringify([row('parked', 'blocked', 1), row('closed', 'done', 9)])}'`;
+    const snap = await build(fakeRig('rig-fails-open', 'exit 1', history));
+
+    expect(snap.queue.map((q) => q.id).sort()).toEqual(['closed', 'parked']);
+    expect(snap.queueInfo!.openLeftOut).toBeNull();
+  });
+
+  it('keeps an old row that was open in the history read and gone from the open read', async () => {
+    const newer = Array.from({ length: 500 }, (_, i) => ({
+      ...row(`done-${i}`, 'done', 9),
+      tsUpdated: new Date(Date.now() - i * 1000).toISOString(),
+    }));
+    const file = join(dir, 'history.json');
+
+    writeFileSync(file, JSON.stringify([...newer, row('just-closed', 'in-progress', 1)]));
+
+    const snap = await build(fakeRig('rig-closed-between', "echo '[]'", `cat '${file}'`));
+
+    expect(snap.queue.map((q) => q.id)).toContain('just-closed');
+    expect(snap.queue).toHaveLength(501);
+  });
+
   const daysBack = (iso: string) => Math.round((Date.now() - Date.parse(iso)) / 86_400_000);
 
-  it('asks for closed rows updated lately, and claims no history before that', async () => {
+  it('asks for rows of every state updated lately, and claims no history before that', async () => {
     writeFileSync(calls, '');
 
     const snap = await build(fakeRig('rig-wide', "echo '[]'"));
     const asked = readFileSync(calls, 'utf8');
 
-    expect(asked).toContain('--state done,canceled,handed-off,failed,denied --updated-since');
+    expect(asked.split('\n').find((l) => l.includes('--updated-since'))).not.toContain('--state');
     expect(daysBack(snap.queueInfo!.closedSince!)).toBe(30);
     expect(MachineSnapshotSchema.safeParse(snap).success).toBe(true);
   });

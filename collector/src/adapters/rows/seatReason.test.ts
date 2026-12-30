@@ -10,6 +10,8 @@ const limited = {
 describe('why a seat needs attention', () => {
   it.each([
     ['usage limit reached', limited],
+    ['sign-in failed', { agentActivity: { state: 'unknown', reason: 'provider_auth_error' } }],
+    ['billing problem', { agentActivity: { state: 'unknown', reason: 'provider_billing_error' } }],
     ['startup failed: boom', { startupStatus: 'failed', latestError: 'boom' }],
     ['startup failed: no error recorded', { startupStatus: 'failed' }],
     ['waiting for input', { agentActivity: { state: 'needs_input' } }],
