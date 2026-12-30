@@ -18,11 +18,15 @@ export const openRowsCut = (fm: FleetMachine): boolean => {
   return info && info.openLeftOut !== null ? info.openLeftOut > 0 : queueCapped(fm);
 };
 
+const READ_CUT = 'history cut at OpenRig’s page limit: closed handoffs are missing';
+
 /** What this machine's queue list is missing for a reason worth raising on every screen. */
 export function queueProblems(fm: FleetMachine): string[] {
-  const { openLeftOut, badRows } = fm.snapshot.queueInfo ?? { openLeftOut: 0, badRows: 0 };
+  const info = fm.snapshot.queueInfo ?? { openLeftOut: 0, badRows: 0, readCut: false };
+  const { openLeftOut, badRows } = info;
 
   return [
+    ...[READ_CUT].filter(() => info.readCut),
     ...(openLeftOut
       ? [`${openLeftOut} open handoff${openLeftOut === 1 ? '' : 's'} left out: too big to send`]
       : []),

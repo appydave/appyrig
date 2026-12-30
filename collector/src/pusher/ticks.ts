@@ -3,6 +3,7 @@ import {
   namesV2Key,
   stripOpenQueue,
   stripSpecFields,
+  stripStateReasons,
   stripV2Fields,
   type MachineSnapshot,
   type SeatHistory,
@@ -129,17 +130,19 @@ async function buildWhileOn(job: SnapshotJob, on: LoopDeps): Promise<MachineSnap
   return stillOn() ? built : null;
 }
 
+/** Each cap and what to take out for a hub without it. The queue's cut goes last. */
+const SHAPES = [
+  [HUB_CAPS.V2_FIELDS, stripV2Fields],
+  [HUB_CAPS.SPEC_FIELDS, stripSpecFields],
+  [HUB_CAPS.STATE_REASONS, stripStateReasons],
+  [HUB_CAPS.QUEUE_OPEN, stripOpenQueue],
+] as const;
+
 /** The snapshot in the shape this hub takes, and whether that carries anything an older one refuses. */
 function shapeFor(caps: HubCaps, built: MachineSnapshot) {
-  const sendV2 = caps.offers(HUB_CAPS.V2_FIELDS);
-  const sendSpec = caps.offers(HUB_CAPS.SPEC_FIELDS);
-  const sendOpen = caps.offers(HUB_CAPS.QUEUE_OPEN);
-  const v2 = sendV2 ? built : stripV2Fields(built);
-  const spec = sendSpec ? v2 : stripSpecFields(v2);
-
   return {
-    whole: sendOpen ? spec : stripOpenQueue(spec),
-    sentNewFields: sendV2 || sendSpec || sendOpen,
+    whole: SHAPES.reduce((snap, [cap, strip]) => (caps.offers(cap) ? snap : strip(snap)), built),
+    sentNewFields: SHAPES.some(([cap]) => caps.offers(cap)),
   };
 }
 

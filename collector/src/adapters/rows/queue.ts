@@ -112,12 +112,38 @@ function splitReads(recentRaw: unknown, openRaw: unknown) {
   return { recent: recent.good, open: open.good, badRows: bad.size };
 }
 
-/** Closed rows were cut from the window: the history is whole only from its oldest closed row on. */
-function closedSinceOf(window: QueueItem[], cut: boolean): string | null {
+/** How the history read was made: closed rows updated since `since`, and whether OpenRig cut it. */
+export interface ClosedRead {
+  since: string;
+  cut: boolean;
+}
+
+/** When the oldest row the list kept was last updated: only a bound when the list was trimmed. */
+function keptFrom(window: QueueItem[], trimmed: boolean): number[] {
   const closed = window.filter((q) => !OPEN_QUEUE_STATES.includes(q.state));
   const oldest = (closed.length > 0 ? closed : window).at(-1)?.updatedAt;
 
-  return cut && oldest ? new Date(oldest).toISOString() : null;
+  return trimmed && oldest ? [Date.parse(oldest)] : [];
+}
+
+/** The read's own start, and, when OpenRig cut it (newest created first), how far back it got. */
+function readFrom(recent: QueueRow[], read: ClosedRead | undefined): number[] {
+  if (!read) {
+    return [];
+  }
+
+  const created = read.cut ? recent.map((q) => Date.parse(q.tsCreated)) : [];
+  const reached = created.length > 0 ? [created.reduce((a, b) => Math.min(a, b))] : [];
+
+  return [Date.parse(read.since), ...reached];
+}
+
+/**
+ * The time from which the closed history is whole, never earlier than what was read: the latest of
+ * the bounds. Null when nothing bounds it.
+ */
+function closedSinceOf(bounds: number[]): string | null {
+  return bounds.length > 0 ? new Date(Math.max(...bounds)).toISOString() : null;
 }
 
 export interface QueueRead {
@@ -131,7 +157,7 @@ export interface QueueRead {
  * The newest QUEUE_MAX_ITEMS of the history read, plus every row of the open read (`null` = that read
  * failed), merged by id: the open read is the later one, so its copy of a row wins. Newest first.
  */
-export function mergeQueue(recentRaw: unknown, openRaw: unknown): QueueRead {
+export function mergeQueue(recentRaw: unknown, openRaw: unknown, read?: ClosedRead): QueueRead {
   const { recent, open, badRows } = splitReads(recentRaw, openRaw);
   const newest = recent.map(itemOf).sort(newestFirst);
   const window = newest.slice(0, QUEUE_MAX_ITEMS);
@@ -144,7 +170,11 @@ export function mergeQueue(recentRaw: unknown, openRaw: unknown): QueueRead {
     queue: [...byId.values()].sort(newestFirst),
     bodies,
     info: {
-      closedSince: closedSinceOf(window, newest.length > window.length),
+      closedSince: closedSinceOf([
+        ...keptFrom(window, newest.length > window.length),
+        ...readFrom(recent, read),
+      ]),
+      ...(read?.cut ? { readCut: true } : {}),
       openLeftOut: openRaw === null ? null : Math.max(0, openItems.length - room),
       badRows,
     },

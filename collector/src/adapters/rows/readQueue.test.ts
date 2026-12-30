@@ -23,8 +23,11 @@ const row = (id: string, state: string, minute: number) => ({
   body: 'made-up words',
 });
 
-/** A `rig` that records its arguments and answers the open read with `openReply`. */
-function fakeRig(name: string, openReply: string): string {
+const closed = `echo '${JSON.stringify([row('closed', 'done', 9)])}'`;
+const CUT_LINE = 'this page stops at --limit 5000 and more rows match';
+
+/** A `rig` that records its arguments and answers each read with the given shell. */
+function fakeRig(name: string, openReply: string, closedReply = closed): string {
   const bin = join(dir, name);
 
   writeFileSync(
@@ -33,8 +36,8 @@ function fakeRig(name: string, openReply: string): string {
       '#!/bin/sh',
       `echo "$*" >> '${calls}'`,
       'case "$*" in',
+      `  *--updated-since*) ${closedReply} ;;`,
       `  *--state*) ${openReply} ;;`,
-      `  queue*) echo '${JSON.stringify([row('closed', 'done', 9)])}' ;;`,
       '  *) echo 0.8.6 ;;',
       'esac',
     ].join('\n')
@@ -67,7 +70,8 @@ describe('the queue is read twice: history, and the open rows by themselves', ()
     );
 
     expect(snap.queue.map((q) => q.id)).toEqual(['closed', 'parked']);
-    expect(snap.queueInfo).toEqual({ closedSince: null, openLeftOut: 0, badRows: 0 });
+    expect(snap.queueInfo).toMatchObject({ openLeftOut: 0, badRows: 0 });
+    expect(snap.queueInfo!.readCut).toBeUndefined();
     expect(MachineSnapshotSchema.safeParse(snap).success).toBe(true);
     expect(readFileSync(calls, 'utf8')).toContain('--state pending,in-progress,blocked');
     expect(readFileSync(calls, 'utf8')).toContain('--limit 5000');
@@ -79,5 +83,44 @@ describe('the queue is read twice: history, and the open rows by themselves', ()
     expect(snap.queue.map((q) => q.id)).toEqual(['closed']);
     expect(snap.queueInfo!.openLeftOut).toBeNull();
     expect(snap.sources.daemon.error).toContain('open requests not read');
+  });
+
+  const daysBack = (iso: string) => Math.round((Date.now() - Date.parse(iso)) / 86_400_000);
+
+  it('asks for closed rows updated lately, and claims no history before that', async () => {
+    writeFileSync(calls, '');
+
+    const snap = await build(fakeRig('rig-wide', "echo '[]'"));
+    const asked = readFileSync(calls, 'utf8');
+
+    expect(asked).toContain('--state done,canceled,handed-off,failed,denied --updated-since');
+    expect(daysBack(snap.queueInfo!.closedSince!)).toBe(30);
+    expect(MachineSnapshotSchema.safeParse(snap).success).toBe(true);
+  });
+
+  it('narrows the window when OpenRig says the page was cut', async () => {
+    const onlyOnce = join(dir, 'cut-once');
+    const cutOnce = `test -f '${onlyOnce}' || { touch '${onlyOnce}'; echo '${CUT_LINE}' >&2; }; ${closed}`;
+
+    writeFileSync(calls, '');
+
+    const snap = await build(fakeRig('rig-narrow', "echo '[]'", cutOnce));
+    const reads = readFileSync(calls, 'utf8')
+      .split('\n')
+      .filter((l) => l.includes('--updated-since'));
+
+    expect(reads).toHaveLength(2);
+    expect(daysBack(snap.queueInfo!.closedSince!)).toBe(7);
+    expect(snap.queueInfo!.readCut).toBeUndefined();
+  });
+
+  it('says a read is still cut, and claims history only from what it reached', async () => {
+    const recent = new Date(Date.now() - 3_600_000).toISOString();
+    const rows = [{ ...row('closed', 'done', 9), tsCreated: recent, tsUpdated: recent }];
+    const cut = `echo '${CUT_LINE}' >&2; echo '${JSON.stringify(rows)}'`;
+    const snap = await build(fakeRig('rig-cut', "echo '[]'", cut));
+
+    expect(snap.queueInfo).toMatchObject({ readCut: true, closedSince: recent });
+    expect(MachineSnapshotSchema.safeParse(snap).success).toBe(true);
   });
 });

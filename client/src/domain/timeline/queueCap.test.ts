@@ -110,6 +110,19 @@ describe('a queue whose collector says what it left out', () => {
     expect(replaySteps(cut, 'big')[0]!.id).toBe('q0');
   });
 
+  it('says on screen when the history read was still cut', () => {
+    const fm = machine(3);
+    const cut = fleetMachine({
+      ...fm.snapshot,
+      queueInfo: { badRows: 0, openLeftOut: 0, closedSince: iso(BASE), readCut: true },
+    });
+
+    expect(queueProblems(cut)).toEqual([
+      'history cut at OpenRig’s page limit: closed handoffs are missing',
+    ]);
+    expect(queueCapNote(cut)).toContain('Every open handoff is here.');
+  });
+
   it('raises open rows left out and bad rows', () => {
     const cut = told({ closedSince: iso(BASE), openLeftOut: 2, badRows: 1 });
 

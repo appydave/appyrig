@@ -305,6 +305,8 @@ export type QueueItem = z.infer<typeof QueueItemSchema>;
 const QueueInfoSchema = z.strictObject({
   /** Closed rows updated before this were left out. Null = no closed row was left out. */
   closedSince: isoDate.nullable(),
+  /** The history read itself was cut by OpenRig's page limit, so closed rows are missing. */
+  readCut: z.boolean().optional(),
   /** Open rows not in the list. 0 = every open row is here; null = the open rows were not read by themselves. */
   openLeftOut: z.number().int().nonnegative().nullable(),
   /** Rows OpenRig sent that could not be read, and were dropped. */
@@ -438,6 +440,8 @@ export const HUB_CAPS = {
   QUEUE_OPEN: 'queue-open',
   /** The hub listens for `collector:attention`. */
   ATTENTION: 'attention',
+  /** Seats may carry SEAT_REASON_KEYS, and `queueInfo` may carry `readCut`. */
+  STATE_REASONS: 'state-reasons',
 } as const;
 
 export const V2_SEAT_KEYS = ['tmuxAttachCommand'] as const;
@@ -476,6 +480,32 @@ export function stripSpecFields(snapshot: MachineSnapshot): MachineSnapshot {
   };
 }
 
+export const SEAT_REASON_KEYS = [
+  'needsAttention',
+  'attentionReason',
+  'contextFresh',
+  'contextSampledAt',
+] as const;
+
+/** The snapshot as a hub without HUB_CAPS.STATE_REASONS accepts it. */
+export function stripStateReasons(snapshot: MachineSnapshot): MachineSnapshot {
+  const { queueInfo, seats, ...rest } = snapshot;
+  const info = queueInfo && { ...queueInfo };
+
+  delete info?.readCut;
+
+  return {
+    ...rest,
+    seats: seats.map(
+      (s) =>
+        Object.fromEntries(
+          Object.entries(s).filter(([k]) => !(SEAT_REASON_KEYS as readonly string[]).includes(k))
+        ) as Seat
+    ),
+    ...(info ? { queueInfo: info } : {}),
+  };
+}
+
 /** The snapshot as a hub without HUB_CAPS.QUEUE_OPEN accepts it: the newest rows only, no `queueInfo`. */
 export function stripOpenQueue(snapshot: MachineSnapshot): MachineSnapshot {
   const { queueInfo, ...rest } = snapshot;
@@ -510,6 +540,8 @@ export function namesV2Key(message: string): boolean {
   return (
     [...V2_SEAT_KEYS, ...V2_QUEUE_KEYS].some((k) => message.includes(k)) ||
     SPEC_RIG_KEYS.some((k) => message.includes(`"${k}"`)) ||
-    message.includes('"queueInfo"')
+    message.includes('"queueInfo"') ||
+    message.includes('"readCut"') ||
+    SEAT_REASON_KEYS.some((k) => message.includes(`"${k}"`))
   );
 }
