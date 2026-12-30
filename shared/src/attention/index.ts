@@ -27,7 +27,7 @@ const AttentionQuestionSchema = z.strictObject({
 
 export type AttentionQuestion = z.infer<typeof AttentionQuestionSchema>;
 
-export const AttentionItemSchema = z.strictObject({
+const AttentionItemSchema = z.strictObject({
   /** OpenRig's item id, e.g. `queue:<qitemId>`. Unique on its machine, not across machines. */
   id: name.min(1),
   kind: z.enum(['action', 'update']),
@@ -43,10 +43,11 @@ export const AttentionItemSchema = z.strictObject({
   about: z.array(name).max(ATTENTION_ABOUT_MAX),
   questions: z.array(AttentionQuestionSchema).max(ATTENTION_CHOICES_MAX),
 });
+
 export type AttentionItem = z.infer<typeof AttentionItemSchema>;
 
 /** A part OpenRig (or the collector) could not read whole, so an absent item is not read as "none". */
-export const AttentionNoteSchema = z.strictObject({ source: name, state: name, detail: text });
+const AttentionNoteSchema = z.strictObject({ source: name, state: name, detail: text });
 
 export const AttentionPushSchema = z.strictObject({
   machineId: name.min(1),

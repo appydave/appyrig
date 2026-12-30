@@ -116,7 +116,6 @@ import {
 import type { FleetStore } from '@server/hub/stores/fleetStore.js';
 import { rigEntryOf, specEntries, specNameOf, specsStatus } from './rigEntry.js';
 import { rigOutputs, rigWaiting } from './reads/rigReadings.js';
-import { attentionList } from './reads/attentionList.js';
 import type { AppIdentity } from './identity.js';
 
 /**
@@ -227,6 +226,33 @@ function machinesOf(ctx: VerbContext, id?: string): FleetMachine[] {
   }
 
   return [found];
+}
+
+/** `attention.list`: what each machine's OpenRig says needs a person, as its collector last sent it. */
+function attentionList(
+  ctx: VerbContext,
+  { machine, kind }: { machine?: string; kind?: 'action' | 'update' }
+): AttentionListOutput {
+  const pushed = machinesOf(ctx, machine).map((m) => ({
+    id: m.machine.id,
+    push: ctx.store.attention.get(m.machine.id),
+  }));
+
+  return {
+    machines: pushed.map(({ id, push }) => ({
+      machine: id,
+      status: push?.status ?? 'pending',
+      collectedAt: push?.collectedAt ?? null,
+      hostId: push?.hostId ?? null,
+      total: push?.total ?? 0,
+      notes: push?.notes ?? [],
+    })),
+    items: pushed.flatMap(({ id, push }) =>
+      (push?.items ?? [])
+        .filter((i) => kind === undefined || i.kind === kind)
+        .map((i) => ({ ...i, machine: id }))
+    ),
+  };
 }
 
 function seatOf(ctx: VerbContext, machine: string, seat: string) {
@@ -1130,8 +1156,7 @@ const VERB_SET = {
     AttentionListInputSchema,
     AttentionListOutputSchema,
     NOT_FOUND,
-    (input, ctx): AttentionListOutput =>
-      attentionList(machinesOf(ctx, input.machine), ctx.store, input.kind)
+    (input, ctx): AttentionListOutput => attentionList(ctx, input)
   ),
 
   'mission.file': query(
