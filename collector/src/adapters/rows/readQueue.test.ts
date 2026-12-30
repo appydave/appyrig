@@ -116,7 +116,12 @@ describe('the queue is read twice: history, and the open rows by themselves', ()
 
   it('says a read is still cut, and claims history only from what it reached', async () => {
     const recent = new Date(Date.now() - 3_600_000).toISOString();
-    const rows = [{ ...row('closed', 'done', 9), tsCreated: recent, tsUpdated: recent }];
+    const later = new Date(Date.now() - 60_000).toISOString();
+    // the page is newest created first: history is whole only from the oldest creation it reached
+    const rows = [
+      { ...row('newer', 'done', 8), tsCreated: later, tsUpdated: later },
+      { ...row('closed', 'done', 9), tsCreated: recent, tsUpdated: recent },
+    ];
     const cut = `echo '${CUT_LINE}' >&2; echo '${JSON.stringify(rows)}'`;
     const snap = await build(fakeRig('rig-cut', "echo '[]'", cut));
 

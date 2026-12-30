@@ -5,7 +5,14 @@ import { attentionOf, contextAge } from '@client/domain/fleet/blocked/attention.
 
 const NOW = Date.parse('2026-10-18T12:00:00.000Z');
 const base = fleetMachine(snapshot('m2')).snapshot.seats[0]!;
-const seat = (over: Partial<Seat>): Seat => ({ ...base, lifecycleState: 'running', ...over });
+const seat = (over: Partial<Seat>): Seat => ({
+  ...base,
+  lifecycleState: 'running',
+  attentionReason: undefined,
+  contextFresh: undefined,
+  contextSampledAt: undefined,
+  ...over,
+});
 
 describe('attentionOf', () => {
   it('gives OpenRig’s reason, the lifecycle flag from an older collector, or nothing', () => {

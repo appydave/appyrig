@@ -463,15 +463,23 @@ export const V2_QUEUE_KEYS = [
   'tier',
 ] as const;
 
+/** A copy of `row` without these keys. */
+function without<T extends object>(row: T, keys: readonly string[]): T {
+  const out = { ...row };
+
+  for (const key of keys) {
+    Reflect.deleteProperty(out, key);
+  }
+
+  return out;
+}
+
 /** The snapshot as a hub without HUB_CAPS.V2_FIELDS accepts it: every v2-only key removed. */
 export function stripV2Fields(snapshot: MachineSnapshot): MachineSnapshot {
-  const drop = (row: object, keys: readonly string[]) =>
-    Object.fromEntries(Object.entries(row).filter(([k]) => !keys.includes(k)));
-
   return {
     ...snapshot,
-    seats: snapshot.seats.map((s) => drop(s, V2_SEAT_KEYS) as Seat),
-    queue: snapshot.queue.map((q) => drop(q, V2_QUEUE_KEYS) as QueueItem),
+    seats: snapshot.seats.map((s) => without(s, V2_SEAT_KEYS)),
+    queue: snapshot.queue.map((q) => without(q, V2_QUEUE_KEYS)),
   };
 }
 
@@ -479,15 +487,7 @@ export const SPEC_RIG_KEYS = ['specValid', 'pods', 'specEdges', 'rigSpec'] as co
 
 /** The snapshot as a hub without HUB_CAPS.SPEC_FIELDS accepts it: every spec-only rig key removed. */
 export function stripSpecFields(snapshot: MachineSnapshot): MachineSnapshot {
-  return {
-    ...snapshot,
-    rigs: snapshot.rigs.map(
-      (r) =>
-        Object.fromEntries(
-          Object.entries(r).filter(([k]) => !(SPEC_RIG_KEYS as readonly string[]).includes(k))
-        ) as RigSummary
-    ),
-  };
+  return { ...snapshot, rigs: snapshot.rigs.map((r) => without(r, SPEC_RIG_KEYS)) };
 }
 
 export const SEAT_REASON_KEYS = [
@@ -500,19 +500,11 @@ export const SEAT_REASON_KEYS = [
 /** The snapshot as a hub without HUB_CAPS.STATE_REASONS accepts it. */
 export function stripStateReasons(snapshot: MachineSnapshot): MachineSnapshot {
   const { queueInfo, seats, ...rest } = snapshot;
-  const info = queueInfo && { ...queueInfo };
-
-  delete info?.readCut;
 
   return {
     ...rest,
-    seats: seats.map(
-      (s) =>
-        Object.fromEntries(
-          Object.entries(s).filter(([k]) => !(SEAT_REASON_KEYS as readonly string[]).includes(k))
-        ) as Seat
-    ),
-    ...(info ? { queueInfo: info } : {}),
+    seats: seats.map((s) => without(s, SEAT_REASON_KEYS)),
+    ...(queueInfo ? { queueInfo: without(queueInfo, ['readCut']) } : {}),
   };
 }
 

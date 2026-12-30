@@ -360,8 +360,8 @@ describe('parseGraphEdges (D09 W2)', () => {
 });
 
 describe('adapter: seat states, reasons and context age (parity steps 5 and 6)', () => {
-  const base = (readFixtureJson(KERNEL) as Record<string, unknown>[])[0]!;
-  const seatOf = (over: Record<string, unknown>) => {
+  const base = (readFixtureJson(KERNEL) as object[])[0]!;
+  const seatOf = (over: object) => {
     const seat = parseNodes([{ ...base, ...over }])[0]!;
 
     expect(SeatSchema.safeParse(seat).success).toBe(true);

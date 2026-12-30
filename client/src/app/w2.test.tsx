@@ -79,7 +79,11 @@ describe('Wall v2: model', () => {
 
     expect(seatFlags(blocked, m).needs).toBe(true);
 
-    const calm = seat({ status: 'idle', lifecycleState: 'running' });
+    const calm = seat({
+      status: 'idle',
+      lifecycleState: 'running',
+      attentionReason: undefined,
+    });
 
     expect(seatFlags(calm, m).stuck).toBe(false);
     expect(seatFlags(seat({ ...calm, attentionReason: 'held: made up' }), m).stuck).toBe(true);

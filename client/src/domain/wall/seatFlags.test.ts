@@ -16,6 +16,7 @@ const idle = (over: Partial<Seat>): Seat => ({
   status: 'idle',
   rig: null,
   lifecycleState: 'running',
+  attentionReason: undefined,
   work: { pending: 0, inProgress: 0, blocked: 0 },
   agentActivityAt: ago(1000),
   ...over,
