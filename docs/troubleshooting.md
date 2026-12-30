@@ -105,6 +105,16 @@ If it gives up, it logs `Cannot start the hub … (address still not on this mac
 
 ---
 
+## History is empty on a Mac after OpenRig restarts
+
+**Symptom**: the hub holds 0 queue transitions for a Mac while `retained` is in the thousands, and History says no machine has reported any.
+
+**Cause**: after a restart OpenRig answers an old bookmark with HTTP 200, no rows, `nextCursor: null` and a `restartCursor`, not with an error. Collectors from before 30 Dec 2026 kept the dead bookmark.
+
+**Fix**: rebuild that Mac's collector. It now drops what it holds and reads again from the oldest kept row. While a long history is re-read (about 1,500 rows every 20 seconds) the rows shown are older ones; they catch up by themselves. On an old collector, restarting it clears the symptom until OpenRig next restarts.
+
+---
+
 ## Hub and collector logs
 
 | Log                                    | Written by                                                            |

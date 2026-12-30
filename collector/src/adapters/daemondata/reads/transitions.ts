@@ -3,6 +3,9 @@
  * starts at the daemon's retained start (`start=retained`); every later one continues from the cursor
  * it handed back (a cursor and `start` are mutually exclusive). The newest TRANSITIONS_MAX rows are
  * kept and the hub replaces, never appends. Starting over:
+ *  - a RESET cursor (HTTP 200, no rows, no nextCursor, a restartCursor: what OpenRig answers after it
+ *    restarts) drops everything held and reads from the retained start in the same round. The
+ *    restartCursor is not used: it sits at the newest row, so nothing older would come back.
  *  - a REJECTED cursor (400/410: the daemon's epoch or history changed) drops everything held, and the
  *    next round starts again from the retained start. A timeout or 5xx says nothing about the cursor:
  *    what is held is kept and the read retried.
@@ -116,6 +119,13 @@ export class TransitionsFeed {
 
   /** Folds one page into what is held; false when there is no next page to read this round. */
   private take(got: Page): boolean {
+    // only a held cursor can be reset, so the read from the retained start cannot loop
+    if (got.cursorReset && this.st.cursor) {
+      this.st = fresh();
+
+      return true;
+    }
+
     const st = this.st;
 
     if (isNewHistory(st.bootEpoch, got.bootEpoch)) {
