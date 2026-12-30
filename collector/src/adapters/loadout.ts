@@ -4,14 +4,12 @@ import { homedir } from 'node:os';
 import { basename, dirname, join, sep } from 'node:path';
 import { parse } from 'yaml';
 import {
-  MEMBER_ENV_NAMES_MAX,
   OpenRig,
   SEAT_DOC_MAX_BYTES,
   TOPOLOGY_DOCS_MAX,
   TOPOLOGY_DOC_MAX_BYTES,
   type AgentSpecView,
   type MemberView,
-  MemberViewSchema,
   type TopologyDoc,
   LOADOUT_SKILLS_MAX,
   shortSkillName,
@@ -23,6 +21,7 @@ import {
 } from '@appydave/shared';
 import { redactDeep, redactString } from '@collector/redact.js';
 import { defaultProjectsDir, TranscriptIndex, type TranscriptFile } from './history.js';
+import { memberViewOf } from './rig/specView.js';
 import type { SpecInfo } from './rig/specs.js';
 import { SentMarks } from '@collector/adapters/narrow/sentMarks.js';
 
@@ -698,15 +697,7 @@ export function memberOf(
     return null;
   }
 
-  const { env, ...rest } = m;
-  // stripped, not spread: a key the view does not list (a token ref, a wrapper command) never travels
-  const out: MemberView = MemberViewSchema.strip().parse({ ...redactDeep(rest), pod: pod.id });
-
-  if (env) {
-    out.envNames = Object.keys(env).slice(0, MEMBER_ENV_NAMES_MAX);
-  }
-
-  return out;
+  return memberViewOf(pod.id, m);
 }
 
 /** The AgentSpec at the seat's agent_ref, with only the member's profile. null when absent or refused. */

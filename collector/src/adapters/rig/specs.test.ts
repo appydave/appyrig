@@ -15,11 +15,13 @@ import {
 import {
   MachineSnapshotSchema,
   OpenRig,
+  RigSpecsPushSchema,
   stripSpecEntryWarnings,
   stripSpecWarnings,
   type MachineSnapshot,
   type RigSpecsPush,
 } from '@appydave/shared';
+import { specEntryOf } from './rigspecs.js';
 import { memberOf } from '@collector/adapters/loadout.js';
 import { readFixtureJson } from '@collector/adapters/fixtureSources.js';
 
@@ -406,5 +408,13 @@ describe('rig.yaml keys (parity step 7)', () => {
     expect(MachineSnapshotSchema.safeParse(snap).success).toBe(true);
     expect(stripSpecWarnings(snap).rigs[0]).not.toHaveProperty('specWarnings');
     expect(stripSpecEntryWarnings(push).specs[0]).not.toHaveProperty('specWarnings');
+  });
+
+  it('sends a rig with later member keys in a shape the hub accepts', async () => {
+    const entry = await specEntryOf('made-up-shed', infoOf(yaml('')));
+    const push = { machineId: 'm2', collectedAt: '2026-10-18T12:00:00.000Z', specs: [entry] };
+
+    expect(RigSpecsPushSchema.safeParse(push).success).toBe(true);
+    expect(entry.pods![0]!.seats[0]).not.toHaveProperty('claude_token');
   });
 });
