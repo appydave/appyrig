@@ -1,6 +1,13 @@
 import type { SpecInfo } from './rig/specs.js';
 import type { HealthSample } from './health.js';
-import type { AccountUsage, QueueItem, RigSummary, Seat, ViewerStatus } from '@appydave/shared';
+import type {
+  AccountUsage,
+  QueueInfo,
+  QueueItem,
+  RigSummary,
+  Seat,
+  ViewerStatus,
+} from '@appydave/shared';
 
 /** What the daemon adapter returns: AppyRig-shaped pieces, no OpenRig shapes leak out. */
 export interface DaemonRead {
@@ -9,6 +16,8 @@ export interface DaemonRead {
   /** Seats with `tail: null` and `viewerStatus: null`; the builder fills those in. */
   seats: Seat[];
   queue: QueueItem[];
+  /** What the queue list leaves out. Absent = the queue was not read (or a fixture). */
+  queueInfo?: QueueInfo;
   /** Parts of the daemon read that failed while the rest succeeded; empty/absent = all read. */
   warnings?: string[];
 }

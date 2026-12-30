@@ -1292,9 +1292,6 @@
     }
   },
   "collector/src/adapters/sources.ts": {
-    "max-lines": {
-      "count": 1
-    },
     "max-lines-per-function": {
       "count": 2
     },

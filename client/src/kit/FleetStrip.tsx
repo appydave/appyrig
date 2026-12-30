@@ -1,4 +1,5 @@
 import type { FleetMachine } from '@appydave/shared';
+import { queueProblems } from '@client/domain/fleet/views/core/queueCap.js';
 import { visibleMachines, type MacSwitch } from '@client/domain/fleet/macs/macs.js';
 import { MacChip } from '@client/kit/macs/MacChip.js';
 import '@client/kit/macs/macs.css';
@@ -38,6 +39,25 @@ function hubMessage(link: HubLink, received: boolean): string | null {
   }
 
   return null;
+}
+
+/** Open handoffs or bad rows missing from a Mac's queue list, said on every screen. */
+function QueueAlerts({ machines }: { machines: FleetMachine[] }) {
+  return machines.flatMap((fm) =>
+    queueProblems(fm).map((text) => (
+      <span key={`${fm.machine.id}:${text}`} className="alert" data-kind="error">
+        ✕ {fm.machine.label} · {text}
+      </span>
+    ))
+  );
+}
+
+function AsleepNote({ asleep }: { asleep: FleetMachine[] }) {
+  return asleep.length > 0 ? (
+    <span className="fresh">
+      Handoffs into {asleep.map((m) => m.machine.label).join(', ')} will bounce until it wakes
+    </span>
+  ) : null;
 }
 
 export default function FleetStrip(props: Props) {
@@ -140,11 +160,8 @@ export default function FleetStrip(props: Props) {
             </span>
           )
         )}
-        {asleep.length > 0 && blocked.length === 0 && (
-          <span className="fresh">
-            Handoffs into {asleep.map((m) => m.machine.label).join(', ')} will bounce until it wakes
-          </span>
-        )}
+        <QueueAlerts machines={machines} />
+        {blocked.length === 0 && <AsleepNote asleep={asleep} />}
         {error && (
           <span className="alert" data-kind="error" title={error}>
             ✕ {error}

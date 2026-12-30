@@ -1,9 +1,5 @@
-import type { z } from 'zod';
 import {
-  QUEUE_MAX_ITEMS,
-  QUEUE_NOTE_MAX,
   RIG_EDGES_MAX,
-  type QueueItem,
   type RigEdge,
   type RigSummary,
   type Seat,
@@ -13,34 +9,18 @@ import {
   LenientGraph,
   LenientNode,
   LenientPsRow,
-  LenientQueueItem,
   issueMessages,
   type LenientNodeShape as LenientNodeT,
 } from './openrigShapes.js';
+import { parseList, type OnBadRow } from './rows/lists.js';
 
 /**
  * Daemon adapter: turns the OpenRig daemon's /api/ps, /api/rigs/:id/nodes and `rig queue list`
- * output into AppyRig pieces. Pure parsing here; the real fetch/exec lives in sources.ts.
+ * output into AppyRig pieces (the queue rows are in rows/queue.ts). Pure parsing here; the real fetch/exec lives in sources.ts.
  */
 
-function parseList<S extends z.ZodType>(schema: S, raw: unknown, what: string): z.infer<S>[] {
-  if (!Array.isArray(raw)) {
-    throw new Error(`${what}: expected a JSON array`);
-  }
-
-  return raw.map((row, i) => {
-    const r = schema.safeParse(row);
-
-    if (!r.success) {
-      throw new Error(`${what}[${i}]: ${issueMessages(r.error).join('; ')}`);
-    }
-
-    return r.data;
-  });
-}
-
-export function parsePs(raw: unknown): RigSummary[] {
-  return parseList(LenientPsRow, raw, '/api/ps')
+export function parsePs(raw: unknown, onBad?: OnBadRow): RigSummary[] {
+  return parseList(LenientPsRow, raw, { what: '/api/ps', onBad })
     .filter((r) => r.isArchived !== true)
     .map((r) => ({
       id: r.rigId,
@@ -88,7 +68,7 @@ function deriveStatus(node: LenientNodeT): {
 }
 
 /** A non-empty string cut to `max`, else undefined: the collector omits what it cannot say. */
-function optText(v: unknown, max: number): string | undefined {
+export function optText(v: unknown, max: number): string | undefined {
   if (typeof v !== 'string') {
     return undefined;
   }
@@ -151,21 +131,24 @@ function nodeToSeat(node: LenientNodeT): Seat {
   };
 }
 
-export function parseNodes(raw: unknown): Seat[] {
-  return parseNodesWithRefs(raw).seats;
+export function parseNodes(raw: unknown, onBad?: OnBadRow): Seat[] {
+  return parseNodesWithRefs(raw, onBad).seats;
 }
 
 /**
  * v1.5 · L1: the seats, plus seat id → agent spec folder from each node's `agentRef`
  * (`path:/…/agents/development/implementer`). Kept out of the snapshot: only the loadout reads it.
  */
-export function parseNodesWithRefs(raw: unknown): {
+export function parseNodesWithRefs(
+  raw: unknown,
+  onBad?: OnBadRow
+): {
   seats: Seat[];
   agentDirs: Map<string, string>;
   /** D09 W3: seat id → the node's raw agentRef (`path:…` or `local:…`), for its role. */
   agentRefs: Map<string, string>;
 } {
-  const nodes = parseList(LenientNode, raw, '/api/rigs/:id/nodes');
+  const nodes = parseList(LenientNode, raw, { what: '/api/rigs/:id/nodes', onBad });
   const agentDirs = new Map<string, string>();
   const agentRefs = new Map<string, string>();
 
@@ -182,74 +165,6 @@ export function parseNodesWithRefs(raw: unknown): {
   }
 
   return { seats: nodes.map(nodeToSeat), agentDirs, agentRefs };
-}
-
-const SUMMARY_MAX = 160;
-
-function summaryOf(item: z.infer<typeof LenientQueueItem>): string | null {
-  const s = item.summary?.trim();
-
-  if (s) {
-    return s.slice(0, SUMMARY_MAX);
-  }
-
-  const firstLine = item.body
-    ?.split('\n')
-    .find((l) => l.trim().length > 0)
-    ?.trim();
-
-  return firstLine ? firstLine.slice(0, SUMMARY_MAX) : null;
-}
-
-function noteFields(q: z.infer<typeof LenientQueueItem>): Partial<QueueItem> {
-  const out: Partial<QueueItem> = {};
-
-  for (const k of ['closureReason', 'closureTarget', 'blockedOn', 'humanIntent', 'tier'] as const) {
-    const v = optText(q[k], QUEUE_NOTE_MAX);
-
-    if (v !== undefined) {
-      out[k] = v;
-    }
-  }
-
-  return out;
-}
-
-/** Body-free rows, newest first, capped at QUEUE_MAX_ITEMS. */
-export function parseQueue(raw: unknown): QueueItem[] {
-  return parseList(LenientQueueItem, raw, 'queue list')
-    .map((q) => ({
-      id: q.qitemId,
-      source: q.sourceSession ?? null,
-      destination: q.destinationSession ?? null,
-      state: q.state,
-      priority: q.priority ?? null,
-      tags: q.tags ?? [],
-      summary: summaryOf(q),
-      createdAt: q.tsCreated,
-      updatedAt: q.tsUpdated,
-      // v2: each omitted when the daemon sent nothing (or only an empty string / a non-string).
-      ...noteFields(q),
-    }))
-    .sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0))
-    .slice(0, QUEUE_MAX_ITEMS);
-}
-
-/**
- * v1.4 · S4: queue id → message body, from the same `rig queue list --full` read as parseQueue.
- * Bodies are not part of the snapshot (too large); a separate channel sends each one once.
- * Rows with no body are left out, so "no body" never turns into an empty message.
- */
-export function parseQueueBodies(raw: unknown): Map<string, string> {
-  const out = new Map<string, string>();
-
-  for (const q of parseList(LenientQueueItem, raw, 'queue list')) {
-    if (typeof q.body === 'string' && q.body.length > 0) {
-      out.set(q.qitemId, q.body);
-    }
-  }
-
-  return out;
 }
 
 /**

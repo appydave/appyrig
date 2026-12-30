@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { parseGraphEdges, parseNodes, parsePs, parseQueue } from './daemon.js';
+import { parseGraphEdges, parseNodes, parsePs } from './daemon.js';
+import { parseQueue } from './rows/queue.js';
 import { QueueItemSchema } from '@appydave/shared';
 import { readFixtureJson } from './fixtureSources.js';
 import { SeatSchema } from '@appydave/shared';

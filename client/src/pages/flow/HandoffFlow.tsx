@@ -8,7 +8,11 @@ import type { FleetSocket } from '@client/domain/fleet/useFleet.js';
 import { buildFlow, flowRange } from '@client/domain/fleet/views/flow/flow.js';
 import { flowChapters } from '@client/domain/fleet/views/flow/chapters.js';
 import { replaySteps } from '@client/domain/fleet/views/flow/console.js';
-import { queueCapped, rigStoryQueue } from '@client/domain/fleet/views/core/queueCap.js';
+import {
+  openRowsCut,
+  queueCapped,
+  rigStoryQueue,
+} from '@client/domain/fleet/views/core/queueCap.js';
 import { stageOf } from '@client/domain/fleet/views/flow/stages.js';
 import { type FlowOptions } from '@client/domain/fleet/views/flow/types.js';
 import ReplayConsoles from './ReplayConsoles.js';
@@ -223,9 +227,11 @@ const clock = (t: number) =>
 
 /** On a cut-off list, what is in view is all it can say. */
 const cut = (machine: FleetMachine | null) => machine !== null && queueCapped(machine);
-const nothingWaiting = (m: FleetMachine | null) => (cut(m) ? 'none in view' : 'nothing waiting');
+const openCut = (machine: FleetMachine | null) => machine !== null && openRowsCut(machine);
+const nothingWaiting = (m: FleetMachine | null) =>
+  openCut(m) ? 'none in view' : 'nothing waiting';
 const nothingQueued = (m: FleetMachine | null) =>
-  cut(m) ? 'none queued in view' : 'nothing queued';
+  openCut(m) ? 'none queued in view' : 'nothing queued';
 const ticketsWord = (m: FleetMachine | null) => (cut(m) ? 'newest queue tickets' : 'queue tickets');
 
 /**

@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { QUEUE_MAX_ITEMS, type QueueItem } from '@appydave/shared';
 import { fleetMachine, snapshot } from '@client/test/fleetFixtures.js';
 import { replaySteps } from '@client/domain/fleet/views/flow/console.js';
-import { queueCapNote } from '@client/domain/fleet/views/core/queueCap.js';
+import {
+  openRowsCut,
+  queueCapNote,
+  queueCapped,
+  queueProblems,
+} from '@client/domain/fleet/views/core/queueCap.js';
+import { isOpen } from '@client/domain/fleet/views/core/queue.js';
 import { buildRun } from './model.js';
 
 /**
@@ -76,5 +82,48 @@ describe('a capped queue says what it does not know', () => {
     expect(run.outcome).toBe('finished');
     expect(run.phases).toHaveLength(2);
     expect(replaySteps(under, 'big')[0]!.id).toBe('old');
+  });
+});
+
+/** A list whose collector says what it left out, with `count` rows and one old open one. */
+function told(info: { closedSince: string | null; openLeftOut: number | null; badRows?: number }) {
+  const fm = machine(QUEUE_MAX_ITEMS + 100, { state: 'blocked', updatedAt: iso(BASE - MINUTE) });
+
+  return fleetMachine({ ...fm.snapshot, queueInfo: { badRows: 0, ...info } });
+}
+
+describe('a queue whose collector says what it left out', () => {
+  it('is whole however long it is, when nothing was left out', () => {
+    const whole = told({ closedSince: null, openLeftOut: 0 });
+
+    expect(queueCapped(whole)).toBe(false);
+    expect(openRowsCut(whole)).toBe(false);
+    expect(queueCapNote(whole)).toBeNull();
+    expect(queueProblems(whole)).toEqual([]);
+  });
+
+  it('dates the history from closedSince, not from an old open row, and says open is all here', () => {
+    const cut = told({ closedSince: iso(BASE), openLeftOut: 0 });
+
+    expect(openRowsCut(cut)).toBe(false);
+    expect(queueCapNote(cut)).toContain('Every open handoff is here');
+    expect(replaySteps(cut, 'big')[0]!.id).toBe('q0');
+  });
+
+  it('raises open rows left out and bad rows', () => {
+    const cut = told({ closedSince: iso(BASE), openLeftOut: 2, badRows: 1 });
+
+    expect(openRowsCut(cut)).toBe(true);
+    expect(queueCapNote(cut)).toContain('some may still be open');
+    expect(queueProblems(cut)).toEqual([
+      '2 open handoffs left out: too big to send',
+      '1 queue row unreadable, dropped',
+    ]);
+  });
+
+  it('counts failed and denied as closed', () => {
+    for (const state of ['failed', 'denied']) {
+      expect(isOpen(row('x', BASE, { state }))).toBe(false);
+    }
   });
 });

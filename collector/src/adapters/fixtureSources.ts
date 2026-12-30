@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { parseNodes, parsePs, parseQueue } from './daemon.js';
+import { parseNodes, parsePs } from './daemon.js';
+import { parseQueue } from './rows/queue.js';
 import { parseAgentList } from './viewer.js';
 import type { DaemonRead, Sources, TmuxPane } from './types.js';
 

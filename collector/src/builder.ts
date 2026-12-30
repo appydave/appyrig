@@ -234,6 +234,12 @@ export function enrichRigs(
   });
 }
 
+/** The queue rows, and what they leave out when the read says. */
+const queueOf = (daemon: DaemonRead | null) => ({
+  queue: daemon?.queue ?? [],
+  ...(daemon?.queueInfo ? { queueInfo: daemon.queueInfo } : {}),
+});
+
 /** One machine, one snapshot. Never throws on a source failure: it reports it in `sources`. */
 export async function buildSnapshot(
   sources: Sources,
@@ -373,7 +379,7 @@ export async function buildSnapshot(
         )
       : (daemon?.rigs ?? []),
     seats,
-    queue: daemon?.queue ?? [],
+    ...queueOf(daemon),
     // Only collectors with an account source report one; recorded fixtures stay byte-identical.
     ...(sources.account ? { account: 'value' in accountR ? accountR.value : null } : {}),
     // Only collectors with a health source report one; an older one sends none (the hub says so).

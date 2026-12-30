@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { HANDOFF_BATCH_MAX, HANDOFF_BODY_MAX, HandoffBodiesSchema } from '@appydave/shared';
 import { HandoffReader } from './handoffs.js';
-import { parseQueueBodies } from './daemon.js';
+import { parseQueueBodies } from './rows/queue.js';
 import { classifyPrompt, parseTranscript } from './history.js';
 
 const STARTUP =
