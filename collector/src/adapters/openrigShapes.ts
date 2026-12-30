@@ -230,8 +230,11 @@ export const LenientNode = z.looseObject({
       usedPercentage: num.nullable().optional(),
       // lenient on purpose: one odd field here must not blank a whole rig (daemon.ts checks the type)
       totalInputTokens: z.unknown().optional(),
+      fresh: z.unknown().optional(),
+      sampledAt: z.unknown().optional(),
     })
     .nullish(),
+  nodeId: z.unknown().optional(),
   activityState: z
     .looseObject({
       activity: str,

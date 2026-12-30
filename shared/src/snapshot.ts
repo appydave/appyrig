@@ -73,6 +73,8 @@ export const SeatWorkSchema = z.strictObject({
 /** D09 W3: most key skills shown on a seat card. */
 export const KEY_SKILLS_MAX = 5;
 
+export const ATTENTION_REASON_MAX = 200;
+
 export const SeatSchema = z.strictObject({
   /** Stable id within the machine: the canonical session name (`dev-build@starter`) or the tmux session name. */
   id: z.string().min(1),
@@ -142,6 +144,14 @@ export const SeatSchema = z.strictObject({
    * deliberately NOT carried anywhere: it holds the Claude session id.
    */
   tmuxAttachCommand: z.string().min(1).max(500).optional(),
+  // The next four are SEAT_REASON_KEYS: sent only to a hub that advertised HUB_CAPS.STATE_REASONS.
+  /** OpenRig's node id: what a health finding's scope names the seat by. */
+  nodeId: z.string().min(1).max(100).optional(),
+  /** Why OpenRig says this seat needs attention. Present = it does. */
+  attentionReason: z.string().min(1).max(ATTENTION_REASON_MAX).optional(),
+  /** False = `contextUsedPct` is an old reading, taken at `contextSampledAt`. */
+  contextFresh: z.boolean().optional(),
+  contextSampledAt: isoDate.optional(),
 });
 export type Seat = z.infer<typeof SeatSchema>;
 
@@ -481,7 +491,7 @@ export function stripSpecFields(snapshot: MachineSnapshot): MachineSnapshot {
 }
 
 export const SEAT_REASON_KEYS = [
-  'needsAttention',
+  'nodeId',
   'attentionReason',
   'contextFresh',
   'contextSampledAt',
