@@ -6,7 +6,7 @@ import './coverage.css';
 /**
  * v2 data layer for the W5 pages: calls the read-only data verbs of
  * the `v2/data-channels` work and says, in words, when a verb is unknown, refused, pending or
- * unsupported, so a page can show labelled sample data instead of a blank or a false "none".
+ * unsupported, so a page can say so instead of a blank or a false "none".
  *
  * The response types come from `@appydave/shared` (`shared/src/daemondata.ts`). Nothing here
  * writes: every call is a read verb.
@@ -21,9 +21,10 @@ export type {
   LibraryListOutput,
   WorkflowListOutput,
 } from '@appydave/shared';
+import type { WorkflowListOutput } from '@appydave/shared';
 import type { DataMachine, DataStatus, Refusal } from '@appydave/shared';
 
-export type { WorkflowSpec } from '@client/domain/workflows/model.js';
+export type WorkflowSpec = WorkflowListOutput['specs'][number];
 
 // ---------------------------------------------------------------- calling
 
@@ -92,7 +93,7 @@ export function useVerb<T>(
   }
 }
 
-/** What to show for one verb: real data, or sample data and the reason why. */
+/** What to show for one verb: real data, or `sample` (nothing was sent) and the reason why. */
 export type Source<T> =
   | { kind: 'loading' }
   | { kind: 'live'; value: T; notes: string[]; real: string[]; other: string[] }
@@ -112,7 +113,7 @@ function machineNotes(machines: DataMachine[], label: (id: string) => string): s
 }
 
 /**
- * Real data when the verb answered and at least one machine has data; otherwise sample, with the
+ * Real data when the verb answered and at least one machine has data; otherwise `sample`, with the
  * reason: the verb is unknown or refused (it is not on `main` yet), or no machine has data.
  */
 export function pick<T>(
@@ -161,7 +162,7 @@ export function useMachineLabel(machines: { machine: { id: string; label: string
 /**
  * The one "data coverage" line every data page shows, so the caveats stay one line wide:
  * "Real data from M2, M4 · Roamy: pending", with the details behind a disclosure. A source that is
- * sample reads "Sample data · <short reason>" and keeps the full reason in the disclosure. Unread
+ * not sent reads "Not collected" and keeps the full reason in the disclosure. Unread
  * is always said (never shown as empty). `tail` adds a short fact to the line; `details` is extra
  * content for the disclosure (retention, fallback explanations).
  */
@@ -182,11 +183,11 @@ export function Coverage<T>({
     return (
       <div className="cov cov-sample" data-testid="sample-why">
         <span className="cov-line">
-          Sample data · the hub has not sent this{tail ? ` · ${tail}` : ''}
+          Not collected · the hub has not sent this{tail ? ` · ${tail}` : ''}
         </span>
         <details className="cov-details">
           <summary>why</summary>
-          <p>Showing sample data: {src.why}</p>
+          <p>{src.why}</p>
           {details}
         </details>
       </div>

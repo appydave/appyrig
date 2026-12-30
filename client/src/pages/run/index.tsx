@@ -4,7 +4,7 @@ import type { FleetMachine, HistoryTransitionsOutput, QueueItem } from '@appydav
 import MarkdownView from '@client/kit/MarkdownView.js';
 import RigPicker from '@client/kit/RigPicker.js';
 import { useVerb } from '@client/kit/data/index.js';
-import { MockMark, PageHeader, useDocsDrawer } from '@client/kit/index.js';
+import { PageHeader, useDocsDrawer } from '@client/kit/index.js';
 import HowRunWent from './HowRunWent.js';
 import type { PageDef, PageProps } from '@client/app/types.js';
 import { parseMissionJobs, type JobRow } from '@client/domain/run/jobs.js';
@@ -13,7 +13,6 @@ import {
   clock,
   missionsOnRig,
   parseDoneCheck,
-  sampleRun,
   topLine,
   verdictOf,
   type JobState,
@@ -66,7 +65,7 @@ function Strip({
 }) {
   return (
     <section aria-label="Jobs" data-testid="run-strip">
-      <div className="run-label">The jobs {run.sample && <MockMark label="sample" />}</div>
+      <div className="run-label">The jobs</div>
       <div className="run-jobs">
         {run.jobs.map((j) => (
           <JobTile
@@ -129,7 +128,7 @@ function Stations({ run, onDocs }: { run: RunModel; onDocs?: (seatId: string) =>
     <div className="run-stations" data-testid="run-stations">
       {run.stations.map((s, i) => (
         <div key={s.key} className="run-station-wrap">
-          <StationBox s={s} sample={run.sample} onDocs={onDocs} />
+          <StationBox s={s} onDocs={onDocs} />
           {i < run.stations.length - 1 && (
             <span className="run-arrow" aria-hidden="true">
               {'→'} <b className="mono">{arrow(s.seat, run.stations[i + 1]!.seat)?.count ?? ''}</b>
@@ -147,15 +146,7 @@ function Stations({ run, onDocs }: { run: RunModel; onDocs?: (seatId: string) =>
   );
 }
 
-function StationBox({
-  s,
-  sample,
-  onDocs,
-}: {
-  s: Station;
-  sample: boolean;
-  onDocs?: (seatId: string) => void;
-}) {
+function StationBox({ s, onDocs }: { s: Station; onDocs?: (seatId: string) => void }) {
   return (
     <div
       className={`run-station run-station-${s.state}`}
@@ -167,7 +158,7 @@ function StationBox({
       {s.doing && <div className="run-station-doing">{s.doing}</div>}
       <div className="run-station-state mono">
         {s.state}
-        {s.holds > 0 ? ` · ${s.holds} open` : ''} {sample && <MockMark label="sample" />}
+        {s.holds > 0 ? ` · ${s.holds} open` : ''}
       </div>
       {onDocs && (
         <button
@@ -594,21 +585,6 @@ function Ledger({
 
 // ---------------------------------------------------------------- the page
 
-const hasJobs = (run: RunModel | null): run is RunModel => run !== null && run.jobs.length > 0;
-
-/** The sample, when asked for and there is a real run with jobs to base it on; else the real run. */
-function shownRun(s: {
-  preview: boolean;
-  real: RunModel | null;
-  fm: FleetMachine | undefined;
-  rigName: string | undefined;
-}): RunModel | null {
-  const { preview, real, fm, rigName } = s;
-  const canSample = preview && hasJobs(real) && fm && rigName;
-
-  return canSample ? sampleRun(real, fm, rigName) : real;
-}
-
 function RunBoard({ ctx }: PageProps) {
   const rig = ctx.activeRig;
   const fm = rig ? ctx.allMachines.find((m) => m.machine.id === rig.machineId) : undefined;
@@ -622,14 +598,9 @@ function RunBoard({ ctx }: PageProps) {
   const [missionPick, setMissionPick] = useState<string | null>(null);
   const missionId =
     missionPick && missions.includes(missionPick) ? missionPick : (missions[0] ?? null);
-  const real = useMemo(
+  const run = useMemo(
     () => (fm && rig ? buildRun(fm, rig.name, jobs, ctx.now, missionId) : null),
     [fm, rig, jobs, ctx.now, missionId]
-  );
-  const [preview, setPreview] = useState(false);
-  const run = useMemo(
-    () => shownRun({ preview, real, fm, rigName: rig?.name }),
-    [preview, real, fm, rig]
   );
   const { openDocs, drawer } = useDocsDrawer(ctx);
   const [sel, setSel] = useState<string | null>(null);
@@ -670,8 +641,7 @@ function RunBoard({ ctx }: PageProps) {
                   ? 'Mission file not read'
                   : mdoc.status === 'missing'
                     ? 'This rig has no MISSION.md'
-                    : topLine(run)}{' '}
-                {run.sample && <MockMark label="sample" />}
+                    : topLine(run)}
               </span>,
               <span key="meta" className="run-meta mono" data-testid="run-top">
                 {rig.name} on {rig.machineLabel}
@@ -692,7 +662,7 @@ function RunBoard({ ctx }: PageProps) {
                     </span>,
                   ]
                 : []),
-              ...(run.phase === 'running' && !run.verdictTagged && !run.sample
+              ...(run.phase === 'running' && !run.verdictTagged
                 ? [
                     <span key="noverdict" className="run-note" data-testid="run-no-verdicts">
                       no <code>verdict:</code> tags, so rework is not counted
@@ -713,17 +683,6 @@ function RunBoard({ ctx }: PageProps) {
                       <option key={m}>{m}</option>
                     ))}
                   </select>
-                )}
-                {real && real.jobs.length > 0 && (
-                  <button
-                    type="button"
-                    className="pill-btn run-preview"
-                    data-testid="run-preview"
-                    aria-pressed={preview}
-                    onClick={() => setPreview((v) => !v)}
-                  >
-                    {preview ? 'Back to the real run' : 'Preview a mid-run (sample)'}
-                  </button>
                 )}
               </>
             }
@@ -766,9 +725,7 @@ function RunBoard({ ctx }: PageProps) {
             ) : (
               <div />
             )}
-            {!run.sample && (
-              <Ledger ctx={ctx} machine={machine} rig={rig.name} items={run.items} fm={fm} />
-            )}
+            <Ledger ctx={ctx} machine={machine} rig={rig.name} items={run.items} fm={fm} />
           </div>
         </>
       )}

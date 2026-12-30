@@ -54,13 +54,13 @@ describe('one data coverage line per page', () => {
     expect(screen.queryByTestId('hist-fallback')).toBeNull();
   });
 
-  it('a refused read is one "Sample data" line, with the full reason in the disclosure', async () => {
+  it('a refused read is one "Not collected" line, with the full reason in the disclosure', async () => {
     const { socket } = answeringSocket({});
 
     render(<history.component ctx={pageCtx(machines(), socket, NOW)} />);
     await waitFor(() => expect(screen.getByTestId('sample-why')).toBeInTheDocument());
     expect(screen.getByTestId('sample-why').querySelector('.cov-line')).toHaveTextContent(
-      'Sample data'
+      'Not collected'
     );
     expect(screen.getByTestId('sample-why').querySelector('details')).not.toHaveAttribute('open');
     expect(screen.getByTestId('sample-why')).toHaveTextContent('refused');

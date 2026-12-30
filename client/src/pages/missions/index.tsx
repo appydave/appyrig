@@ -3,14 +3,13 @@ import { readRigFile, readRigFiles } from '@client/kit/data/rigReads.js';
 import MarkdownView from '@client/kit/MarkdownView.js';
 import '@client/kit/data/coverage.css';
 import './missions.css';
-import { FakeControl, MockMark, PageHeader, SampleData } from '@client/kit/index.js';
+import { FakeControl, PageHeader } from '@client/kit/index.js';
 import type { PageDef, PageProps } from '@client/app/types.js';
 import {
   deriveMissions,
   deriveUnattributed,
   missionDocSummary,
   pct,
-  sampleMission,
   untaggedMissionCount,
   type Mission,
   type Slice,
@@ -233,33 +232,10 @@ function MissionCard({
   );
 }
 
-function Assign({ job }: { job: string }) {
-  const [to, setTo] = useState<string | null>(null);
-
-  return to ? (
-    <span data-testid="ms-assigned">
-      assigned to {to} (pretend) <MockMark />
-    </span>
-  ) : (
-    <span>
-      <button
-        type="button"
-        className="pill-btn"
-        data-testid="ms-assign"
-        onClick={() => setTo('you')}
-      >
-        Assign
-      </button>
-      <span className="visually-hidden"> {job}</span>
-    </span>
-  );
-}
-
 function Missions({ ctx }: PageProps) {
   const allMissions = useMemo(() => deriveMissions(ctx.machines), [ctx.machines]);
   const unresolved = useMemo(() => untaggedMissionCount(ctx.machines), [ctx.machines]);
   const allLoose = useMemo(() => deriveUnattributed(ctx.machines), [ctx.machines]);
-  const sample = useMemo(() => sampleMission(ctx.machines), [ctx.machines]);
   const [openId, setOpenId] = useState<string | null>(null);
   // Navigation model: a rig picked in the Rigs drawer filters Missions to that rig, until the viewer
   // asks for "× all rigs" (remembered for that pick only: a new pick filters again).
@@ -397,33 +373,9 @@ function Missions({ ctx }: PageProps) {
         </section>
       )}
 
-      <SampleData
-        title={`Example mission: ${sample.name}`}
-        what="A made-up mission tree, with real rig and seat names, to show the shape OpenRig's mission store would give: slices, progress per slice, and which agent holds which job."
-      >
-        <ul className="ms-slices" data-testid="ms-sample">
-          {sample.slices.map((s) => (
-            <li key={s.name} className="ms-slice" data-testid="ms-sample-slice">
-              <div className="ms-slice-head">
-                <b>{s.name}</b>
-                <Bar value={s.progress} label={`${s.name} progress`} />
-                <span className="ms-num">{pct(s.progress)}</span>
-              </div>
-              <ul className="ms-jobs">
-                {s.jobs.map((j) => (
-                  <li key={j.title}>
-                    <span className={`ms-state ms-${j.state}`}>{j.state}</span> {j.title}{' '}
-                    <span className="quiet">
-                      held by {j.holder} in {j.rig} on {j.machine}
-                    </span>{' '}
-                    {j.state !== 'done' && <Assign job={j.title} />}
-                  </li>
-                ))}
-              </ul>
-            </li>
-          ))}
-        </ul>
-      </SampleData>
+      <p className="quiet" data-testid="ms-not-collected">
+        OpenRig&apos;s own mission records: not collected.
+      </p>
     </main>
   );
 }
@@ -433,5 +385,5 @@ export const page: PageDef = {
   label: 'Missions',
   group: 'work',
   component: Missions,
-  blurb: 'Mission, slices, jobs and progress: read from queue tags, plus a labelled example tree.',
+  blurb: 'Mission, slices, jobs and progress: read from queue tags.',
 };

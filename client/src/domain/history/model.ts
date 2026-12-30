@@ -2,7 +2,6 @@ import { compareTimes } from '@appydave/shared';
 import type { FleetMachine } from '@appydave/shared';
 import type { HistoryTransitionRow } from '@appydave/shared';
 import { endpointRig } from '@client/domain/fleet/views/core/queue.js';
-import { realNames } from '@client/domain/fleet/realNames.js';
 
 /** One line of history, from the transitions verb (real, every step) or the queue snapshot (real, latest state only). */
 export interface HistRow {
@@ -102,37 +101,3 @@ export function filterHistory(rows: HistRow[], f: HistFilters): HistRow[] {
 }
 
 export const statesOf = (rows: HistRow[]) => [...new Set(rows.map((r) => r.state))].sort();
-
-export interface LaneEvent {
-  at: number;
-  type: string;
-  seat: string;
-  rig: string;
-  machine: string;
-}
-
-/** The event lane has no read verb yet: a made-up lane of lifecycle events on real seats, labelled sample. */
-export function sampleEvents(machines: FleetMachine[], now: number): LaneEvent[] {
-  const names = realNames(machines);
-  const seats = names.seats.length
-    ? names.seats
-    : [{ machine: 'M4', rig: 'ylo-d10' as string | null, id: 'ylo-lead@ylo-d10' }];
-  const types = [
-    'node.launched',
-    'node.startup_pending',
-    'agent.session_identity',
-    'node.launched',
-  ];
-
-  return types.map((type, i) => {
-    const s = seats[i % seats.length]!;
-
-    return {
-      at: now - (i + 1) * 47 * 60_000,
-      type,
-      seat: s.id,
-      rig: s.rig ?? '-',
-      machine: s.machine,
-    };
-  });
-}

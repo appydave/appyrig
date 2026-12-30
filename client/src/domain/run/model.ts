@@ -92,8 +92,6 @@ export interface RunModel {
   sentBack: Arrow[];
   /** All of this mission's handoffs, oldest first. */
   items: QueueItem[];
-  /** True for the labelled preview, never for real data. */
-  sample: boolean;
 }
 
 /** Missions seen on this rig's queue, newest activity first. */
@@ -271,53 +269,6 @@ export function buildRun(
     forward: arrows(forward),
     sentBack: arrows(back),
     items: all,
-    sample: false,
-  };
-}
-
-/**
- * A labelled PREVIEW of a run in the middle, built from the real jobs and real seats with made-up
- * numbers, so a viewer can see what the page looks like once a run is going. Every part of it is
- * drawn with a MockMark; it is never mixed with real data.
- */
-export function sampleRun(real: RunModel, fm: FleetMachine, rig: string): RunModel {
-  const seats = stagesOf(fm.snapshot.seats.filter((s) => s.rig === rig));
-  const n = real.jobs.length;
-  const cur = Math.min(n - 1, Math.max(1, Math.floor(n * 0.4)));
-  const jobs: JobState[] = real.jobs.map((j, i) => ({
-    ...j,
-    status: i < cur ? 'done' : i === cur ? 'current' : 'waiting',
-    rounds: i < cur ? 1 + (i % 2) : i === cur ? 2 : 0,
-    rework: i < cur ? i % 2 : i === cur ? 1 : 0,
-    durationMs: i < cur ? (24 + i * 7) * 60_000 : i === cur ? 47 * 60_000 : null,
-    holder: i === cur ? 'qa' : null,
-    items: [],
-  }));
-  const mid = seats.length > 1 ? 1 : 0;
-  const stations: Station[] = seats.map(({ seat, stage }, i) => ({
-    key: seat.id,
-    seat: seatName(seat),
-    stage,
-    word: STAGE_WORD[stage],
-    state: i === mid ? 'working' : i < mid ? 'idle' : 'waiting',
-    holds: i === mid ? 1 : 0,
-    doing: i === mid ? 'testing a clean copy; taking the after screenshot' : null,
-  }));
-  const name = (i: number) => stations[i]?.seat ?? '';
-
-  return {
-    ...real,
-    phase: 'running',
-    jobs,
-    currentIndex: cur,
-    reworkTotal: jobs.reduce((s, j) => s + j.rework, 0),
-    verdictTagged: true,
-    runMs: (2 * 60 + 41) * 60_000,
-    stations,
-    forward: stations.slice(1).map((_, i) => ({ from: name(i), to: name(i + 1), count: 2 - i })),
-    sentBack:
-      stations.length > 1 ? [{ from: name(stations.length - 1), to: name(0), count: 1 }] : [],
-    sample: true,
   };
 }
 

@@ -1,7 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
 import { FLEET_EVENTS, type FleetMachine } from '@appydave/shared';
 import App from '@client/app/App.js';
 import type { FleetSocket } from '@client/domain/fleet/useFleet.js';
@@ -21,14 +19,7 @@ import {
   verdictFor,
 } from '@client/domain/health/model.js';
 import { page as settingsPage } from './settings/index.js';
-import {
-  groupSettings,
-  looksLikePath,
-  sampleSchedules,
-  sampleSettings,
-  show,
-  showSource,
-} from '@client/domain/settings/model.js';
+import { groupSettings, looksLikePath, show, showSource } from '@client/domain/settings/model.js';
 import { socketWithEvents } from '@client/test/socketWithEvents.js';
 
 /** Answers the named verbs; any other verb is refused as unknown, like a hub without them. */
@@ -413,8 +404,8 @@ describe('v2 Health: an empty list is never read as all-clear', () => {
     const Page = healthPage.component;
 
     render(<Page ctx={ctxFor(machines, spy.socket)} />);
-    // L7: before the answer, no sample findings flash
-    expect(screen.queryByTestId('hl2-sample')).toBeNull();
+    // L7: before the answer, nothing says the findings were not read
+    expect(screen.queryByTestId('hl2-findings')).toBeNull();
     await waitFor(() => expect(screen.getByTestId('hl2-findings')).toBeInTheDocument());
 
     const [r, m, four] = screen.getAllByTestId('hl2-machine');
@@ -428,7 +419,7 @@ describe('v2 Health: an empty list is never read as all-clear', () => {
     expect(within(four!).getByTestId('hl2-reasons')).toHaveTextContent(
       'did not include this machine'
     );
-    expect(within(four!).getByTestId('sample-label')).toBeInTheDocument();
+    expect(within(four!).getByTestId('hl2-no-findings')).toHaveTextContent('not read');
     expect(within(r!).getByTestId('hl2-thresholds')).toHaveTextContent('assumed default 80/60');
     for (const card of [r!, m!, four!]) {
       expect(card.textContent?.toLowerCase()).not.toContain('healthy');
@@ -526,7 +517,7 @@ describe('v2 Settings', () => {
       differs: false,
     });
     expect(
-      groupSettings(sampleSettings([fleetMachine(snapshot('m2'))]), true)
+      groupSettings([settingsRow('m2', [['ui.theme', 'light', 'file', 'system']])], true)
         .flatMap((x) => x.lines)
         .every((l) => l.changed)
     ).toBe(true);
@@ -612,31 +603,6 @@ describe('v2 Settings', () => {
     expect(within(tz).getAllByTestId('st2-cell')[1]).toHaveTextContent('not reported');
   });
 
-  it('the sample settings use only keys on the collector allowlist (SETTINGS_ALLOW)', () => {
-    const src = readFileSync(
-      path.resolve(
-        __dirname,
-        '../../../collector/src/adapters/daemondata/parse/settingsAllowlist.ts'
-      ),
-      'utf8'
-    );
-    const allow = src.slice(
-      src.indexOf('SETTINGS_ALLOW'),
-      src.indexOf('];', src.indexOf('SETTINGS_ALLOW'))
-    );
-
-    for (const s of sampleSettings([fleetMachine(snapshot('m2'))])[0]!.settings) {
-      expect(allow).toContain(`'${s.key}'`);
-    }
-  });
-
-  it('schedules are built from real names', () => {
-    const rows = sampleSchedules([fleetMachine(snapshot('m2'))]);
-
-    expect(rows[0]!.what).toMatch(/^Wake rig /);
-    expect(rows.some((r) => r.result === 'fail')).toBe(true);
-  });
-
   it('page with real settings: values per machine, changed highlighted; a fake edit confirms, saves and toasts, sending nothing', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
 
@@ -657,7 +623,7 @@ describe('v2 Settings', () => {
 
     render(<Page ctx={ctxFor([fleetMachine(snapshot('roamy'))], spy.socket)} />);
     await waitFor(() => expect(screen.getAllByTestId('st2-row')).toHaveLength(2));
-    expect(screen.queryByTestId('sample-data')).toBeNull();
+    expect(screen.getByTestId('st2-schedules')).toHaveTextContent('not collected');
 
     const q = screen
       .getAllByTestId('st2-row')
@@ -675,16 +641,11 @@ describe('v2 Settings', () => {
     expect(screen.getByTestId('st2-toast')).toHaveTextContent(
       'queue.wake_retry_cap = 7 on Roamy (pretend)'
     );
-    // schedules: Run now is a mock too
-    fireEvent.click(screen.getAllByTestId('st2-run')[0]!);
-    fireEvent.click(screen.getByTestId('st2-run-yes'));
-    act(() => vi.advanceTimersByTime(1000));
-    expect(screen.getAllByTestId('st2-toast').at(-1)).toHaveTextContent('nothing ran');
     expect(spy.sent).toEqual(['settings.get']);
     expect(spy.emit).not.toHaveBeenCalled();
   });
 
-  it('page with a hub that lacks the verb: labelled sample settings for the real machines', async () => {
+  it('page with a hub that lacks the verb: says not collected, with the reason', async () => {
     const spy = spySocket();
     const Page = settingsPage.component;
 
@@ -693,10 +654,10 @@ describe('v2 Settings', () => {
         ctx={ctxFor([fleetMachine(snapshot('roamy')), fleetMachine(snapshot('m2'))], spy.socket)}
       />
     );
-    await waitFor(() => expect(screen.getByTestId('sample-data')).toBeInTheDocument());
-    expect(screen.getByTestId('sample-data')).toHaveTextContent('unknown verb settings.get');
-    expect(screen.getAllByTestId('st2-group').length).toBeGreaterThan(3);
-    expect(screen.getAllByTestId('st2-schedule').length).toBeGreaterThan(2);
+    await waitFor(() => expect(screen.getByTestId('st2-none')).toBeInTheDocument());
+    expect(screen.getByTestId('st2-none')).toHaveTextContent('unknown verb settings.get');
+    expect(screen.queryByTestId('st2-group')).toBeNull();
+    expect(screen.queryByTestId('st2-schedule')).toBeNull();
     expect(spy.emit).not.toHaveBeenCalled();
   });
 });

@@ -5,7 +5,7 @@ import { listRigs } from '@client/domain/fleet/views/core/rigList.js';
 import type { FleetSocket } from '@client/domain/fleet/useFleet.js';
 import { fleetMachine, snapshot } from '@client/test/fleetFixtures.js';
 import { page as agentPage, defaultAgent } from '@client/pages/agent/index.js';
-import { parseSeatDetail, sampleDetail } from '@client/domain/agent/detail.js';
+import { parseSeatDetail } from '@client/domain/agent/detail.js';
 import { page as flowPage } from '@client/pages/flow/index.js';
 import { structureLines } from '@client/pages/flow/HandoffFlow.js';
 import { page as wallPage } from '@client/pages/wall/index.js';
@@ -280,9 +280,8 @@ describe('Wall v2: page', () => {
   });
 });
 
-describe('Agent page: seat.detail parsing and sample', () => {
+describe('Agent page: seat.detail parsing', () => {
   const m = fleetMachine(snapshot('roamy--blocked'));
-  const seat = m.snapshot.seats.find((s) => s.id === 'dev-build@starter')!;
 
   it('reads the verb defensively and refuses what it cannot read', () => {
     expect(parseSeatDetail(null)).toBeNull();
@@ -310,13 +309,6 @@ describe('Agent page: seat.detail parsing and sample', () => {
 
     expect(v?.startupFiles[0]).toMatchObject({ path: 'guidance/role.md', text: null });
     expect(v?.startupActions[0]).toMatchObject({ type: 'send_text', text: 'hello' });
-  });
-
-  it('sample detail is built from the seat real names', () => {
-    const d = sampleDetail(seat, ['dev-build@starter', 'dev-review@starter']);
-
-    expect(d.startupFiles[0]!.text).toContain('dev-build');
-    expect(d.peers.map((p) => p.session)).toEqual(['dev-review@starter']);
   });
 
   it('defaults to a working or blocked agent of the chosen rig', () => {

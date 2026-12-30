@@ -64,16 +64,6 @@ for (const width of [1440, 1100]) {
         panel.x + 1
       );
 
-      const preview = page.getByTestId('run-preview');
-      const pb = await box(preview);
-
-      expect(pb.x + pb.width, 'the header action is not under the panel').toBeLessThanOrEqual(
-        panel.x + 1
-      );
-      expect(
-        await preview.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
-        'the header action text is whole'
-      ).toBe(true);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
       expect(errors).toEqual([]);
     });

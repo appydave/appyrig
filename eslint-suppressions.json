@@ -234,9 +234,6 @@
     }
   },
   "client/src/domain/library/model.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    },
     "sonarjs/cognitive-complexity": {
       "count": 1
     },
@@ -267,11 +264,8 @@
     "g06/expression-shape": {
       "count": 1
     },
-    "max-lines": {
-      "count": 1
-    },
     "max-lines-per-function": {
-      "count": 2
+      "count": 1
     },
     "sonarjs/cognitive-complexity": {
       "count": 1
@@ -310,10 +304,10 @@
       "count": 1
     },
     "sonarjs/cognitive-complexity": {
-      "count": 4
+      "count": 3
     },
     "sonarjs/cyclomatic-complexity": {
-      "count": 4
+      "count": 3
     }
   },
   "client/src/domain/schema/model.ts": {
@@ -329,7 +323,7 @@
   },
   "client/src/domain/settings/model.ts": {
     "max-lines-per-function": {
-      "count": 3
+      "count": 1
     },
     "sonarjs/cognitive-complexity": {
       "count": 1
@@ -372,11 +366,6 @@
     },
     "sonarjs/cyclomatic-complexity": {
       "count": 3
-    }
-  },
-  "client/src/domain/workflows/model.ts": {
-    "max-lines-per-function": {
-      "count": 1
     }
   },
   "client/src/kit/FakeControl.tsx": {
@@ -733,7 +722,7 @@
       "count": 5
     },
     "sonarjs/cyclomatic-complexity": {
-      "count": 6
+      "count": 5
     }
   },
   "client/src/pages/agent/useAgentData.ts": {
@@ -879,7 +868,7 @@
       "count": 2
     },
     "sonarjs/cognitive-complexity": {
-      "count": 2
+      "count": 1
     },
     "sonarjs/cyclomatic-complexity": {
       "count": 2
@@ -1000,7 +989,7 @@
       "count": 1
     },
     "max-lines-per-function": {
-      "count": 4
+      "count": 3
     },
     "sonarjs/cyclomatic-complexity": {
       "count": 2

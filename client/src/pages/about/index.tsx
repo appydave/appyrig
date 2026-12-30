@@ -1,15 +1,15 @@
-import { FakeControl, SampleData, realNames } from '@client/kit/index.js';
+import { FakeControl } from '@client/kit/index.js';
 import { useNavGroups } from '@client/shell/NavContext.js';
 import type { PageDef, PageProps } from '@client/app/types.js';
 
 /**
- * The About page: what AppyRig is, where things are, and what is real versus a mock. Uses the kit (one FakeControl, one SampleData section) so later waves have an example.
+ * The About page: what AppyRig is, where things are, and what is real versus a mock. Uses the kit (one FakeControl) so later waves have an example.
  */
 function AboutPage({ ctx }: PageProps) {
   const navGroups = useNavGroups();
-  const names = realNames(ctx.allMachines);
-  const rig = names.rigs[0];
-  const seats = names.seats.slice(0, 3);
+  const rig = ctx.allMachines.flatMap((m) =>
+    m.snapshot.rigs.map((r) => ({ name: r.name, machine: m.machine.label }))
+  )[0];
 
   return (
     <main className="view ar-about" data-testid="ar-about">
@@ -35,7 +35,8 @@ function AboutPage({ ctx }: PageProps) {
       </ul>
       <h3>What is real, what is a mock</h3>
       <p>
-        Everything you read is real. A control AppyRig does not have yet is shown as a mock: it
+        What you read comes from your Macs. Where AppyRig does not collect something, the page says
+        &ldquo;not collected&rdquo;. A control AppyRig does not have yet is shown as a mock: it
         walks through confirm, progress and result, and changes nothing.
       </p>
       <p>
@@ -45,29 +46,6 @@ function AboutPage({ ctx }: PageProps) {
           result={rig ? `${rig.name} restored (pretend)` : 'Restored (pretend)'}
         />
       </p>
-      <SampleData
-        title="Waiting on you"
-        what="The seats are real; what they are waiting for is made up, to show the shape of the Needs You page."
-      >
-        {seats.length === 0 ? (
-          <p className="quiet">No seats in this fleet to borrow names from.</p>
-        ) : (
-          <ul>
-            {seats.map((s, i) => (
-              <li key={`${s.machine}/${s.id}`}>
-                <code>{s.id}</code> on {s.machine}:{' '}
-                {
-                  [
-                    'asks to approve a file read',
-                    'waits for your go on a merge',
-                    'asks a question',
-                  ][i % 3]
-                }
-              </li>
-            ))}
-          </ul>
-        )}
-      </SampleData>
     </main>
   );
 }

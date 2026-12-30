@@ -28,7 +28,6 @@ import {
   versionState,
 } from '@client/domain/machines/model.js';
 import { page as schemaPage } from './schema/index.js';
-import { sampleChanges } from '@client/domain/schema/model.js';
 import { CommandsPanel } from './learn/index.js';
 import { filterCommands, groupsOf, type RigCommands } from '@client/domain/learn/commands.js';
 import { socketWithEvents } from '@client/test/socketWithEvents.js';
@@ -299,8 +298,8 @@ describe('v2 Machines', () => {
     // no made-up "latest release": the panel names only what the machines report
     expect(screen.queryByTestId('mc2-latest')).toBeNull();
     expect(screen.getByTestId('mc2-watch')).not.toHaveTextContent('latest release');
-    // load is not collected: labelled sample data
-    expect(within(cards[0]!).getAllByTestId('sample-label').length).toBeGreaterThan(0);
+    // load is not collected, and nothing stands in for it
+    expect(within(cards[0]!).getByTestId('mc2-load')).toHaveTextContent('not collected');
     expect(within(cards[0]!).getByRole('button', { name: 'Upgrade OpenRig' })).toBeInTheDocument();
   });
 });
@@ -358,7 +357,7 @@ describe('v2 OpenRig DB', () => {
     expect(screen.getAllByText('nodes').length).toBeGreaterThan(0);
   });
 
-  it('with only baselines, a labelled sample diff from the real table names', async () => {
+  it('with only baselines, no diff is shown', async () => {
     const spy = spySocket({
       'db.schema': out('roamy', {
         status: 'baseline',
@@ -373,9 +372,10 @@ describe('v2 OpenRig DB', () => {
     render(
       <Page ctx={ctxFor([fleetMachine(snapshot('roamy'))], { getSocket: () => spy.socket })} />
     );
-    await waitFor(() => expect(screen.getByTestId('sample-data')).toBeInTheDocument());
-    expect(screen.getByTestId('sample-data')).toHaveTextContent('+ table queue_items_history');
-    expect(sampleChanges(['a', 'b'], '0.6.6').changedTables[0]!.name).toBe('a');
+    await waitFor(() =>
+      expect(screen.getByTestId('db2-machine')).toHaveTextContent('nothing to compare yet')
+    );
+    expect(screen.queryByTestId('db2-diff')).toBeNull();
     expect(spy.sent.every((s) => s.verb === 'db.schema')).toBe(true);
   });
 });

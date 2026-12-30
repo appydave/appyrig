@@ -5,7 +5,6 @@ import { fleetMachine, snapshot } from '@client/test/fleetFixtures.js';
 import { page as library } from './library/index.js';
 import { page as workflows } from './workflows/index.js';
 import { page as history } from './history/index.js';
-import { filterLibrary, kindOf, sampleLibrary } from '@client/domain/library/model.js';
 import { filterHistory, fromQueue, fromTransitions } from '@client/domain/history/model.js';
 import { answeringSocket, ok, pageCtx } from './page-test-kit.js';
 
@@ -16,10 +15,10 @@ const machines = (): FleetMachine[] => [
 ];
 const refused = () => answeringSocket({});
 
-async function sampleShown() {
+async function notSentShown() {
   await waitFor(() => expect(screen.getByTestId('sample-why')).toBeInTheDocument());
   expect(screen.getByTestId('sample-why')).toHaveTextContent('refused');
-  expect(screen.getAllByTestId('sample-label').length).toBeGreaterThan(0);
+  expect(screen.queryByTestId('sample-label')).toBeNull();
 }
 
 describe('Library', () => {
@@ -38,12 +37,13 @@ describe('Library', () => {
     facts: {},
   });
 
-  it('a refused verb shows labelled sample data, never a blank', async () => {
+  it('a refused verb says the library was not read, and lists nothing made up', async () => {
     const { socket } = refused();
 
     render(<Page ctx={pageCtx(machines(), socket, NOW)} />);
-    await sampleShown();
-    expect(screen.getAllByTestId('lib-item').length).toBeGreaterThan(5);
+    await notSentShown();
+    expect(screen.getByTestId('lib-not-read')).toHaveTextContent('not the same as an empty');
+    expect(screen.queryByTestId('lib-item')).toBeNull();
   });
 
   it('shows real items, filters by kind, searches, and opens one inline', async () => {
@@ -83,43 +83,20 @@ describe('Library', () => {
     fireEvent.click(within(screen.getByTestId('lib-item')).getByRole('button'));
     expect(screen.getByTestId('lib-detail')).toHaveTextContent('about agent-browser');
   });
-
-  it('Install and Edit spec are pretends: no write, no socket event', async () => {
-    const { socket, sent, emitted } = refused();
-
-    render(<Page ctx={pageCtx(machines(), socket, NOW)} />);
-    await sampleShown();
-    fireEvent.click(screen.getByText('Install'));
-    fireEvent.click(screen.getByTestId('fake-confirm'));
-    fireEvent.click(screen.getAllByTestId('lib-filter-workflow')[0]!);
-    fireEvent.click(within(screen.getAllByTestId('lib-item')[0]!).getByRole('button'));
-    fireEvent.click(screen.getByText('Edit spec'));
-    fireEvent.click(screen.getAllByTestId('fake-confirm')[0]!);
-    expect(emitted).toEqual([]);
-    expect(sent.every((v) => v === 'library.list')).toBe(true);
-  });
-
-  it('model: kinds and filters', () => {
-    const items = sampleLibrary(machines());
-
-    expect(items.map(kindOf)).toEqual(
-      expect.arrayContaining(['workflow', 'agent', 'rig', 'skill', 'context pack'])
-    );
-    expect(filterLibrary(items, 'skill', '').every((i) => i.group === 'skill')).toBe(true);
-    expect(filterLibrary(items, 'all', 'zzzz-no-match')).toEqual([]);
-  });
 });
 
 describe('Workflows', () => {
   const Page = workflows.component;
 
-  it('a refused verb shows the built-in specs and an example run, labelled sample', async () => {
+  it('a refused verb says specs and traces were not read, and shows no made-up run', async () => {
     const { socket } = refused();
 
     render(<Page ctx={pageCtx(machines(), socket, NOW)} />);
-    await sampleShown();
-    expect(screen.getAllByTestId('wf-spec')).toHaveLength(6);
-    expect(screen.getAllByTestId('wf-step').length).toBeGreaterThan(3);
+    await notSentShown();
+    expect(screen.getByTestId('wf-specs-none')).toHaveTextContent('not read');
+    expect(screen.getByTestId('wf-trail-none')).toHaveTextContent('not collected');
+    expect(screen.queryByTestId('wf-spec')).toBeNull();
+    expect(screen.queryByTestId('wf-step')).toBeNull();
   });
 
   it('an instance list that was read and is empty says no workflow has been run', async () => {
@@ -146,8 +123,7 @@ describe('Workflows', () => {
       expect(screen.getByTestId('wf-no-runs')).toHaveTextContent('No workflow has been run')
     );
     expect(screen.getAllByTestId('wf-spec')).toHaveLength(1);
-    // the example trace is still shown, and labelled
-    expect(screen.getAllByTestId('sample-label').length).toBeGreaterThan(0);
+    expect(screen.getByTestId('wf-trail-none')).toHaveTextContent('not collected');
   });
 
   it('an unread instance list is not "no runs"', async () => {
@@ -162,21 +138,6 @@ describe('Workflows', () => {
     render(<Page ctx={pageCtx(machines(), socket, NOW)} />);
     await waitFor(() => expect(screen.getByTestId('wf-unread')).toBeInTheDocument());
     expect(screen.queryByTestId('wf-no-runs')).toBeNull();
-  });
-
-  it('Instantiate, Route, Resume and Abort are pretends', async () => {
-    const { socket, sent, emitted } = refused();
-
-    render(<Page ctx={pageCtx(machines(), socket, NOW)} />);
-    await sampleShown();
-    for (const name of ['Route', 'Resume', 'Abort']) {
-      fireEvent.click(screen.getByText(name));
-      fireEvent.click(screen.getAllByTestId('fake-confirm')[0]!);
-    }
-
-    fireEvent.click(screen.getAllByText('Instantiate')[0]!);
-    expect(emitted).toEqual([]);
-    expect(sent.every((v) => v === 'workflow.list')).toBe(true);
   });
 });
 
@@ -197,15 +158,15 @@ describe('History', () => {
     ...over,
   });
 
-  it('a refused verb falls back to real snapshot rows plus a labelled sample event lane', async () => {
+  it('a refused verb falls back to real snapshot rows and says events are not collected', async () => {
     const { socket } = refused();
 
     render(<Page ctx={pageCtx(machines(), socket, NOW)} />);
-    await sampleShown();
+    await notSentShown();
     expect(screen.getByTestId('hist-fallback')).toBeInTheDocument();
     expect(screen.getAllByTestId('hist-row').length).toBeGreaterThan(5);
     expect(screen.getAllByTestId('hist-row')[0]).toHaveAttribute('data-origin', 'snapshot');
-    expect(screen.getByTestId('hist-events').closest('[data-testid="sample-data"]')).not.toBeNull();
+    expect(screen.getByTestId('hist-events-none')).toHaveTextContent('not collected');
   });
 
   it('shows transitions with closure reasons, filters by state and machine, searches reasons', async () => {

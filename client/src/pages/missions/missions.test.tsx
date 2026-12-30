@@ -9,7 +9,6 @@ import {
   deriveMissions,
   deriveUnattributed,
   missionDocSummary,
-  sampleMission,
   sliceOf,
   untaggedMissionCount,
 } from '@client/domain/missions/model.js';
@@ -141,14 +140,6 @@ describe('Missions model', () => {
     expect(flat.flatMap((g) => g.jobs)).toHaveLength(1);
     expect(flat[0]).toMatchObject({ machineId: 'm2' });
   });
-
-  it('builds the sample tree from real seat names', () => {
-    const s = sampleMission(machines());
-    const names = machines().flatMap((m) => m.snapshot.seats.map((x) => x.id.split('@')[0]));
-
-    expect(s.slices.length).toBeGreaterThan(1);
-    expect(s.slices.flatMap((x) => x.jobs).every((j) => names.includes(j.holder))).toBe(true);
-  });
 });
 
 describe('MISSION.md summary', () => {
@@ -183,17 +174,11 @@ describe('Missions page', () => {
     ).toBe(true);
   });
 
-  it('labels the sample tree and its Assign is a pretend', () => {
+  it('shows no made-up mission, and says the records are not collected', () => {
     render(<Page ctx={ctxFor(machines())} />);
 
-    const sample = screen.getByTestId('sample-data');
-
-    expect(within(sample).getByTestId('sample-label')).toHaveTextContent('sample data');
-    expect(
-      within(screen.getByTestId('ms-sample')).getAllByTestId('ms-sample-slice').length
-    ).toBeGreaterThan(1);
-    fireEvent.click(screen.getAllByTestId('ms-assign')[0]!);
-    expect(screen.getByTestId('ms-assigned')).toHaveTextContent('pretend');
+    expect(screen.queryByTestId('sample-data')).toBeNull();
+    expect(screen.getByTestId('ms-not-collected')).toHaveTextContent('not collected');
   });
 
   it('says so when no tags exist', () => {

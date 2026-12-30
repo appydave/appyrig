@@ -1,5 +1,5 @@
 /**
- * The kit: shared UI every page uses, so mocks and sample data look the same everywhere.
+ * The kit: shared UI every page uses, so mocks look the same everywhere.
  * Import from `client/src/kit/index.js` (from a page: `../../kit/index.js`). Business logic lives in
  * `client/src/domain/`; some of it is re-exported here for the pages' convenience.
  */
@@ -7,7 +7,6 @@ export { default as MockMark, MOCK_TEXT } from './MockMark.js';
 export { default as FakeControl, useFakeAction } from './FakeControl.js';
 export { default as MockNote, MOCK_NOTE_TEXT } from './MockNote.js';
 export { PageHeader, MockMenu } from './PageHeader.js';
-export { default as SampleData, SampleLabel, realNames } from './SampleData.js';
 export {
   LINE_EXPLAIN,
   LINE_HEAVY_FROM,
