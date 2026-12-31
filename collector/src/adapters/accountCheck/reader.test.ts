@@ -92,6 +92,17 @@ describe('the account readings reader', () => {
     expect(asked).toHaveLength(2);
   });
 
+  it('stamps the push after the read, so a Mac that slept mid-read sends it as old', async () => {
+    const mac = make(async () => {
+      mac.wait(8 * 60);
+
+      return { rows: [row()] };
+    });
+    const { push } = (await mac.reader.next())!;
+
+    expect(Date.parse(push.collectedAt) - Date.parse(push.readAt)).toBe(8 * 60 * MIN);
+  });
+
   it('says unsupported for a 404', async () => {
     const { push } = (await make(failing('GET /x -> HTTP 404')).reader.next())!;
 

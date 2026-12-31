@@ -109,7 +109,7 @@ export class AccountReadingsReader {
       return null;
     }
 
-    const push = { machineId: this.machineId, collectedAt: at.toISOString(), ...this.last };
+    const push = { machineId: this.machineId, collectedAt: this.now().toISOString(), ...this.last };
 
     return { push, ...this.sent.batchOne('readings', this.last.readAt) };
   }
