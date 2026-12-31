@@ -6,6 +6,7 @@ import {
   PUSH_INTERVAL_MS,
   stripSeatSpec,
 } from '@appydave/shared';
+import type { PendingAccountReadings } from '@collector/adapters/accountCheck/reader.js';
 import type { PendingAttention } from '@collector/adapters/attention/reader.js';
 import type { PendingRigFiles } from '@collector/adapters/rig/rigfiles.js';
 import type { PendingSchema } from '@collector/adapters/dbschema.js';
@@ -50,6 +51,9 @@ export interface ChannelOptions {
   /** OpenRig's needs-you list, when it changed; sent only to a hub that advertised `attention`. */
   attention?: () => Promise<PendingAttention | null>;
   attentionIntervalMs?: number;
+  /** This Mac's weekly usage readings, once per read; sent only to a hub that advertised `account-readings`. */
+  accountReadings?: () => Promise<PendingAccountReadings | null>;
+  accountReadingsIntervalMs?: number;
 }
 
 const EVERY_10S = 10_000;
@@ -74,6 +78,19 @@ function skipVia<T>(
         mark(push);
       }
     })
+  );
+}
+
+/** A read that hands over one push, as the list a channel sends. */
+function onePush<T extends object>(
+  p: { push: T; markSent(): void; markSkipped?(push: T): void } | null
+) {
+  return (
+    p && {
+      payloads: [p.push],
+      markSent: p.markSent,
+      markSkipped: skipVia([p.push], p.markSkipped),
+    }
   );
 }
 
@@ -218,19 +235,7 @@ const CHANNELS: ChannelRow[] = [
     needs: HUB_CAPS.RIG_COMMANDS,
     // The snapshot's cadence: a new command shows on the page within a push or two.
     every: (o) => o.rigCommandsIntervalMs ?? PUSH_INTERVAL_MS,
-    read: ({ rigCommands }) =>
-      rigCommands &&
-      (async () => {
-        const p = await rigCommands();
-
-        return (
-          p && {
-            payloads: [p.push],
-            markSent: p.markSent,
-            markSkipped: skipVia([p.push], p.markSkipped),
-          }
-        );
-      }),
+    read: ({ rigCommands }) => rigCommands && (async () => onePush(await rigCommands())),
   },
   {
     key: 'attention list',
@@ -238,38 +243,24 @@ const CHANNELS: ChannelRow[] = [
     since: 'the attention channel',
     needs: HUB_CAPS.ATTENTION,
     every: (o) => o.attentionIntervalMs ?? EVERY_10S,
-    read: ({ attention }) =>
-      attention &&
-      (async () => {
-        const p = await attention();
-
-        return (
-          p && {
-            payloads: [p.push],
-            markSent: p.markSent,
-            markSkipped: skipVia([p.push], p.markSkipped),
-          }
-        );
-      }),
+    read: ({ attention }) => attention && (async () => onePush(await attention())),
+  },
+  {
+    key: 'account readings',
+    event: FLEET_EVENTS.ACCOUNT_READINGS,
+    since: 'the account check',
+    needs: HUB_CAPS.ACCOUNT_READINGS,
+    // The reader reads OpenRig every 5 minutes; this is how soon a reconnected hub gets it again.
+    every: (o) => o.accountReadingsIntervalMs ?? EVERY_10S,
+    read: ({ accountReadings }) =>
+      accountReadings && (async () => onePush(await accountReadings())),
   },
   {
     key: 'database schema',
     event: FLEET_EVENTS.SCHEMA,
     since: 'v1.4',
     every: (o) => o.schemaIntervalMs ?? EVERY_30S,
-    read: ({ schema }) =>
-      schema &&
-      (async () => {
-        const p = await schema();
-
-        return (
-          p && {
-            payloads: [p.push],
-            markSent: p.markSent,
-            markSkipped: skipVia([p.push], p.markSkipped),
-          }
-        );
-      }),
+    read: ({ schema }) => schema && (async () => onePush(await schema())),
   },
 ];
 

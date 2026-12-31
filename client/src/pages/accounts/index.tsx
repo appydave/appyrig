@@ -6,6 +6,7 @@ import { resetsIn } from '@client/domain/fleet/views/core/time.js';
 import { FakeControl } from '@client/kit/index.js';
 import type { PageDef, PageProps } from '@client/app/types.js';
 import '@client/pages/w4.css';
+import { AccountCheckCard } from './AccountCheckCard.js';
 
 const hrs = (h: number | null) =>
   h === null
@@ -105,7 +106,6 @@ function shownAccounts({ allMachines, machines }: PageProps['ctx']) {
  * usage itself, and its Claude seats. "Switch account" is a mock.
  */
 function AccountsPage({ ctx }: PageProps) {
-  const now = ctx.now;
   const { accounts, unknown } = shownAccounts(ctx);
 
   return (
@@ -117,6 +117,7 @@ function AccountsPage({ ctx }: PageProps) {
         across {ctx.machines.length} machines · burn = share used per hour at the reading · the bar:
         filled = used, | = now in the window, ◆ = where it lands at this pace
       </p>
+      <AccountCheckCard getSocket={ctx.getSocket} />
       {accounts.map((a) => (
         <section key={a.email} className="w4-card ac2-account" data-testid="ac2-account">
           <header className="ac2-head">
@@ -129,8 +130,8 @@ function AccountsPage({ ctx }: PageProps) {
             </span>
           </header>
           <div className="ac2-windows">
-            <Window label="5-hour" w={a.derived?.fiveHour} now={now} />
-            <Window label="Weekly" w={a.derived?.sevenDay} now={now} perDay />
+            <Window label="5-hour" w={a.derived?.fiveHour} now={ctx.now} />
+            <Window label="Weekly" w={a.derived?.sevenDay} now={ctx.now} perDay />
           </div>
         </section>
       ))}

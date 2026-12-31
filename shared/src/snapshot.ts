@@ -462,6 +462,8 @@ export const HUB_CAPS = {
   QUEUE_OPEN: 'queue-open',
   /** The hub listens for `collector:attention`. */
   ATTENTION: 'attention',
+  /** The hub listens for `collector:account-readings`. */
+  ACCOUNT_READINGS: 'account-readings',
   /** Seats may carry SEAT_REASON_KEYS, and `queueInfo` may carry `readCut`. */
   STATE_REASONS: 'state-reasons',
   /** Rigs and rig-spec entries may carry `specWarnings`. */

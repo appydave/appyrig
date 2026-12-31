@@ -259,7 +259,8 @@ describe('v2 Accounts', () => {
     fireEvent.click(within(row).getByTestId('fake-confirm'));
     act(() => vi.advanceTimersByTime(1500));
     expect(within(row).getByTestId('fake-result')).toHaveTextContent('switched (pretend)');
-    expect(spy.sent).toEqual([]);
+    // the page's own read is the only call: the switch sends nothing
+    expect(spy.sent).toEqual([{ verb: 'account.check', input: {} }]);
   });
 });
 

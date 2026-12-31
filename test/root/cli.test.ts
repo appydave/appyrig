@@ -77,6 +77,45 @@ function cli(args: string[], env: Record<string, string> = {}) {
   });
 }
 
+describe('appyrig account.check', () => {
+  const call = async (answer: Parameters<typeof stubHub>[0]) => {
+    const hub = await stubHub(answer);
+
+    return cli(['account.check', '--json', '--hub', hub.url, '--token-file', tokenFile()]);
+  };
+
+  it.each([
+    ['right', 0],
+    ['wrong', 1],
+    ['cant-tell', 2],
+  ])('exits by the verdict: %s is %i', async (verdict, code) => {
+    const r = await call(() => ({ json: { jsonrpc: '2.0', id: 1, result: { verdict } } }));
+
+    expect(r.code).toBe(code);
+    expect(JSON.parse(r.stdout)).toEqual({ verdict });
+  });
+
+  it('exits 2, not 1, when the hub refuses it, so a refusal never reads as wrong', async () => {
+    const r = await call(() => ({
+      json: { jsonrpc: '2.0', id: 1, error: { code: -32601, message: 'no such verb' } },
+    }));
+
+    expect(r.code).toBe(2);
+  });
+
+  it('exits 2 when the hub cannot be reached', async () => {
+    const r = await cli([
+      'account.check',
+      '--hub',
+      'http://127.0.0.1:1',
+      '--token-file',
+      tokenFile(),
+    ]);
+
+    expect(r.code).toBe(2);
+  });
+});
+
 describe('appyrig cli', () => {
   it('sends one JSON-RPC call with bearer token and principal, prints the result', async () => {
     const hub = await stubHub(() => ({ json: { jsonrpc: '2.0', id: 1, result: [{ id: 'm2' }] } }));
