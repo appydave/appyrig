@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { AttentionPush } from './attention/index.js';
+import type { AccountReadingsPush } from './account-check/index.js';
 import type { SeatHistory } from './history.js';
 import type { HandoffBodies } from './handoffs.js';
 import type { RigFilesPush } from './rigfiles.js';
@@ -63,6 +64,8 @@ export const FLEET_EVENTS = {
   RIGCOMMANDS: 'collector:rigcommands',
   /** collector → hub. Payload: AttentionPush (OpenRig's needs-you list). Acked with CollectorAck. */
   ATTENTION: 'collector:attention',
+  /** collector → hub. Payload: AccountReadingsPush (weekly usage readings, for the account check). Acked with CollectorAck. */
+  ACCOUNT_READINGS: 'collector:account-readings',
   /** hub → collector, once on connection: the HUB_CAPS this hub understands, so the first push is already right. */
   CAPS: 'hub:caps',
 } as const;
@@ -107,20 +110,24 @@ export interface BrowserClientToServerEvents {
 /** Principal the browser socket door calls as. */
 export const UI_PRINCIPAL = 'human:ui';
 
+/** One collector push: the payload, and the hub's answer to it. */
+type Push<Payload> = (payload: Payload, ack: (result: CollectorAck) => void) => void;
+
 /** Events on the `/collector` namespace, collector → hub. */
 export interface CollectorClientToServerEvents {
-  'collector:snapshot': (snapshot: MachineSnapshot, ack: (result: CollectorAck) => void) => void;
-  'collector:history': (history: SeatHistory, ack: (result: CollectorAck) => void) => void;
-  'collector:handoffs': (bodies: HandoffBodies, ack: (result: CollectorAck) => void) => void;
-  'collector:rigfiles': (push: RigFilesPush, ack: (result: CollectorAck) => void) => void;
-  'collector:schema': (push: SchemaPush, ack: (result: CollectorAck) => void) => void;
-  'collector:loadout': (loadout: SeatLoadout, ack: (result: CollectorAck) => void) => void;
-  'collector:dbrows': (push: DbRowsPush, ack: (result: CollectorAck) => void) => void;
-  'collector:daemondata': (push: DaemonDataPush, ack: (result: CollectorAck) => void) => void;
-  'collector:missionfiles': (push: MissionFilesPush, ack: (result: CollectorAck) => void) => void;
-  'collector:rigspecs': (push: RigSpecsPush, ack: (result: CollectorAck) => void) => void;
-  'collector:rigcommands': (push: RigCommandsPush, ack: (result: CollectorAck) => void) => void;
-  'collector:attention': (push: AttentionPush, ack: (result: CollectorAck) => void) => void;
+  'collector:snapshot': Push<MachineSnapshot>;
+  'collector:history': Push<SeatHistory>;
+  'collector:handoffs': Push<HandoffBodies>;
+  'collector:rigfiles': Push<RigFilesPush>;
+  'collector:schema': Push<SchemaPush>;
+  'collector:loadout': Push<SeatLoadout>;
+  'collector:dbrows': Push<DbRowsPush>;
+  'collector:daemondata': Push<DaemonDataPush>;
+  'collector:missionfiles': Push<MissionFilesPush>;
+  'collector:rigspecs': Push<RigSpecsPush>;
+  'collector:rigcommands': Push<RigCommandsPush>;
+  'collector:attention': Push<AttentionPush>;
+  'collector:account-readings': Push<AccountReadingsPush>;
 }
 
 /** Events on the `/collector` namespace, hub → collector. None in v1. */

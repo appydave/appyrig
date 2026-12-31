@@ -13,7 +13,8 @@
  * Settings: --hub <url> | APPYRIG_HUB_URL (default http://127.0.0.1:7191)
  *           --token-file <path> | APPYRIG_TOKEN_FILE | APPYRIG_TOKEN | ~/.config/appyrig/token
  * stderr always starts with `appyrig: as <principal>` for a call. Exit 0 ok, 1 the hub refused the
- * call, 2 usage or could not reach the hub.
+ * call, 2 usage or could not reach the hub. `account.check` alone exits by its verdict: 0 right,
+ * 1 wrong, 2 can't tell, and 2 for a refusal too.
  */
 import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -23,6 +24,13 @@ import { parseArgs } from 'node:util';
 
 const DEFAULT_HUB = 'http://127.0.0.1:7191';
 const PRINCIPAL_HEADER = 'x-fli-principal';
+/** The one verb that exits by its answer, so a script can act on it. Anything unclear is 2. */
+const VERDICT_VERB = 'account.check';
+const VERDICT_EXIT = { right: 0, wrong: 1 };
+
+const answeredExit = (verb, result) =>
+  verb === VERDICT_VERB ? (VERDICT_EXIT[result.verdict] ?? 2) : 0;
+const refusedExit = (verb) => (verb === VERDICT_VERB ? 2 : 1);
 
 class Usage extends Error {
   constructor(message, showHelp = true) {
@@ -214,7 +222,7 @@ export async function run(argv, env = process.env, io = {}) {
         out(`${JSON.stringify(body.error)}\n`);
       }
 
-      return 1;
+      return refusedExit(verb);
     }
 
     if (!body || typeof body !== 'object' || !('result' in body)) {
@@ -225,7 +233,7 @@ export async function run(argv, env = process.env, io = {}) {
       values.json ? `${JSON.stringify(body.result)}\n` : `${JSON.stringify(body.result, null, 2)}\n`
     );
 
-    return 0;
+    return answeredExit(verb, body.result);
   } catch (e) {
     if (e instanceof Usage || e?.code === 'ERR_PARSE_ARGS_UNKNOWN_OPTION') {
       err(`appyrig: ${e.message}\n${e.showHelp === false ? '' : `${HELP}\n`}`);

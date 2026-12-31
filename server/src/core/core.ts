@@ -2,6 +2,7 @@ import { ASLEEP_AFTER_MS, type AppConfig, type CallAnswer } from '@appydave/shar
 import { authorize } from './vendor/capability.js';
 import { CapabilityRefusal } from './vendor/failure-codes.js';
 import { VERB_REGISTRY } from './verbs.js';
+import { accountCheckOn } from './reads/accountCheck.js';
 import type { FleetStore } from '@server/hub/stores/fleetStore.js';
 import type { AppIdentity } from './identity.js';
 
@@ -48,6 +49,16 @@ const issuesOf = (error: {
     message: i.message,
   }));
 
+/** The part of a verb's context that comes from the hub itself, not from the call. */
+const contextOf = (opts: CoreOptions, now: () => Date) => ({
+  store: opts.store,
+  now,
+  identity: opts.identity,
+  asleepAfterMs: opts.asleepAfterMs ?? ASLEEP_AFTER_MS,
+  config: opts.config,
+  accountCheck: () => accountCheckOn(opts.store, now()),
+});
+
 export function createCore(opts: CoreOptions): Core {
   const now = opts.now ?? (() => new Date());
   const startedAt = now();
@@ -84,15 +95,11 @@ export function createCore(opts: CoreOptions): Core {
 
       try {
         const value = verb.handle(parsed.data, {
-          store: opts.store,
-          now,
-          identity: opts.identity,
+          ...contextOf(opts, now),
           startedAt,
-          asleepAfterMs: opts.asleepAfterMs ?? ASLEEP_AFTER_MS,
           principal,
           verbCount: names.length,
           dryRun: callOpts.dryRun === true,
-          config: opts.config,
         });
         const out = verb.contract.output.safeParse(value);
 

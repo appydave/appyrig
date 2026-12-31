@@ -1,3 +1,4 @@
+import { AccountReadingsReader } from '@collector/adapters/accountCheck/reader.js';
 import { AttentionReader } from '@collector/adapters/attention/reader.js';
 import { HistoryReader } from '@collector/adapters/history.js';
 import { runningSpecs } from '@collector/adapters/rig/specs.js';
@@ -69,6 +70,7 @@ function makeReaders(input: WiringInput) {
     rigSpecs: new RigSpecsReader(id),
     rigCommands: new RigCommandsReader(id),
     attention: new AttentionReader(id, sources.daemonGet!),
+    accountReadings: new AccountReadingsReader(id, sources.daemonGet!),
     loadouts: new LoadoutReader(id, {
       exec: sources.exec!,
       topologyRoot: topologyRootOf(env),
@@ -146,6 +148,7 @@ function resetAll(r: Readers): void {
     r.rigSpecs,
     r.rigCommands,
     r.attention,
+    r.accountReadings,
   ]) {
     reader.reset();
   }
@@ -165,6 +168,7 @@ function sideChannels(sources: Sources, seen: Seen, r: Readers): SideChannels {
     rigSpecs: async () => (specs ? r.rigSpecs.next(await specs()) : null),
     rigCommands: () => r.rigCommands.next(),
     attention: async () => (sources.daemonGet ? r.attention.next() : null),
+    accountReadings: async () => (sources.daemonGet ? r.accountReadings.next() : null),
     dbRows: () => r.dbRows.next(),
     // C100: the shape the hub takes; a change of shape makes the reader hand every seat over again.
     loadouts: async (full) =>

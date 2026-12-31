@@ -25,6 +25,8 @@ export * from './missionJobs.js';
 export * from './missionfiles.js';
 export * from './rigspecs.js';
 export * from './attention/index.js';
+export * from './account-check/index.js';
+export * from './account-check/compact.js';
 
 /** OpenRig's own model (rig.yaml, agent.yaml, chain files, project tree), namespaced: OpenRig.RigSpecSchema … */
 export * as OpenRig from './openrig/index.js';

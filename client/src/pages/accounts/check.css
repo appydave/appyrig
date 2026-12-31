@@ -1,0 +1,45 @@
+/* The M2 account check. Every row has a fixed height, so an answer arriving or changing moves nothing. */
+
+.acheck {
+  flex: none;
+  border-left: 6px solid var(--ar-idle);
+}
+.acheck[data-state='right'] {
+  border-left-color: var(--ar-working);
+}
+.acheck[data-state='wrong'] {
+  border-left-color: var(--ar-error);
+}
+.acheck[data-state='cant-tell'] {
+  border-left-color: var(--ar-sequence);
+}
+.acheck p {
+  margin: 0;
+}
+.acheck-verdict {
+  font-family: var(--ar-font-display);
+  font-size: 30px;
+  line-height: 36px;
+  letter-spacing: 0.04em;
+}
+.acheck-why {
+  height: 40px;
+  overflow-y: auto;
+  line-height: 20px;
+}
+.acheck-why::first-letter {
+  text-transform: uppercase;
+}
+.acheck-line {
+  height: 20px;
+  overflow: hidden;
+  line-height: 20px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@media (width <= 600px) {
+  .acheck-why {
+    height: 80px;
+  }
+}

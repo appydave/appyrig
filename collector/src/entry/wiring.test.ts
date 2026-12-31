@@ -107,6 +107,18 @@ describe('audit #5: the rest of the wiring', () => {
     expect(await opts.loadouts!(true)).not.toBeNull();
   });
 
+  it('the account readings come from this Mac’s daemon, and a reconnect sends them again', async () => {
+    const opts = wire({ daemonGet: async () => ({ rows: [] }) });
+    const first = await opts.accountReadings!();
+
+    expect(first!.push).toMatchObject({ status: 'ok', rows: [] });
+    first!.markSent();
+    expect(await opts.accountReadings!()).toBeNull();
+    opts.onConnect!();
+    expect(await opts.accountReadings!()).not.toBeNull();
+    expect(await wire({ daemonGet: undefined }).accountReadings!()).toBeNull();
+  });
+
   it('the side channels without a source of their own answer null, never throw', async () => {
     const opts = wire({ specs: undefined, queueBodies: undefined });
 

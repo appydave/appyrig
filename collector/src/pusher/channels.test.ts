@@ -13,8 +13,8 @@ import {
 } from '@collector/pusher.js';
 
 /**
- * G04 · channel(): the eight side channels the pusher registers (rig files, loadout, database
- * rows, daemon data, mission files, rig specs, rig commands, database schema). For each one: its
+ * G04 · channel(): the side channels the pusher registers (rig files, loadout, database
+ * rows, daemon data, mission files, rig specs, rig commands, account readings, database schema). For each one: its
  * event, key, "since" hint, cap it needs, the option that sets its interval, and its default.
  */
 
@@ -109,6 +109,14 @@ const LO: NonNullable<
   agentSpec: null,
 };
 
+const AR = {
+  machineId: 'roamy',
+  collectedAt: NOW,
+  readAt: NOW,
+  status: 'ok' as const,
+  rows: [],
+};
+
 const CHANNELS: Channel[] = [
   {
     key: 'rig files',
@@ -189,6 +197,18 @@ const CHANNELS: Channel[] = [
     on: (p, ms) => ({
       rigCommandsIntervalMs: ms,
       rigCommands: async () => (fresh(p) ? { push: RC, ...mark(p) } : null),
+    }),
+  },
+  {
+    key: 'account readings',
+    event: FLEET_EVENTS.ACCOUNT_READINGS,
+    since: 'the account check',
+    needs: HUB_CAPS.ACCOUNT_READINGS,
+    every: 10_000,
+    sent: [AR],
+    on: (p, ms) => ({
+      accountReadingsIntervalMs: ms,
+      accountReadings: async () => (fresh(p) ? { push: AR, ...mark(p) } : null),
     }),
   },
   {

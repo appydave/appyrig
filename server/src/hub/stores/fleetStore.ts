@@ -24,6 +24,7 @@ import {
   type MachineSnapshot,
   type RigCommandsPush,
   type AttentionPush,
+  type AccountReadingsPush,
   type RigSpecsPush,
 } from '@appydave/shared';
 import { MEMORY_LIMITS, RecentMap } from './bounded/recentMap.js';
@@ -119,6 +120,8 @@ export class FleetStore {
   readonly rigCommands = new LatestByMachine<RigCommandsPush>();
   /** OpenRig's needs-you list per machine; memory only, like the other latest-push channels. */
   readonly attention = new LatestByMachine<AttentionPush>();
+  /** Each machine's weekly usage readings, with when the hub got them (its own clock). Memory only. */
+  readonly accountReadings = new LatestByMachine<AccountReadingsPush & { receivedAt: string }>();
   private readonly machines = new Map<string, FleetMachine>();
   private readonly now: () => Date;
   private readonly asleepAfterMs: number;

@@ -17,6 +17,7 @@ import {
   RigCommandsPushSchema,
   RigSpecsPushSchema,
   AttentionPushSchema,
+  AccountReadingsPushSchema,
   SOCKET_NAMESPACES,
   type CollectorAck,
   type CollectorClientToServerEvents,
@@ -44,6 +45,7 @@ const HUB_CAP_LIST = [
   HUB_CAPS.RIG_COMMANDS,
   HUB_CAPS.QUEUE_OPEN,
   HUB_CAPS.ATTENTION,
+  HUB_CAPS.ACCOUNT_READINGS,
   HUB_CAPS.STATE_REASONS,
   HUB_CAPS.SPEC_WARNINGS,
 ];
@@ -125,6 +127,12 @@ function onLatestPushes(
   socket.on(
     FLEET_EVENTS.ATTENTION,
     guarded(AttentionPushSchema, 'attention list', (d) => store.attention.put(d))
+  );
+  socket.on(
+    FLEET_EVENTS.ACCOUNT_READINGS,
+    guarded(AccountReadingsPushSchema, 'account readings', (d) =>
+      store.accountReadings.put({ ...d, receivedAt: new Date().toISOString() })
+    )
   );
 }
 

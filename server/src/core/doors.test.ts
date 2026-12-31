@@ -258,7 +258,7 @@ describe('B9 / B10 — docs and console pages', () => {
     const a = apiDocument(readIdentity());
 
     expect(JSON.stringify(a)).toBe(JSON.stringify(apiDocument(readIdentity())));
-    expect(a.methods).toHaveLength(32);
+    expect(a.methods).toHaveLength(33);
 
     const writes = a.methods.filter((m) => m['x-side-effects'] !== 'read-only').map((m) => m.name);
 

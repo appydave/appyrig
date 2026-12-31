@@ -18,6 +18,8 @@ import {
   type RigSpecsOutput,
   RigCommandsInputSchema,
   AttentionListInputSchema,
+  AccountCheckOutputSchema,
+  type AccountCheckOutput,
   AttentionListOutputSchema,
   type AttentionListOutput,
   RigCommandsOutputSchema,
@@ -178,6 +180,8 @@ interface VerbContext {
   asleepAfterMs: number;
   principal: string;
   verbCount: number;
+  /** The M2 account check over the store, handed in by the core. */
+  accountCheck: () => AccountCheckOutput;
   /** True when the caller asked for a dry run: a write verb validates and writes nothing. */
   dryRun: boolean;
   /** AppyRig's own config (run card R2 reads `machines`); absent in tests that don't need it. */
@@ -1149,6 +1153,14 @@ const VERB_SET = {
 
       return out;
     }
+  ),
+
+  'account.check': query(
+    "Are the M2's agents on the same Claude account as the M4? verdict: 'right' (the same account as the M4; it never names an account), 'wrong' (an M2 agent has a different weekly usage reset) or 'cant-tell', with why in plain words. Compares the weekly reset time and percentage OpenRig records per agent on both Macs; opens no login. otherLastAnswered (only on wrong) is when the other account last answered: after a login fix it stays before the fix and 'wrong' clears within 3 hours. A Mac that is asleep, has sent nothing, or could not be read is 'cant-tell'. Only agents with a reading are counted.",
+    NoInputSchema,
+    AccountCheckOutputSchema,
+    [],
+    (_input, ctx) => ctx.accountCheck()
   ),
 
   'attention.list': query(
